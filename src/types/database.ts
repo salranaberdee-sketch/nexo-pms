@@ -393,6 +393,8 @@ export type Database = {
           created_at: string | null
           cta: string | null
           deadline: string | null
+          extra_approver_ids: string[]
+          extra_approvers: string[]
           extra_assignee_ids: string[]
           extra_assignees: string[]
           file_link: string | null
@@ -432,6 +434,8 @@ export type Database = {
           created_at?: string | null
           cta?: string | null
           deadline?: string | null
+          extra_approver_ids?: string[]
+          extra_approvers?: string[]
           extra_assignee_ids?: string[]
           extra_assignees?: string[]
           file_link?: string | null
@@ -471,6 +475,8 @@ export type Database = {
           created_at?: string | null
           cta?: string | null
           deadline?: string | null
+          extra_approver_ids?: string[]
+          extra_approvers?: string[]
           extra_assignee_ids?: string[]
           extra_assignees?: string[]
           file_link?: string | null

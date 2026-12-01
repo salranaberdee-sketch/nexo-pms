@@ -40,12 +40,14 @@ const SOON_DAYS = 3
 
 const EMPTY_ADD_FORM = {
   product_id: '', seq: '', type: '', title: '',
-  objective: '', channel: '', hook: '', format_size: '',
+  objective: '', channel: '', hook: '', message: '', cta: '', format_size: '',
   assigned_to: '', assigned_to_id: '',
   extra_assignee_ids: [] as string[],
   extra_assignees:    [] as string[],
   producer: '', producer_id: '',
   approver: '', approver_id: '',
+  extra_approver_ids: [] as string[],
+  extra_approvers:    [] as string[],
   deadline: '', status: 'รอผลิต',
   production_cost: '',
   poster: '', poster_id: '',
@@ -55,13 +57,15 @@ const EMPTY_ADD_FORM = {
 
 const EMPTY_EDIT_FORM = {
   product_id: '', seq: '', type: '', title: '',
-  objective: '', channel: '', hook: '', format_size: '',
+  objective: '', channel: '', hook: '', message: '', cta: '', format_size: '',
   deadline: '',
   assigned_to: '', assigned_to_id: '',
   extra_assignee_ids: [] as string[],
   extra_assignees:    [] as string[],
   producer: '', producer_id: '',
   approver: '', approver_id: '',
+  extra_approver_ids: [] as string[],
+  extra_approvers:    [] as string[],
   status: 'รอผลิต',
   production_cost: '',
   poster: '', poster_id: '',
@@ -134,7 +138,7 @@ export default function Contents() {
     const [c, p, pr] = await Promise.all([
       supabase
         .from('contents')
-        .select('id, product_id, seq, type, title, objective, hook, format_size, assigned_to, assigned_to_id, extra_assignee_ids, extra_assignees, producer, producer_id, approver, approver_id, deadline, status, production_cost, acknowledged_at, assigned_date, created_at, file_link, post_link, channel, actual_submit_date, approved_at, poster, poster_id, scheduled_post_date, actual_post_date, issues')
+        .select('id, product_id, seq, type, title, objective, hook, message, cta, format_size, assigned_to, assigned_to_id, extra_assignee_ids, extra_assignees, producer, producer_id, approver, approver_id, extra_approver_ids, extra_approvers, deadline, status, production_cost, acknowledged_at, assigned_date, created_at, file_link, post_link, channel, actual_submit_date, approved_at, poster, poster_id, scheduled_post_date, actual_post_date, issues')
         .order('product_id').order('seq'),
       supabase.from('products').select('product_id, name, brand'),
       supabase.from('profiles').select('id, name, role, brand_access').eq('approval_status', 'approved').order('name'),
@@ -246,6 +250,8 @@ export default function Contents() {
       objective:       addForm.objective || null,
       channel:         addForm.channel || null,
       hook:            addForm.hook || null,
+      message:         addForm.message   || null,
+      cta:             addForm.cta       || null,
       format_size:     addForm.format_size || null,
       assigned_to:     addForm.assigned_to || null,
       assigned_to_id:  addForm.assigned_to_id || null,
@@ -256,6 +262,8 @@ export default function Contents() {
       producer_id:     addForm.producer_id || null,
       approver:        addForm.approver || null,
       approver_id:     addForm.approver_id || null,
+      extra_approver_ids: addForm.extra_approver_ids,
+      extra_approvers:    addForm.extra_approvers,
       deadline:        addForm.deadline || null,
       status:          addForm.status,
       production_cost: Number(addForm.production_cost) || 0,
@@ -289,6 +297,8 @@ export default function Contents() {
       objective:      c.objective || '',
       channel:        c.channel || '',
       hook:           c.hook || '',
+      message:        (c as any).message || '',
+      cta:            (c as any).cta     || '',
       format_size:    c.format_size || '',
       deadline:       c.deadline || '',
       assigned_to:    c.assigned_to || '',
@@ -299,6 +309,8 @@ export default function Contents() {
       producer_id:    c.producer_id || '',
       approver:       c.approver || '',
       approver_id:    c.approver_id || '',
+      extra_approver_ids: (c as any).extra_approver_ids || [],
+      extra_approvers:    (c as any).extra_approvers    || [],
       status:         c.status || 'รอผลิต',
       production_cost: String(c.production_cost ?? 0),
       poster:         c.poster || '',
@@ -334,6 +346,8 @@ export default function Contents() {
       objective:      editForm.objective || null,
       channel:        editForm.channel || null,
       hook:           editForm.hook || null,
+      message:        editForm.message   || null,
+      cta:            editForm.cta       || null,
       format_size:    editForm.format_size || null,
       deadline:       editForm.deadline || null,
       assigned_to:    editForm.assigned_to || null,
@@ -345,6 +359,8 @@ export default function Contents() {
       producer_id:    editForm.producer_id || null,
       approver:       editForm.approver || null,
       approver_id:    editForm.approver_id || null,
+      extra_approver_ids: editForm.extra_approver_ids,
+      extra_approvers:    editForm.extra_approvers,
       status:         editForm.status,
       production_cost: Number(editForm.production_cost) || 0,
       poster:         editForm.poster || null,
@@ -417,6 +433,26 @@ export default function Contents() {
         await logAssignment(id, 'assigned_to', assigned_to_id, assigned_to)
       }
     }
+  }
+
+  // ── Inline approve — only callable by the content's approver or extra_approvers ──
+  async function approveContent(c: any) {
+    const today = new Date().toISOString().split('T')[0]
+    const { error } = await supabase.from('contents').update({
+      status: 'อนุมัติแล้ว',
+      approved_at: today,
+    }).eq('id', c.id)
+    if (error) { showToast(error.message, 'error'); return }
+    setContents(prev => prev.map(x => x.id === c.id ? { ...x, status: 'อนุมัติแล้ว', approved_at: today } : x))
+    showToast('อนุมัติ Content แล้ว ✓')
+  }
+
+  // Helper: is current user one of the approvers for this content?
+  function isApproverOf(c: any): boolean {
+    if (me.role === 'admin' || me.role === 'manager') return true
+    if (c.approver_id === me.id) return true
+    if ((c.extra_approver_ids || []).includes(me.id)) return true
+    return false
   }
 
   // ── Filters ──────────────────────────────────────────────────
@@ -673,9 +709,33 @@ export default function Contents() {
                         </div>
                       </td>
                       <td className={`${tdCls} text-xs text-slate-500`}>
-                        {c.approver
-                          ? <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded-md font-medium">{c.approver}</span>
-                          : <span className="text-slate-300">—</span>}
+                        <div className="flex flex-col gap-1">
+                          {c.approver
+                            ? <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded-md font-medium">{c.approver}</span>
+                            : <span className="text-slate-300">—</span>}
+                          {/* Extra approvers */}
+                          {((c as any).extra_approvers || []).length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {((c as any).extra_approvers as string[]).map((name: string, i: number) => (
+                                <span key={i} className="text-[10px] bg-purple-50 text-purple-500 border border-purple-100 px-1.5 py-0.5 rounded-md font-medium">
+                                  +{name}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {/* Approve button — visible when status = รออนุมัติ and user is an approver */}
+                          {c.status === 'รออนุมัติ' && isApproverOf(c) && (
+                            <button
+                              onClick={() => approveContent(c)}
+                              className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 px-2 py-1 rounded-lg transition-colors flex items-center gap-1 w-fit"
+                            >
+                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+                                <polyline points="20 6 9 17 4 12"/>
+                              </svg>
+                              อนุมัติ
+                            </button>
+                          )}
+                        </div>
                       </td>
                       <td className={`${tdCls} text-sm tabular-nums text-slate-500 whitespace-nowrap`}>
                         {Number(c.production_cost) > 0
@@ -896,9 +956,22 @@ export default function Contents() {
               {settingChannels.map(ch => <option key={ch} value={ch}>{ch}</option>)}
             </select>
           </Field>
-          <Field label="Hook">
+          <Field label="Hook" hint="ประโยคเปิด ดึงดูดความสนใจ">
             <input placeholder="Hook ของ Content" value={addForm.hook}
               onChange={e => setAddForm({ ...addForm, hook: e.target.value })} className={inputCls} />
+          </Field>
+          <div className="col-span-2">
+            <Field label="ข้อความหลัก (Message)" hint="ใจความสำคัญที่ต้องการสื่อ">
+              <textarea rows={3} placeholder="ข้อความหลักของ Content นี้"
+                value={addForm.message}
+                onChange={e => setAddForm({ ...addForm, message: e.target.value })}
+                className={inputCls + ' resize-none'} />
+            </Field>
+          </div>
+          <Field label="CTA (Call to Action)" hint="สิ่งที่ต้องการให้คนทำหลังเห็น Content">
+            <input placeholder="เช่น คลิกลิงก์ด้านล่าง, ส่งข้อความมาเลย"
+              value={addForm.cta}
+              onChange={e => setAddForm({ ...addForm, cta: e.target.value })} className={inputCls} />
           </Field>
           <Field label="Format / ขนาด">
             <input placeholder="เช่น 1:1 1080x1080" value={addForm.format_size}
@@ -934,12 +1007,24 @@ export default function Contents() {
               onChange={(id, name) => setAddForm({ ...addForm, producer_id: id, producer: name })}
               placeholder="เลือกผู้ผลิต" />
           </Field>
-          <Field label="ผู้อนุมัติ (approver)" hint="admin / manager เท่านั้น">
+          <Field label="ผู้อนุมัติหลัก" hint="admin / manager เท่านั้น">
             <ProfilePicker value={addForm.approver_id}
               profiles={approverOptions}
               onChange={(id, name) => setAddForm({ ...addForm, approver_id: id, approver: name })}
               placeholder="เลือกผู้อนุมัติ" />
           </Field>
+          <div className="col-span-2">
+            <Field label="ผู้อนุมัติเพิ่มเติม" hint="เพิ่มได้หลายคน — ทุกคนกดปุ่มอนุมัติได้">
+              <MultiPersonPicker
+                selectedIds={addForm.extra_approver_ids}
+                selectedNames={addForm.extra_approvers}
+                profiles={approverOptions}
+                excludeIds={addForm.approver_id ? [addForm.approver_id] : []}
+                onChange={(ids, names) => setAddForm({ ...addForm, extra_approver_ids: ids, extra_approvers: names })}
+                placeholder="เพิ่มผู้อนุมัติ..."
+              />
+            </Field>
+          </div>
           <Field label="สถานะ">
             <select value={addForm.status} onChange={e => setAddForm({ ...addForm, status: e.target.value })} className={selectCls}>
               {STATUSES.map(s => <option key={s}>{s}</option>)}
@@ -1014,8 +1099,21 @@ export default function Contents() {
               </datalist>
             )}
           </Field>
-          <Field label="Hook">
+          <Field label="Hook" hint="ประโยคเปิด ดึงดูดความสนใจ">
             <input value={editForm.hook} onChange={e => setEditForm(f => ({ ...f, hook: e.target.value }))} className={inputCls} />
+          </Field>
+          <div className="col-span-2">
+            <Field label="ข้อความหลัก (Message)" hint="ใจความสำคัญที่ต้องการสื่อ">
+              <textarea rows={3} placeholder="ข้อความหลักของ Content"
+                value={editForm.message}
+                onChange={e => setEditForm(f => ({ ...f, message: e.target.value }))}
+                className={inputCls + ' resize-none'} />
+            </Field>
+          </div>
+          <Field label="CTA" hint="Call to Action">
+            <input placeholder="เช่น คลิกลิงก์ด้านล่าง"
+              value={editForm.cta}
+              onChange={e => setEditForm(f => ({ ...f, cta: e.target.value }))} className={inputCls} />
           </Field>
           <Field label="Format / ขนาด">
             <input value={editForm.format_size} onChange={e => setEditForm(f => ({ ...f, format_size: e.target.value }))} className={inputCls} />
@@ -1052,12 +1150,24 @@ export default function Contents() {
               />
             </Field>
           </div>
-          <Field label="ผู้อนุมัติ (approver)" hint="admin / manager เท่านั้น">
+          <Field label="ผู้อนุมัติหลัก" hint="admin / manager เท่านั้น">
             <ProfilePicker value={editForm.approver_id}
               profiles={approverOptions}
               onChange={(id, name) => setEditForm(f => ({ ...f, approver_id: id, approver: name }))}
               placeholder="เลือกผู้อนุมัติ" />
           </Field>
+          <div className="col-span-2">
+            <Field label="ผู้อนุมัติเพิ่มเติม" hint="เพิ่มได้หลายคน — ทุกคนกดปุ่มอนุมัติได้">
+              <MultiPersonPicker
+                selectedIds={editForm.extra_approver_ids}
+                selectedNames={editForm.extra_approvers}
+                profiles={approverOptions}
+                excludeIds={editForm.approver_id ? [editForm.approver_id] : []}
+                onChange={(ids, names) => setEditForm(f => ({ ...f, extra_approver_ids: ids, extra_approvers: names }))}
+                placeholder="เพิ่มผู้อนุมัติ..."
+              />
+            </Field>
+          </div>
           <Field label="สถานะ">
             <select value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))} className={selectCls}>
               {STATUSES.map(s => <option key={s}>{s}</option>)}
