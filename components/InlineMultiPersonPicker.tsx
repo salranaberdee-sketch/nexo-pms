@@ -67,13 +67,13 @@ export default function InlineMultiPersonPicker({
 
   // ── Read-only ──────────────────────────────────────────────
   if (disabled) {
-    if (total === 0) return <span className="text-slate-300 text-sm">—</span>
+    if (total === 0) return <span className="text-[var(--color-border)] text-sm">—</span>
     return (
       <div className="flex flex-wrap gap-1">
         {allNames.map((name, i) => (
           <span key={allIds[i] || i}
-            className="inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md font-medium">
-            <span className="w-4 h-4 rounded-full bg-indigo-200 text-indigo-700 flex items-center justify-center text-[9px] font-bold shrink-0">
+            className="inline-flex items-center gap-1 text-xs bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-2 py-0.5 rounded-md font-medium">
+            <span className="w-4 h-4 rounded-full bg-[var(--color-accent-soft)]/70 text-[var(--color-accent-text)] flex items-center justify-center text-[9px] font-bold shrink-0">
               {name[0]?.toUpperCase()}
             </span>
             {name}
@@ -91,17 +91,17 @@ export default function InlineMultiPersonPicker({
         type="button"
         onClick={() => setOpen(o => !o)}
         className="inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 -mx-1.5 -my-1
-          hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400
-          transition-colors group"
+          hover:bg-[var(--color-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-ring)]
+          transition-[background-color,transform] active:scale-[0.96] group"
       >
         {total === 0 ? (
           <>
-            <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-full bg-[var(--color-surface)] text-[var(--color-text-faint)] flex items-center justify-center shrink-0">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
               </svg>
             </span>
-            <span className="text-sm text-slate-400 group-hover:text-slate-500">{placeholder}</span>
+            <span className="text-sm text-[var(--color-text-faint)] group-hover:text-[var(--color-text-muted)]">{placeholder}</span>
           </>
         ) : (
           <>
@@ -109,39 +109,39 @@ export default function InlineMultiPersonPicker({
             <div className="flex -space-x-1.5">
               {allNames.slice(0, 3).map((name, i) => (
                 <span key={allIds[i] || i}
-                  className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold shrink-0 border-2 border-white">
+                  className="w-6 h-6 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center text-xs font-bold shrink-0 border-2 border-[var(--color-surface-raised)]">
                   {name[0]?.toUpperCase()}
                 </span>
               ))}
             </div>
             {total === 1 ? (
-              <span className="text-sm text-slate-700 group-hover:text-slate-900 truncate max-w-[80px]">
+              <span className="text-sm text-[var(--color-text)] group-hover:text-[var(--color-text)] truncate max-w-[80px]">
                 {allNames[0]}
               </span>
             ) : (
-              <span className="text-sm text-slate-700 group-hover:text-slate-900">
-                {allNames[0]}{total > 1 && <span className="text-slate-400 text-xs ml-1">+{total - 1}</span>}
+              <span className="text-sm text-[var(--color-text)] group-hover:text-[var(--color-text)]">
+                {allNames[0]}{total > 1 && <span className="text-[var(--color-text-faint)] text-xs ml-1">+{total - 1}</span>}
               </span>
             )}
           </>
         )}
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-          className={`shrink-0 text-slate-400 opacity-0 group-hover:opacity-100 transition-all ${open ? 'rotate-180' : ''}`}>
+          className={`shrink-0 text-[var(--color-text-faint)] opacity-0 group-hover:opacity-100 transition-all ${open ? 'rotate-180' : ''}`}>
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
 
       {/* Dropdown — stays open while ticking */}
       {open && (
-        <div className="absolute z-50 top-full mt-1 left-0 w-56 bg-white border border-slate-200 rounded-xl shadow-xl py-1 overflow-hidden">
+        <div className="absolute z-50 top-full mt-1 left-0 w-56 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl shadow-[var(--shadow-xl)] py-1 overflow-hidden">
 
           {/* Header */}
-          <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
+          <div className="px-3 py-2 border-b border-[var(--color-border-soft)] flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-[var(--color-text-faint)] uppercase tracking-wide">
               {total > 0 ? `เลือกแล้ว ${total} คน` : 'เลือกผู้รับผิดชอบ'}
             </span>
             <button onClick={() => setOpen(false)}
-              className="text-slate-300 hover:text-slate-500 transition-colors p-0.5 rounded">
+              className="text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] transition-[color,transform] active:scale-[0.96] p-0.5 rounded">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
@@ -150,12 +150,12 @@ export default function InlineMultiPersonPicker({
 
           {/* Primary (read-only) */}
           {primaryId && (
-            <div className="flex items-center gap-2 px-3 py-2 bg-slate-50/60">
-              <span className="w-6 h-6 rounded-full bg-indigo-200 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
+            <div className="flex items-center gap-2 px-3 py-2 bg-[var(--color-surface)]/60">
+              <span className="w-6 h-6 rounded-full bg-[var(--color-accent-soft)]/70 text-[var(--color-accent-text)] flex items-center justify-center text-xs font-bold shrink-0">
                 {primaryName[0]?.toUpperCase()}
               </span>
-              <span className="text-sm text-slate-700 flex-1 truncate">{primaryName}</span>
-              <span className="text-[10px] text-slate-400 font-medium shrink-0">หลัก</span>
+              <span className="text-sm text-[var(--color-text)] flex-1 truncate">{primaryName}</span>
+              <span className="text-[10px] text-[var(--color-text-faint)] font-medium shrink-0">หลัก</span>
             </div>
           )}
 
@@ -171,13 +171,13 @@ export default function InlineMultiPersonPicker({
                     type="button"
                     onClick={() => toggle(p)}
                     className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm transition-colors
-                      ${checked ? 'bg-indigo-50' : 'hover:bg-slate-50'}`}
+                      ${checked ? 'bg-[var(--color-accent-soft)]' : 'hover:bg-[var(--color-surface)]'}`}
                   >
                     {/* Checkbox visual */}
                     <span className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors
                       ${checked
-                        ? 'border-indigo-500 bg-indigo-500'
-                        : 'border-slate-300 bg-white'}`}>
+                        ? 'border-[var(--color-accent)] bg-[var(--color-accent)]'
+                        : 'border-[var(--color-border)] bg-[var(--color-surface-raised)]'}`}>
                       {checked && (
                         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round">
                           <polyline points="20 6 9 17 4 12"/>
@@ -186,10 +186,12 @@ export default function InlineMultiPersonPicker({
                     </span>
                     {/* Avatar */}
                     <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0
-                      ${checked ? 'bg-indigo-200 text-indigo-700' : 'bg-slate-100 text-slate-500'}`}>
+                      ${checked
+                        ? 'bg-[var(--color-accent-soft)]/70 text-[var(--color-accent-text)]'
+                        : 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>
                       {p.name[0]?.toUpperCase()}
                     </span>
-                    <span className={`flex-1 text-left truncate ${checked ? 'text-indigo-700 font-medium' : 'text-slate-700'}`}>
+                    <span className={`flex-1 text-left truncate ${checked ? 'text-[var(--color-accent-text)] font-medium' : 'text-[var(--color-text)]'}`}>
                       {p.name}
                     </span>
                   </button>
@@ -199,11 +201,11 @@ export default function InlineMultiPersonPicker({
 
           {/* Footer — clear all extras */}
           {selectedIds.length > 0 && (
-            <div className="border-t border-slate-100 px-3 py-2">
+            <div className="border-t border-[var(--color-border-soft)] px-3 py-2">
               <button
                 type="button"
                 onClick={() => { onChange([], []); setOpen(false) }}
-                className="text-xs text-slate-400 hover:text-red-500 transition-colors"
+                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] transition-colors"
               >
                 ล้างผู้รับผิดชอบเพิ่มเติมทั้งหมด
               </button>

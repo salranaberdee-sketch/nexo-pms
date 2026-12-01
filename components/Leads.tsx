@@ -88,9 +88,9 @@ function LeadForm({ form, setForm, products, adsOpts, contentsOpts, profileOptio
       </Field>
 
       {/* UTM */}
-      <div className="col-span-2 pt-2 border-t border-slate-100">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">แหล่งที่มา (ไม่บังคับ)</p>
-        <p className="text-xs text-slate-400 mb-3">กรอกถ้ามี link ติดตามจาก Facebook / TikTok / Google ฯลฯ</p>
+      <div className="col-span-2 pt-2 border-t border-[var(--color-border-soft)]">
+        <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-1">แหล่งที่มา (ไม่บังคับ)</p>
+        <p className="text-xs text-[var(--color-text-faint)] mb-3">กรอกถ้ามี link ติดตามจาก Facebook / TikTok / Google ฯลฯ</p>
       </div>
       <Field label="แพลตฟอร์มที่มาจาก" hint="เช่น facebook, tiktok, google, line">
         <input placeholder="เช่น facebook" value={form.utm_source} onChange={e => setForm({ ...form, utm_source: e.target.value.toLowerCase() })} className={inputCls} />
@@ -106,8 +106,8 @@ function LeadForm({ form, setForm, products, adsOpts, contentsOpts, profileOptio
       </Field>
 
       {/* Deal */}
-      <div className="col-span-2 pt-2 border-t border-slate-100">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">ข้อมูลการขาย</p>
+      <div className="col-span-2 pt-2 border-t border-[var(--color-border-soft)]">
+        <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-3">ข้อมูลการขาย</p>
       </div>
       <Field label="สถานะปัจจุบัน" required>
         <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} className={selectCls}>
@@ -133,14 +133,14 @@ function LeadForm({ form, setForm, products, adsOpts, contentsOpts, profileOptio
       </Field>
 
       {/* PDPA */}
-      <div className="col-span-2 pt-2 border-t border-slate-100">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">การยินยอมข้อมูล (PDPA)</p>
+      <div className="col-span-2 pt-2 border-t border-[var(--color-border-soft)]">
+        <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-3">การยินยอมข้อมูล (PDPA)</p>
       </div>
       <div className="col-span-2 flex items-start gap-3">
         <input type="checkbox" id="consent_given" checked={form.consent_given}
           onChange={e => setForm({ ...form, consent_given: e.target.checked, consent_at: e.target.checked ? form.consent_at : '' })}
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600" />
-        <label htmlFor="consent_given" className="text-sm text-slate-600">
+          className="mt-0.5 h-4 w-4 rounded border-[var(--color-border)] text-[var(--color-accent-text)]" />
+        <label htmlFor="consent_given" className="text-sm text-[var(--color-text-muted)]">
           ลูกค้ายืนยันยินยอมให้เก็บและใช้ข้อมูลส่วนตัวแล้ว
         </label>
       </div>
@@ -396,8 +396,8 @@ export default function Leads() {
       {/* ── Page header ───────────────────────────────────────── */}
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-slate-900">Leads</h1>
-          <p className="text-sm text-slate-400 mt-0.5">ติดตาม Lead ตั้งแต่รับจนปิดการขาย</p>
+          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Leads</h1>
+          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ติดตาม Lead ตั้งแต่รับจนปิดการขาย</p>
         </div>
         {activeTab === 'list' && canInsert && (
           <button onClick={() => { setAddForm({ ...EMPTY_FORM }); setAddError(''); setShowAdd(true) }}
@@ -408,13 +408,13 @@ export default function Leads() {
       </div>
 
       {/* ── Tabs ───────────────────────────────────────────── */}
-      <div className="flex gap-1 border-b border-slate-100">
+      <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
         <button onClick={() => setActiveTab('list')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'list' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'list' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           รายการ Lead
         </button>
         <button onClick={() => setActiveTab('settings')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'settings' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'settings' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           ตั้งค่า
         </button>
       </div>
@@ -425,9 +425,9 @@ export default function Leads() {
       {/* ── Tab: รายการ ────────────────────────────────────── */}
       {activeTab === 'list' && (<>
       {loadError && (
-        <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600 flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
-          <button onClick={load} className="text-red-600 underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
+          <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
       )}
 
@@ -435,17 +435,17 @@ export default function Leads() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         {(
           [
-            { label: 'Leads ทั้งหมด',   value: totalLeads.toLocaleString(),      meta: 'ทุก status',              color: 'bg-indigo-500' },
-            { label: 'ปิดการขายแล้ว',  value: closedLeads.toLocaleString(),     meta: `${convRate}% conversion`, color: 'bg-emerald-500' },
-            { label: 'มูลค่า Deal รวม', value: `฿${totalDeal.toLocaleString()}`, meta: 'เฉพาะ ปิดการขาย',         color: 'bg-amber-500' },
+            { label: 'Leads ทั้งหมด',   value: totalLeads.toLocaleString(),      meta: 'ทุก status',              color: 'bg-[var(--color-accent-soft)]' },
+            { label: 'ปิดการขายแล้ว',  value: closedLeads.toLocaleString(),     meta: `${convRate}% conversion`, color: 'bg-[var(--color-success)]' },
+            { label: 'มูลค่า Deal รวม', value: `฿${totalDeal.toLocaleString()}`, meta: 'เฉพาะ ปิดการขาย',         color: 'bg-[var(--color-warning)]' },
             { label: 'รอติดตาม',        value: String((countByStatus['ใหม่'] || 0) + (countByStatus['ติดต่อแล้ว'] || 0)), meta: 'ใหม่ + ติดต่อแล้ว', color: 'bg-violet-500' },
           ] as const
         ).map(({ label, value, meta, color }) => (
-          <div key={label} className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm relative overflow-hidden">
+          <div key={label} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
             <div className={`absolute top-0 left-0 right-0 h-0.5 ${color}`} />
-            <p className="text-xs text-slate-400 mb-2.5 mt-1">{label}</p>
-            <p className="text-2xl font-semibold text-slate-900 leading-none">{value}</p>
-            <p className="text-xs text-slate-400 mt-2">{meta}</p>
+            <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">{label}</p>
+            <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{value}</p>
+            <p className="text-xs text-[var(--color-text-faint)] mt-2">{meta}</p>
           </div>
         ))}
       </div>
@@ -454,8 +454,8 @@ export default function Leads() {
       <div className="flex gap-2 flex-wrap items-center">
         <button onClick={() => setFilterStatus('all')}
           className={filterStatus === 'all'
-            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-indigo-600 text-white border-indigo-600 transition-colors'
-            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition-colors'}>
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] transition-colors'}>
           ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{totalLeads}</span>
         </button>
         {LEAD_STATUSES.map(s => (
@@ -463,7 +463,7 @@ export default function Leads() {
             className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors
               ${filterStatus === s
                 ? (leadStatusStyle[s] || '') + ' border-current/20'
-                : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'}`}>
+                : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
             {s} <span className="ml-1 tabular-nums opacity-60">{countByStatus[s] || 0}</span>
           </button>
         ))}
@@ -473,7 +473,7 @@ export default function Leads() {
       <div className="flex gap-2 flex-wrap items-center">
         <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาแคมเปญ, ผู้รับผิดชอบ, utm..." />
         <select value={filterProduct} onChange={e => setFilterProduct(e.target.value)}
-          className="border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700">
+          className="border border-[var(--color-border)] rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]">
           <option value="all">ทุก Product</option>
           {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
         </select>
@@ -481,13 +481,13 @@ export default function Leads() {
 
       {/* ── Table ─────────────────────────────────────────────── */}
       <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-          <span className="text-sm text-slate-400 tabular-nums">{filtered.length} รายการ</span>
+        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between">
+          <span className="text-sm text-[var(--color-text-faint)] tabular-nums">{filtered.length} รายการ</span>
         </div>
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-slate-50/60 border-b border-slate-100">
+              <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
                 <th className={thCls}>#</th>
                 <th className={thCls}>Product</th>
                 <th className={thCls}>ช่องทาง</th>
@@ -501,7 +501,7 @@ export default function Leads() {
                 <th className={thCls}></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100/60">
+            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
               {loading ? (
                 <TableSkeleton cols={10} />
               ) : filtered.length === 0 ? (
@@ -511,50 +511,50 @@ export default function Leads() {
                 const ad      = l.ad_id      ? adMap.get(l.ad_id)           : null
                 const content = l.content_id ? contentMap.get(l.content_id) : null
                 return (
-                  <tr key={l.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className={`${tdCls} text-xs text-slate-400 tabular-nums`}>{i + 1}</td>
+                  <tr key={l.id} className="hover:bg-[var(--color-canvas)]/60 transition-colors">
+                    <td className={`${tdCls} text-xs text-[var(--color-text-faint)] tabular-nums`}>{i + 1}</td>
                     <td className={tdCls}>
-                      <span className="font-mono text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded-md">{l.product_id}</span>
-                      {product && <p className="text-xs text-slate-400 mt-1 truncate max-w-[120px]">{product.name}</p>}
+                      <span className="font-mono text-xs font-medium bg-[var(--color-surface)] text-[var(--color-text-muted)] px-2 py-1 rounded-md">{l.product_id}</span>
+                      {product && <p className="text-xs text-[var(--color-text-faint)] mt-1 truncate max-w-[120px]">{product.name}</p>}
                     </td>
                     <td className={tdCls}>
-                      <span className="text-xs font-medium bg-blue-50 text-blue-600 px-2 py-0.5 rounded-md">
+                      <span className="text-xs font-medium bg-[var(--color-info-soft)] text-[var(--color-info)] px-2 py-0.5 rounded-md">
                         {channelLabel[l.channel_in] || l.channel_in}
                       </span>
-                      {l.utm_source && <p className="text-xs text-slate-400 mt-1">{l.utm_source}</p>}
+                      {l.utm_source && <p className="text-xs text-[var(--color-text-faint)] mt-1">{l.utm_source}</p>}
                     </td>
                     <td className={`${tdCls} max-w-[160px]`}>
                       {ad ? (
                         <div>
-                          <span className="text-sm font-medium text-slate-700 truncate block" title={ad.campaign_name}>{ad.campaign_name}</span>
-                          <span className="text-xs text-slate-400">{ad.month}</span>
+                          <span className="text-sm font-medium text-[var(--color-text)] truncate block" title={ad.campaign_name}>{ad.campaign_name}</span>
+                          <span className="text-xs text-[var(--color-text-faint)]">{ad.month}</span>
                         </div>
                       ) : l.utm_campaign ? (
-                        <span className="text-xs text-slate-500 truncate block" title={l.utm_campaign}>{l.utm_campaign}</span>
-                      ) : <span className="text-slate-300 text-sm">—</span>}
+                        <span className="text-xs text-[var(--color-text-muted)] truncate block" title={l.utm_campaign}>{l.utm_campaign}</span>
+                      ) : <span className="text-[var(--color-text-faint)] text-sm">—</span>}
                       {content && (
-                        <p className="text-xs text-indigo-500 mt-1 truncate" title={content.title}>↳ {content.title}</p>
+                        <p className="text-xs text-[var(--color-accent-text)] mt-1 truncate" title={content.title}>↳ {content.title}</p>
                       )}
                     </td>
-                    <td className={`${tdCls} text-sm text-slate-600 whitespace-nowrap`}>
-                      {l.owner_name || <span className="text-slate-300">—</span>}
+                    <td className={`${tdCls} text-sm text-[var(--color-text-muted)] whitespace-nowrap`}>
+                      {l.owner_name || <span className="text-[var(--color-text-faint)]">—</span>}
                     </td>
                     <td className={`${tdCls} tabular-nums`}>
                       {Number(l.deal_amount) > 0
-                        ? <span className="text-sm font-semibold text-emerald-600">฿{Number(l.deal_amount).toLocaleString()}</span>
-                        : <span className="text-slate-300 text-sm">—</span>}
+                        ? <span className="text-sm font-semibold text-[var(--color-success)]">฿{Number(l.deal_amount).toLocaleString()}</span>
+                        : <span className="text-[var(--color-text-faint)] text-sm">—</span>}
                     </td>
                     <td className={tdCls}>
                       {l.consent_given
-                        ? <span className="text-xs bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-md font-medium">ยินยอม ✓</span>
-                        : <span className="text-xs bg-red-50 text-red-400 px-2 py-0.5 rounded-md">ยังไม่ยินยอม</span>}
+                        ? <span className="text-xs bg-[var(--color-success-soft)] text-[var(--color-success)] px-2 py-0.5 rounded-md font-medium">ยินยอม ✓</span>
+                        : <span className="text-xs bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-2 py-0.5 rounded-md">ยังไม่ยินยอม</span>}
                     </td>
                     {/* ── สร้าง Order cell ── */}
                     <td className={tdCls}>
                       {l.status === 'ปิดการขาย' && Number(l.deal_amount) > 0 && canUpdate ? (
                         <Link
                           href={`/orders?lead_id=${l.id}&product_id=${l.product_id}&amount=${l.deal_amount || 0}`}
-                          className="text-xs bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 px-2.5 py-1 rounded-lg font-medium transition-colors flex items-center gap-1 whitespace-nowrap"
+                          className="text-xs bg-[var(--color-warning-soft)] text-[var(--color-warning)] border border-[var(--color-warning-soft)] hover:bg-[var(--color-warning-soft)] px-2.5 py-1 rounded-lg font-medium transition-colors flex items-center gap-1 whitespace-nowrap"
                         >
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                             <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
@@ -563,14 +563,14 @@ export default function Leads() {
                           สร้าง Order
                         </Link>
                       ) : (
-                        <span className="text-slate-200 text-sm">—</span>
+                        <span className="text-[var(--color-border)] text-sm">—</span>
                       )}
                     </td>
                     <td className={tdCls}>
                       <StatusSelect value={l.status} options={LEAD_STATUSES} styleMap={leadStatusStyle}
                         disabled={!canUpdate} onChange={v => updateStatus(l.id, v)} />
                     </td>
-                    <td className={`${tdCls} text-xs text-slate-400 whitespace-nowrap`}>
+                    <td className={`${tdCls} text-xs text-[var(--color-text-faint)] whitespace-nowrap`}>
                       {l.created_at
                         ? new Date(l.created_at).toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' })
                         : '—'}
@@ -587,7 +587,7 @@ export default function Leads() {
                             <IconTrash />
                           </button>
                         )}
-                        {!canUpdate && !canDelete && <span className="text-xs text-slate-300">—</span>}
+                        {!canUpdate && !canDelete && <span className="text-xs text-[var(--color-text-faint)]">—</span>}
                       </div>
                     </td>
                   </tr>
@@ -596,9 +596,9 @@ export default function Leads() {
             </tbody>
           </table>
           {visibleCount < filtered.length && (
-            <div className="px-4 py-4 border-t border-slate-100 text-center">
+            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
               <button onClick={() => setVisibleCount(v => v + 15)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
               </button>
             </div>
@@ -606,11 +606,11 @@ export default function Leads() {
         </div>
 
         {/* Mobile card list */}
-        <div className="md:hidden divide-y divide-slate-100">
+        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
           {loading ? (
-            <div className="p-6 text-center text-sm text-slate-400">กำลังโหลด...</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
           ) : filtered.length === 0 ? (
-            <div className="p-6 text-center text-sm text-slate-400">ยังไม่มี Lead</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ยังไม่มี Lead</div>
           ) : filtered.slice(0, visibleCount).map(l => {
             const product = productMap.get(l.product_id)
             const ad      = l.ad_id ? adMap.get(l.ad_id) : null
@@ -620,36 +620,36 @@ export default function Leads() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{l.product_id}</span>
-                      <span className={`text-xs px-2 py-0.5 rounded-md font-medium ${(leadStatusStyle as Record<string, string>)[l.status] || 'bg-slate-100 text-slate-500'}`}>{l.status}</span>
+                      <span className="font-mono text-xs text-[var(--color-text-faint)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded">{l.product_id}</span>
+                      <span className={`text-xs px-2 py-0.5 rounded-md font-medium ${(leadStatusStyle as Record<string, string>)[l.status] || 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>{l.status}</span>
                     </div>
-                    {product && <p className="text-sm font-medium text-slate-900 mt-1">{product.name}</p>}
-                    <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-slate-400">
-                      <span className="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">{channelLabel[l.channel_in] || l.channel_in}</span>
+                    {product && <p className="text-sm font-medium text-[var(--color-text)] mt-1">{product.name}</p>}
+                    <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-[var(--color-text-faint)]">
+                      <span className="bg-[var(--color-info-soft)] text-[var(--color-info)] px-1.5 py-0.5 rounded">{channelLabel[l.channel_in] || l.channel_in}</span>
                       {l.owner_name && <span>{l.owner_name}</span>}
                       {ad && <span>{ad.campaign_name}</span>}
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                     {Number(l.deal_amount) > 0 && (
-                      <span className="text-sm font-semibold text-emerald-600">฿{Number(l.deal_amount).toLocaleString()}</span>
+                      <span className="text-sm font-semibold text-[var(--color-success)]">฿{Number(l.deal_amount).toLocaleString()}</span>
                     )}
                     {l.consent_given
-                      ? <span className="text-xs bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded">ยินยอม ✓</span>
-                      : <span className="text-xs bg-red-50 text-red-400 px-1.5 py-0.5 rounded">ยังไม่ยินยอม</span>}
+                      ? <span className="text-xs bg-[var(--color-success-soft)] text-[var(--color-success)] px-1.5 py-0.5 rounded">ยินยอม ✓</span>
+                      : <span className="text-xs bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-1.5 py-0.5 rounded">ยังไม่ยินยอม</span>}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusSelect value={l.status} options={LEAD_STATUSES} styleMap={leadStatusStyle}
                     disabled={!canUpdate} onChange={v => updateStatus(l.id, v)} />
                   {canUpdate && (
-                    <button onClick={() => openEdit(l)} className="flex items-center gap-1 text-xs text-slate-500 hover:text-indigo-600 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 border border-slate-200 transition-colors">
+                    <button onClick={() => openEdit(l)} className="flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-accent-text)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-accent-soft)] border border-[var(--color-border)] transition-colors">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       แก้ไข
                     </button>
                   )}
                   {canDelete && (
-                    <button onClick={() => setConfirmDelete(l.id)} className="flex items-center gap-1 text-xs text-slate-400 hover:text-red-500 px-2.5 py-1.5 rounded-lg hover:bg-red-50 border border-transparent transition-colors">
+                    <button onClick={() => setConfirmDelete(l.id)} className="flex items-center gap-1 text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-danger-soft)] border border-transparent transition-colors">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                       ลบ
                     </button>
@@ -661,7 +661,7 @@ export default function Leads() {
           {visibleCount < filtered.length && (
             <div className="p-4 text-center">
               <button onClick={() => setVisibleCount(v => v + 15)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
               </button>
             </div>
@@ -682,26 +682,26 @@ export default function Leads() {
       {/* ── ADD modal ──────────────────────────────────────────── */}
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="เพิ่ม Lead ใหม่" width="max-w-2xl">
         <LeadForm form={addForm} setForm={setAddForm} products={products} adsOpts={filteredAds} contentsOpts={filteredContents} profileOptions={profileOptions} />
-        {addError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveAdd} disabled={saving || !addForm.product_id}
-            className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
-          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors">ยกเลิก</button>
+          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
         </div>
       </Modal>
 
       {/* ── EDIT modal ─────────────────────────────────────────── */}
       <Modal open={!!editingRow} onClose={() => setEditingRow(null)} title="แก้ไข Lead" width="max-w-2xl">
         <LeadForm form={editForm} setForm={setEditForm} products={products} adsOpts={editFilteredAds} contentsOpts={editFilteredContents} profileOptions={profileOptions} />
-        {editError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveEdit} disabled={savingEdit || !editForm.product_id}
-            className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
             {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
           </button>
-          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors">ยกเลิก</button>
+          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
         </div>
       </Modal>
       </>

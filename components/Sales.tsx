@@ -290,8 +290,8 @@ export default function Sales() {
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-slate-900">Sales</h1>
-          <p className="text-sm text-slate-400 mt-0.5">ยอดขายรวม — เหลือ {daysLeft} วัน ถึงสิ้นรอบ</p>
+          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Sales</h1>
+          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ยอดขายรวม — เหลือ {daysLeft} วัน ถึงสิ้นรอบ</p>
         </div>
         {activeTab === 'list' && canInsert && (
           <button onClick={() => { setAddForm({ product_id: '', period_start: '', period_end: '', sales_target_amount: '', sales_target_count: '', status: 'ยังไม่เปิดขาย' }); setAddError(''); setShowAdd(true) }}
@@ -302,13 +302,13 @@ export default function Sales() {
       </div>
 
       {/* ── Tabs ───────────────────────────────────────────── */}
-      <div className="flex gap-1 border-b border-slate-100">
+      <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
         <button onClick={() => setActiveTab('list')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'list' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'list' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           รายการยอดขาย
         </button>
         <button onClick={() => setActiveTab('settings')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'settings' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'settings' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           ตั้งค่า
         </button>
       </div>
@@ -316,36 +316,36 @@ export default function Sales() {
       {/* ── Tab: รายการ ────────────────────────────────────── */}
       {activeTab === 'list' && (<>
       {loadError && (
-        <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600 flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
-          <button onClick={load} className="text-red-600 underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
+          <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
       )}
 
       {/* ── Summary cards ─────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
-        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-0.5 bg-indigo-500" />
-          <p className="text-xs text-slate-400 mb-2.5 mt-1">ยอดขายรวม</p>
-          <p className="text-2xl font-semibold text-slate-900 leading-none">฿{totalActual.toLocaleString()}</p>
+        <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-0.5 bg-[var(--color-accent-soft)]" />
+          <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">ยอดขายรวม</p>
+          <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">฿{totalActual.toLocaleString()}</p>
           <div className="mt-3">
-            <div className="w-full h-1.5 rounded-full overflow-hidden bg-slate-100">
-              <div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${Math.min(overallPct, 100)}%` }} />
+            <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)]">
+              <div className="h-full rounded-full bg-[var(--color-accent-soft)] transition-all" style={{ width: `${Math.min(overallPct, 100)}%` }} />
             </div>
-            <p className="text-xs text-slate-400 mt-1.5">{overallPct}% ของเป้า ฿{totalTarget.toLocaleString()}</p>
+            <p className="text-xs text-[var(--color-text-faint)] mt-1.5">{overallPct}% ของเป้า ฿{totalTarget.toLocaleString()}</p>
           </div>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-0.5 bg-red-400" />
-          <p className="text-xs text-slate-400 mb-2.5 mt-1">ยังขาดอยู่</p>
-          <p className="text-2xl font-semibold text-red-500 leading-none">฿{gap.toLocaleString()}</p>
-          <p className="text-xs text-slate-400 mt-2">ต้องขายเพิ่ม ฿{perDay.toLocaleString()}/วัน</p>
+        <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-0.5 bg-[var(--color-danger)]" />
+          <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">ยังขาดอยู่</p>
+          <p className="text-2xl font-semibold text-[var(--color-danger)] leading-none">฿{gap.toLocaleString()}</p>
+          <p className="text-xs text-[var(--color-text-faint)] mt-2">ต้องขายเพิ่ม ฿{perDay.toLocaleString()}/วัน</p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-0.5 bg-amber-400" />
-          <p className="text-xs text-slate-400 mb-2.5 mt-1">วันที่คงเหลือ</p>
-          <p className="text-2xl font-semibold text-slate-900 leading-none">{daysLeft} วัน</p>
-          <p className="text-xs text-slate-400 mt-2">
+        <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-0.5 bg-[var(--color-warning)]" />
+          <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">วันที่คงเหลือ</p>
+          <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{daysLeft} วัน</p>
+          <p className="text-xs text-[var(--color-text-faint)] mt-2">
             สิ้นสุด {periodEnd.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' })}
           </p>
         </div>
@@ -357,11 +357,11 @@ export default function Sales() {
           {categoryStats.map(({ cat, target, actual, pct }, i) => {
             // Tailwind-safe color pairs [accent-bar, progress-bar, text]
             const colorPairs = [
-              { bar: 'bg-indigo-500', prog: 'bg-indigo-500', ring: 'border-indigo-300 ring-indigo-100' },
-              { bar: 'bg-emerald-500', prog: 'bg-emerald-500', ring: 'border-emerald-300 ring-emerald-100' },
-              { bar: 'bg-amber-500',  prog: 'bg-amber-500',  ring: 'border-amber-300 ring-amber-100' },
+              { bar: 'bg-[var(--color-accent-soft)]', prog: 'bg-[var(--color-accent-soft)]', ring: 'border-[var(--color-accent)] ring-[var(--color-accent-soft)]' },
+              { bar: 'bg-[var(--color-success)]', prog: 'bg-[var(--color-success)]', ring: 'border-emerald-300 ring-emerald-100' },
+              { bar: 'bg-[var(--color-warning)]',  prog: 'bg-[var(--color-warning)]',  ring: 'border-amber-300 ring-amber-100' },
               { bar: 'bg-violet-500', prog: 'bg-violet-500', ring: 'border-violet-300 ring-violet-100' },
-              { bar: 'bg-blue-500',   prog: 'bg-blue-500',   ring: 'border-blue-300 ring-blue-100' },
+              { bar: 'bg-[var(--color-info)]',   prog: 'bg-[var(--color-info)]',   ring: 'border-blue-300 ring-blue-100' },
               { bar: 'bg-rose-500',   prog: 'bg-rose-500',   ring: 'border-rose-300 ring-rose-100' },
             ]
             const cp = colorPairs[i % colorPairs.length]
@@ -369,19 +369,19 @@ export default function Sales() {
             return (
               <button key={cat} type="button"
                 onClick={() => setFilterCategory(isActive ? 'all' : cat)}
-                className={`text-left bg-white rounded-2xl border p-4 shadow-sm relative overflow-hidden transition-all hover:shadow-md
-                  ${isActive ? `${cp.ring} ring-2` : 'border-slate-100'}`}>
+                className={`text-left bg-[var(--color-surface-raised)] rounded-2xl border p-4 shadow-sm relative overflow-hidden transition-all hover:shadow-md
+                  ${isActive ? `${cp.ring} ring-2` : 'border-[var(--color-border-soft)]'}`}>
                 <div className={`absolute top-0 left-0 right-0 h-0.5 ${cp.bar}`} />
-                <p className="text-xs text-slate-400 mb-2 mt-0.5 truncate">{cat}</p>
-                <p className="text-2xl font-semibold text-slate-900 leading-none">฿{actual.toLocaleString()}</p>
+                <p className="text-xs text-[var(--color-text-faint)] mb-2 mt-0.5 truncate">{cat}</p>
+                <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">฿{actual.toLocaleString()}</p>
                 <div className="mt-2.5">
-                  <div className="w-full h-1.5 rounded-full overflow-hidden bg-slate-100">
+                  <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)]">
                     <div className={`h-full rounded-full transition-all ${cp.prog}`}
                       style={{ width: `${Math.min(pct, 100)}%` }} />
                   </div>
-                  <p className="text-xs text-slate-400 mt-1">{pct}% ของเป้า ฿{target.toLocaleString()}</p>
+                  <p className="text-xs text-[var(--color-text-faint)] mt-1">{pct}% ของเป้า ฿{target.toLocaleString()}</p>
                 </div>
-                {isActive && <p className="text-[10px] mt-1.5 text-indigo-500">กำลังกรอง ✓</p>}
+                {isActive && <p className="text-[10px] mt-1.5 text-[var(--color-accent-text)]">กำลังกรอง ✓</p>}
               </button>
             )
           })}
@@ -391,16 +391,16 @@ export default function Sales() {
       {/* ── Category filter bar ───────────────────────────────── */}
       {allCategories.length > 1 && (
         <div className="flex gap-2 flex-wrap items-center">
-          <span className="text-xs text-slate-400 font-medium shrink-0">หมวดหมู่:</span>
+          <span className="text-xs text-[var(--color-text-faint)] font-medium shrink-0">หมวดหมู่:</span>
           <button onClick={() => setFilterCategory('all')}
             className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors
-              ${filterCategory === 'all' ? 'bg-slate-700 text-white border-slate-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'}`}>
+              ${filterCategory === 'all' ? 'bg-[var(--color-text)] text-white border-[var(--color-text)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
             ทั้งหมด
           </button>
           {allCategories.map(cat => (
             <button key={cat} onClick={() => setFilterCategory(filterCategory === cat ? 'all' : cat)}
               className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors
-                ${filterCategory === cat ? 'bg-slate-700 text-white border-slate-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'}`}>
+                ${filterCategory === cat ? 'bg-[var(--color-text)] text-white border-[var(--color-text)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
               {cat}
             </button>
           ))}
@@ -411,8 +411,8 @@ export default function Sales() {
       <div className="flex gap-2 flex-wrap items-center">
         <button onClick={() => setFilterStatus('all')}
           className={filterStatus === 'all'
-            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-indigo-600 text-white border-indigo-600 transition-colors'
-            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition-colors'}>
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] transition-colors'}>
           ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{sales.length}</span>
         </button>
         {SALES_STATUS_OPTIONS.map(s => (
@@ -420,7 +420,7 @@ export default function Sales() {
             className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors
               ${filterStatus === s
                 ? (salesStatusStyle[s] || '') + ' border-current/20'
-                : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'}`}>
+                : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
             {s} <span className="ml-1 tabular-nums opacity-60">{countByStatus[s] || 0}</span>
           </button>
         ))}
@@ -428,28 +428,28 @@ export default function Sales() {
 
       {/* ── Table ─────────────────────────────────────────────── */}
       <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2 flex-1 flex-wrap">
             <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาด้วย Product ID หรือชื่อสินค้า..." />
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-xs text-slate-400 whitespace-nowrap">จาก</span>
+              <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">จาก</span>
               <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-                className="border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700" />
-              <span className="text-xs text-slate-400">ถึง</span>
+                className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]" />
+              <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
               <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-                className="border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700" />
+                className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]" />
               {(dateFrom || dateTo) && (
                 <button onClick={() => { setDateFrom(''); setDateTo('') }}
-                  className="text-xs text-slate-400 hover:text-red-500 transition-colors px-1.5 py-1 rounded-lg hover:bg-red-50">✕</button>
+                  className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] transition-colors px-1.5 py-1 rounded-lg hover:bg-[var(--color-danger-soft)]">✕</button>
               )}
             </div>
           </div>
-          <span className="text-xs text-slate-400 whitespace-nowrap tabular-nums">{filteredAndSearched.length} รายการ</span>
+          <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filteredAndSearched.length} รายการ</span>
         </div>
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-slate-50/60 border-b border-slate-100">
+              <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
                 <th className={thCls}>Product</th>
                 <th className={thCls}>ชื่อสินค้า</th>
                 <th className={thCls}>ผู้รับผิดชอบ</th>
@@ -467,7 +467,7 @@ export default function Sales() {
                 <th className={thCls}></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100/60">
+            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
               {loading ? (
                 <TableSkeleton cols={15} />
               ) : filteredAndSearched.length === 0 ? (
@@ -483,42 +483,42 @@ export default function Sales() {
                 const rowDaysLeft = s.period_end ? Math.max(0, Math.round((new Date(s.period_end).getTime() - TODAY_MS) / 86400000)) : 0
                 const rowPerDay   = rowDaysLeft > 0 && rowGap > 0 ? Math.round(rowGap / rowDaysLeft) : 0
                 return (
-                  <tr key={s.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className={`${tdCls} font-mono text-xs font-medium text-slate-500`}>{s.product_id}</td>
-                    <td className={`${tdCls} font-semibold text-slate-900 max-w-[160px]`}>
+                  <tr key={s.id} className="hover:bg-[var(--color-canvas)]/60 transition-colors">
+                    <td className={`${tdCls} font-mono text-xs font-medium text-[var(--color-text-muted)]`}>{s.product_id}</td>
+                    <td className={`${tdCls} font-semibold text-[var(--color-text)] max-w-[160px]`}>
                       <span className="truncate block">{product?.name}</span>
                     </td>
                     <td className={tdCls}>
                       {product?.owner ? (
                         <div className="flex flex-wrap gap-1">
-                          <span className="text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md font-medium">{product.owner}</span>
+                          <span className="text-xs bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-2 py-0.5 rounded-md font-medium">{product.owner}</span>
                           {((product as any).extra_owners || []).map((name: string, i: number) => (
-                            <span key={i} className="text-[10px] bg-indigo-50 text-indigo-500 border border-indigo-100 px-1.5 py-0.5 rounded-md">+{name}</span>
+                            <span key={i} className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] border border-[var(--color-accent-soft)] px-1.5 py-0.5 rounded-md">+{name}</span>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-slate-300 text-xs">—</span>
+                        <span className="text-[var(--color-text-faint)] text-xs">—</span>
                       )}
                     </td>
                     <td className={tdCls}>
                       {product?.business_type
-                        ? <span className="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{product.business_type}</span>
-                        : <span className="text-xs text-slate-300">—</span>}
+                        ? <span className="text-xs text-[var(--color-text-muted)] bg-[var(--color-surface)] px-2 py-0.5 rounded-md">{product.business_type}</span>
+                        : <span className="text-xs text-[var(--color-text-faint)]">—</span>}
                     </td>
                     <td className={`${tdCls} whitespace-nowrap`}>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-[var(--color-text-muted)]">
                         {s.period_start && new Date(s.period_start).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
                         {' – '}
                         {s.period_end && new Date(s.period_end).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
                       </div>
                     </td>
-                    <td className={`${tdRightCls} text-sm text-slate-500`}>฿{target.toLocaleString()}</td>
-                    <td className={`${tdRightCls} text-sm text-slate-500`}>
+                    <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)]`}>฿{target.toLocaleString()}</td>
+                    <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)]`}>
                       {Number(s.sales_target_count) > 0
                         ? <span>{Number(s.sales_target_count).toLocaleString()} ชิ้น</span>
-                        : <span className="text-slate-300">—</span>}
+                        : <span className="text-[var(--color-text-faint)]">—</span>}
                     </td>
-                    <td className={`${tdRightCls} text-sm font-semibold text-slate-900`}>
+                    <td className={`${tdRightCls} text-sm font-semibold text-[var(--color-text)]`}>
                       <div className="flex flex-col items-end gap-1">
                         <span>฿{actual.toLocaleString()}</span>
                         {/* Lead source indicator */}
@@ -526,7 +526,7 @@ export default function Sales() {
                           const src = (s as any).lead_source
                           const cnt = Number((s as any).closed_leads_count ?? 0)
                           if (src === 'leads' || src === 'mixed') return (
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${src === 'leads' ? 'bg-indigo-50 text-indigo-600' : 'bg-violet-50 text-violet-600'}`}>
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${src === 'leads' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]' : 'bg-violet-50 text-violet-600'}`}>
                               {cnt} lead{cnt !== 1 ? 's' : ''}
                             </span>
                           )
@@ -536,9 +536,9 @@ export default function Sales() {
                     </td>
                     <td className={tdRightCls}>
                       <div className="flex flex-col items-end">
-                        <span className="text-sm text-slate-600">฿{received.toLocaleString()}</span>
+                        <span className="text-sm text-[var(--color-text-muted)]">฿{received.toLocaleString()}</span>
                         {actual > 0 && (
-                          <span className={`text-xs ${colPct >= 80 ? 'text-emerald-600' : colPct >= 50 ? 'text-amber-600' : 'text-red-500'}`}>
+                          <span className={`text-xs ${colPct >= 80 ? 'text-[var(--color-success)]' : colPct >= 50 ? 'text-[var(--color-warning)]' : 'text-[var(--color-danger)]'}`}>
                             เก็บได้ {colPct}%
                           </span>
                         )}
@@ -546,30 +546,30 @@ export default function Sales() {
                     </td>
                     <td className={tdCls}>
                       <div className="flex items-center gap-2">
-                        <div className="w-16 h-2 rounded-full overflow-hidden bg-slate-100">
-                          <div className={`h-full rounded-full ${pct >= 80 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-400' : 'bg-blue-500'}`}
+                        <div className="w-16 h-2 rounded-full overflow-hidden bg-[var(--color-surface)]">
+                          <div className={`h-full rounded-full ${pct >= 80 ? 'bg-[var(--color-success)]' : pct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'}`}
                             style={{ width: `${Math.min(pct, 100)}%` }} />
                         </div>
-                        <span className="text-sm text-slate-600 tabular-nums font-medium">{pct}%</span>
+                        <span className="text-sm text-[var(--color-text-muted)] tabular-nums font-medium">{pct}%</span>
                       </div>
                     </td>
                     <td className={`${tdRightCls} text-sm`}>
                       {rowPerDay > 0
-                        ? <span className="text-amber-600 font-medium">฿{rowPerDay.toLocaleString()}</span>
+                        ? <span className="text-[var(--color-warning)] font-medium">฿{rowPerDay.toLocaleString()}</span>
                         : rowGap === 0
-                          ? <span className="text-emerald-600 font-medium">ปิดเป้าแล้ว</span>
-                          : <span className="text-slate-300">—</span>}
+                          ? <span className="text-[var(--color-success)] font-medium">ปิดเป้าแล้ว</span>
+                          : <span className="text-[var(--color-text-faint)]">—</span>}
                     </td>
                     {/* Orders linked to this sales period */}
                     <td className={tdCls}>
                       {(() => {
                         const po = ordersByPeriod.get(s.id)
-                        if (!po) return <span className="text-slate-200 text-sm">—</span>
+                        if (!po) return <span className="text-[var(--color-border)] text-sm">—</span>
                         return (
                           <a href={`/orders`}
-                            className="flex flex-col gap-0.5 hover:text-indigo-600 transition-colors">
-                            <span className="text-xs font-semibold text-indigo-600">{po.count} orders</span>
-                            <span className="text-[10px] text-slate-400">{po.paidCount} ชำระแล้ว</span>
+                            className="flex flex-col gap-0.5 hover:text-[var(--color-accent-text)] transition-colors">
+                            <span className="text-xs font-semibold text-[var(--color-accent-text)]">{po.count} orders</span>
+                            <span className="text-[10px] text-[var(--color-text-faint)]">{po.paidCount} ชำระแล้ว</span>
                           </a>
                         )
                       })()}
@@ -590,7 +590,7 @@ export default function Sales() {
                             <IconTrash />
                           </button>
                         )}
-                        {!canUpdate && !canDelete && <span className="text-xs text-slate-300">—</span>}
+                        {!canUpdate && !canDelete && <span className="text-xs text-[var(--color-text-faint)]">—</span>}
                       </div>
                     </td>
                   </tr>
@@ -599,9 +599,9 @@ export default function Sales() {
             </tbody>
           </table>
           {visibleCount < filteredAndSearched.length && (
-            <div className="px-4 py-4 border-t border-slate-100 text-center">
+            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
               <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
                 ดูเพิ่มเติม ({filteredAndSearched.length - visibleCount} รายการ)
               </button>
             </div>
@@ -609,11 +609,11 @@ export default function Sales() {
         </div>
 
         {/* Mobile card list */}
-        <div className="md:hidden divide-y divide-slate-100">
+        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
           {loading ? (
-            <div className="p-6 text-center text-sm text-slate-400">กำลังโหลด...</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
           ) : filteredAndSearched.length === 0 ? (
-            <div className="p-6 text-center text-sm text-slate-400">ไม่พบข้อมูล</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ไม่พบข้อมูล</div>
           ) : filteredAndSearched.slice(0, visibleCount).map(s => {
             const product = productMap.get(s.product_id)
             const target  = Number(s.sales_target_amount)
@@ -622,25 +622,25 @@ export default function Sales() {
             const rowGap  = Math.max(0, target - actual)
             const pct     = target > 0 ? Math.round((actual / target) * 100) : 0
             const colPct  = actual > 0 ? Math.round((received / actual) * 100) : 0
-            const barColor = pct >= 80 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-400' : 'bg-blue-500'
+            const barColor = pct >= 80 ? 'bg-[var(--color-success)]' : pct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
             return (
               <div key={s.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900 text-sm truncate">{product?.name || s.product_id}</p>
+                    <p className="font-semibold text-[var(--color-text)] text-sm truncate">{product?.name || s.product_id}</p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="font-mono text-xs text-slate-400">{s.product_id}</span>
-                      {product?.business_type && <span className="text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{product.business_type}</span>}
+                      <span className="font-mono text-xs text-[var(--color-text-faint)]">{s.product_id}</span>
+                      {product?.business_type && <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded">{product.business_type}</span>}
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {canUpdate && (
-                      <button onClick={() => openEdit(s)} className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors">
+                      <button onClick={() => openEdit(s)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] rounded-xl transition-colors">
                         <IconPencil />
                       </button>
                     )}
                     {canDelete && (
-                      <button onClick={() => setConfirmDelete(s.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors">
+                      <button onClick={() => setConfirmDelete(s.id)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] rounded-xl transition-colors">
                         <IconTrash />
                       </button>
                     )}
@@ -654,23 +654,23 @@ export default function Sales() {
                 {/* Progress bar */}
                 <div>
                   <div className="flex justify-between text-xs mb-1.5">
-                    <span className="text-slate-500">ยอดจริง <span className="font-semibold text-slate-800">฿{actual.toLocaleString()}</span></span>
-                    <span className="text-slate-400">เป้า ฿{target.toLocaleString()}</span>
+                    <span className="text-[var(--color-text-muted)]">ยอดจริง <span className="font-semibold text-[var(--color-text)]">฿{actual.toLocaleString()}</span></span>
+                    <span className="text-[var(--color-text-faint)]">เป้า ฿{target.toLocaleString()}</span>
                   </div>
-                  <div className="w-full h-2 rounded-full overflow-hidden bg-slate-100">
+                  <div className="w-full h-2 rounded-full overflow-hidden bg-[var(--color-surface)]">
                     <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(pct, 100)}%` }} />
                   </div>
                   <div className="flex justify-between text-xs mt-1">
-                    <span className="text-slate-500">{pct}% สำเร็จ</span>
-                    {rowGap > 0 && <span className="text-red-500">ขาด ฿{rowGap.toLocaleString()}</span>}
-                    {rowGap === 0 && actual > 0 && <span className="text-emerald-600">ปิดเป้าแล้ว ✓</span>}
+                    <span className="text-[var(--color-text-muted)]">{pct}% สำเร็จ</span>
+                    {rowGap > 0 && <span className="text-[var(--color-danger)]">ขาด ฿{rowGap.toLocaleString()}</span>}
+                    {rowGap === 0 && actual > 0 && <span className="text-[var(--color-success)]">ปิดเป้าแล้ว ✓</span>}
                   </div>
                 </div>
                 {/* Received */}
                 {actual > 0 && (
-                  <div className="flex justify-between text-xs text-slate-500">
+                  <div className="flex justify-between text-xs text-[var(--color-text-muted)]">
                     <span>รับเงินจริง ฿{received.toLocaleString()}</span>
-                    <span className={colPct >= 80 ? 'text-emerald-600' : colPct >= 50 ? 'text-amber-600' : 'text-red-500'}>เก็บได้ {colPct}%</span>
+                    <span className={colPct >= 80 ? 'text-[var(--color-success)]' : colPct >= 50 ? 'text-[var(--color-warning)]' : 'text-[var(--color-danger)]'}>เก็บได้ {colPct}%</span>
                   </div>
                 )}
                 {/* Orders linked */}
@@ -679,9 +679,9 @@ export default function Sales() {
                   if (!po) return null
                   return (
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="text-indigo-600 font-medium">{po.count} orders</span>
-                      <span className="text-slate-300">·</span>
-                      <span className="text-slate-400">ชำระแล้ว {po.paidCount}</span>
+                      <span className="text-[var(--color-accent-text)] font-medium">{po.count} orders</span>
+                      <span className="text-[var(--color-text-faint)]">·</span>
+                      <span className="text-[var(--color-text-faint)]">ชำระแล้ว {po.paidCount}</span>
                     </div>
                   )
                 })()}
@@ -691,7 +691,7 @@ export default function Sales() {
           {visibleCount < filteredAndSearched.length && (
             <div className="p-4 text-center">
               <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
                 ดูเพิ่มเติม ({filteredAndSearched.length - visibleCount} รายการ)
               </button>
             </div>
@@ -744,13 +744,13 @@ export default function Sales() {
             </Field>
           </div>
         </div>
-        {addError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveAdd} disabled={saving || !addForm.product_id || !addForm.period_start || !addForm.period_end}
-            className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
-          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors">ยกเลิก</button>
+          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
         </div>
       </Modal>
 
@@ -791,13 +791,13 @@ export default function Sales() {
             </Field>
           </div>
         </div>
-        {editError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveEdit} disabled={savingEdit || !editVal.product_id || !editVal.period_start || !editVal.period_end}
-            className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
             {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
           </button>
-          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors">ยกเลิก</button>
+          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
         </div>
       </Modal>
       </>

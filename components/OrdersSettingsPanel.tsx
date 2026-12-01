@@ -24,10 +24,10 @@ const METHODS = [
 
 // Payment status workflow
 const STATUSES = [
-  { key: 'pending',  label: 'รอชำระ',         cls: 'bg-amber-50 text-amber-700',   arrow: true  },
-  { key: 'partial',  label: 'ชำระบางส่วน',    cls: 'bg-blue-50 text-blue-700',     arrow: true  },
-  { key: 'paid',     label: 'ชำระแล้ว',        cls: 'bg-emerald-50 text-emerald-700', arrow: false },
-  { key: 'refunded', label: 'คืนเงิน',          cls: 'bg-red-50 text-red-500',       arrow: false },
+  { key: 'pending',  label: 'รอชำระ',         cls: 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',      arrow: true  },
+  { key: 'partial',  label: 'ชำระบางส่วน',    cls: 'bg-[var(--color-info-soft)] text-[var(--color-info)]',        arrow: true  },
+  { key: 'paid',     label: 'ชำระแล้ว',        cls: 'bg-[var(--color-success-soft)] text-[var(--color-success)]',  arrow: false },
+  { key: 'refunded', label: 'คืนเงิน',          cls: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]',          arrow: false },
 ]
 
 export default function OrdersSettingsPanel() {
@@ -54,13 +54,29 @@ export default function OrdersSettingsPanel() {
 
           {/* Methods */}
           <div>
-            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-2">ช่องทาง</p>
+            <p
+              className="text-[10px] font-semibold uppercase tracking-widest mb-2"
+              style={{ color: 'var(--color-text-faint)' }}
+            >
+              ช่องทาง
+            </p>
             <div className="space-y-1">
               {METHODS.map(m => (
-                <div key={m.key} className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg hover:bg-slate-50 transition-colors">
+                <div
+                  key={m.key}
+                  className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg transition-colors"
+                  style={{ color: 'var(--color-text)' }}
+                  onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
+                  onMouseLeave={e => (e.currentTarget.style.backgroundColor = '')}
+                >
                   <span className="text-base w-5 text-center shrink-0 leading-none">{m.icon}</span>
-                  <span className="text-sm text-slate-700">{m.label}</span>
-                  <code className="ml-auto text-[10px] text-slate-300 font-mono">{m.key}</code>
+                  <span className="text-sm">{m.label}</span>
+                  <code
+                    className="ml-auto text-[10px] font-mono"
+                    style={{ color: 'var(--color-text-faint)' }}
+                  >
+                    {m.key}
+                  </code>
                 </div>
               ))}
             </div>
@@ -68,15 +84,29 @@ export default function OrdersSettingsPanel() {
 
           {/* Statuses — flow */}
           <div>
-            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-2">สถานะ</p>
+            <p
+              className="text-[10px] font-semibold uppercase tracking-widest mb-2"
+              style={{ color: 'var(--color-text-faint)' }}
+            >
+              สถานะ
+            </p>
             <div className="space-y-1">
-              {STATUSES.map((s, i) => (
+              {STATUSES.map(s => (
                 <div key={s.key} className="flex items-center gap-2">
                   <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg flex-1 text-center ${s.cls}`}>
                     {s.label}
                   </span>
                   {s.arrow && (
-                    <svg className="text-slate-200 shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <svg
+                      className="shrink-0"
+                      style={{ color: 'var(--color-border)' }}
+                      width="11"
+                      height="11"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                    >
                       <polyline points="6 9 12 15 18 9"/>
                     </svg>
                   )}

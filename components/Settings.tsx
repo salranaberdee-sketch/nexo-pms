@@ -42,13 +42,13 @@ function Section({ icon, title, description, children }: {
 }) {
   return (
     <div className={tableWrapCls}>
-      <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+      <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center gap-3">
+        <div className="w-8 h-8 rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center shrink-0">
           {icon}
         </div>
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-          {description && <p className="text-xs text-slate-400 mt-0.5">{description}</p>}
+          <h2 className="text-sm font-semibold text-[var(--color-text)]">{title}</h2>
+          {description && <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{description}</p>}
         </div>
       </div>
       <div className="p-5">{children}</div>
@@ -62,10 +62,10 @@ function FieldRow({ label, description, children }: {
   label: string; description?: string | React.ReactNode; children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col md:flex-row md:gap-6 py-4 border-b border-slate-100 last:border-0 items-start gap-2">
+    <div className="flex flex-col md:flex-row md:gap-6 py-4 border-b border-[var(--color-border-soft)] last:border-0 items-start gap-2">
       <div className="md:w-48 md:shrink-0 w-full">
-        <p className="text-sm font-medium text-slate-700">{label}</p>
-        {description && <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{description}</p>}
+        <p className="text-sm font-medium text-[var(--color-text)]">{label}</p>
+        {description && <p className="text-xs text-[var(--color-text-faint)] mt-0.5 leading-relaxed">{description}</p>}
       </div>
       <div className="flex-1 w-full">{children}</div>
     </div>
@@ -126,14 +126,14 @@ function InstallSection() {
       >
         <div className="flex items-center gap-2">
           {isInstalled ? (
-            <span className="inline-flex items-center gap-1.5 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full font-medium">
+            <span className="inline-flex items-center gap-1.5 text-sm text-[var(--color-success)] bg-[var(--color-success-soft)] border border-[var(--color-success-soft)] px-3 py-1.5 rounded-full font-medium">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               ติดตั้งแล้ว
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-sm text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full font-medium">
+            <span className="inline-flex items-center gap-1.5 text-sm text-[var(--color-warning)] bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] px-3 py-1.5 rounded-full font-medium">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
               </svg>
@@ -154,8 +154,8 @@ function InstallSection() {
             {/* LINE IAB */}
             {platform === 'line' && (
               <div className="rounded-xl border border-[#06C755]/30 bg-[#06C755]/5 p-4 space-y-2">
-                <p className="text-sm font-medium text-slate-800">🟢 เปิดใน Browser ก่อน</p>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-sm font-medium text-[var(--color-text)]">🟢 เปิดใน Browser ก่อน</p>
+                <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
                   LINE browser ไม่รองรับการติดตั้ง PWA — กดปุ่มด้านล่างเพื่อเปิดหน้านี้ใน Safari หรือ Chrome แล้วติดตั้งจากที่นั่น
                 </p>
                 <button
@@ -173,24 +173,24 @@ function InstallSection() {
 
             {/* iOS */}
             {platform === 'ios' && (
-              <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-2">
-                <p className="text-sm font-medium text-slate-800">📱 วิธีติดตั้งบน iPhone / iPad</p>
-                <ol className="text-xs text-slate-600 space-y-1.5 pl-4 list-decimal leading-relaxed">
+              <div className="rounded-xl border border-[var(--color-info-soft)] bg-[var(--color-info-soft)] p-4 space-y-2">
+                <p className="text-sm font-medium text-[var(--color-text)]">📱 วิธีติดตั้งบน iPhone / iPad</p>
+                <ol className="text-xs text-[var(--color-text-muted)] space-y-1.5 pl-4 list-decimal leading-relaxed">
                   <li>กดปุ่ม <strong>แชร์</strong> (□↑) ที่ toolbar ด้านล่างของ Safari</li>
                   <li>เลื่อนหาแล้วกด <strong>"เพิ่มบนหน้าจอโฮม"</strong></li>
                   <li>กด <strong>เพิ่ม</strong> มุมขวาบน</li>
                 </ol>
-                <p className="text-xs text-slate-400">แอปจะปรากฏบน Home Screen เหมือน app ปกติ</p>
+                <p className="text-xs text-[var(--color-text-faint)]">แอปจะปรากฏบน Home Screen เหมือน app ปกติ</p>
               </div>
             )}
 
             {/* Android / Desktop — native prompt */}
             {(platform === 'android' || platform === 'desktop') && canInstall && (
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-2">
-                <p className="text-sm font-medium text-slate-800">
+              <div className="rounded-xl border border-[var(--color-accent-soft)] bg-[var(--color-accent-soft)] p-4 space-y-2">
+                <p className="text-sm font-medium text-[var(--color-text)]">
                   {platform === 'desktop' ? '💻 ติดตั้งบน Desktop' : '📱 ติดตั้งบน Android'}
                 </p>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
                   {platform === 'desktop'
                     ? 'ติดตั้งเป็น Desktop App — เปิดได้จาก Start Menu / Dock โดยไม่ต้องเปิด browser'
                     : 'ติดตั้งบน Home Screen เหมือน app ปกติ ใช้งานได้ offline บางส่วน'}
@@ -198,7 +198,7 @@ function InstallSection() {
                 <button
                   onClick={handleInstall}
                   disabled={installing}
-                  className={`flex items-center gap-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2 rounded-lg transition-colors ${installing ? 'opacity-60 cursor-not-allowed' : ''}`}
+                  className={`flex items-center gap-1.5 text-xs font-semibold bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] text-white px-3 py-2 rounded-lg transition-colors ${installing ? 'opacity-60 cursor-not-allowed' : ''}`}
                 >
                   {installing ? (
                     <>
@@ -224,8 +224,8 @@ function InstallSection() {
 
             {/* Fallback: browser doesn't support install prompt yet */}
             {(platform === 'android' || platform === 'desktop') && !canInstall && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-xs text-slate-500 leading-relaxed">
+              <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4">
+                <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
                   Browser ยังไม่แสดง prompt ติดตั้ง — ลองกดเมนู <strong>⋮</strong> ใน Chrome แล้วเลือก <strong>"Add to Home screen"</strong> หรือ <strong>"Install app"</strong>
                 </p>
               </div>
@@ -239,25 +239,25 @@ function InstallSection() {
       {isInstalled && (
         <FieldRow label="เวอร์ชัน" description="ตรวจสอบ / อัปเดตแอป">
           {updateReady ? (
-            <div className="flex items-center gap-3 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3">
-              <span className="text-sm text-indigo-800 font-medium flex-1">
+            <div className="flex items-center gap-3 bg-[var(--color-accent-soft)] border border-[var(--color-accent-soft)] rounded-xl px-4 py-3">
+              <span className="text-sm text-[var(--color-accent-text)] font-medium flex-1">
                 🔄 มีเวอร์ชันใหม่พร้อมติดตั้ง
               </span>
               <button
                 onClick={applyUpdate}
-                className="text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition-colors"
+                className="text-xs font-semibold bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] text-white px-3 py-1.5 rounded-lg transition-colors"
               >
                 อัปเดตเลย
               </button>
               <button
                 onClick={dismissUpdate}
-                className="text-xs text-slate-400 hover:text-slate-700 transition-colors"
+                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] transition-colors"
               >
                 ทีหลัง
               </button>
             </div>
           ) : (
-            <span className="text-sm text-slate-500">ใช้เวอร์ชันล่าสุดแล้ว ✓</span>
+            <span className="text-sm text-[var(--color-text-muted)]">ใช้เวอร์ชันล่าสุดแล้ว ✓</span>
           )}
         </FieldRow>
       )}
@@ -336,7 +336,7 @@ export default function Settings() {
       <div className="p-6 flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="text-4xl mb-3">🔒</div>
-          <p className="text-sm text-slate-500">เฉพาะ admin เท่านั้นที่เข้าถึงหน้านี้ได้</p>
+          <p className="text-sm text-[var(--color-text-muted)]">เฉพาะ admin เท่านั้นที่เข้าถึงหน้านี้ได้</p>
         </div>
       </div>
     )
@@ -348,14 +348,14 @@ export default function Settings() {
       {/* Header */}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-slate-900">ตั้งค่าระบบ</h1>
-          <p className="text-sm text-slate-400 mt-0.5">กำหนดข้อมูลบริษัทและค่าเริ่มต้นทั่วระบบ</p>
+          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">ตั้งค่าระบบ</h1>
+          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">กำหนดข้อมูลบริษัทและค่าเริ่มต้นทั่วระบบ</p>
         </div>
         {isDirty && (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 shadow-sm">
-            <span className="text-xs text-amber-700 font-medium">มีการเปลี่ยนแปลงที่ยังไม่บันทึก</span>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-2xl px-4 py-2.5 shadow-sm">
+            <span className="text-xs text-[var(--color-warning)] font-medium">มีการเปลี่ยนแปลงที่ยังไม่บันทึก</span>
             <button onClick={discard}
-              className="text-xs text-slate-500 hover:text-slate-700 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+              className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-surface)] transition-colors">
               ยกเลิก
             </button>
             <button onClick={saveAll} disabled={saving} className={btnPrimary + ' py-1.5'}>
@@ -367,9 +367,9 @@ export default function Settings() {
       </div>
 
       {loadError && (
-        <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600 flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดการตั้งค่าไม่สำเร็จ: {loadError}</span>
-          <button onClick={load} className="text-red-600 underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
+          <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
       )}
 
@@ -378,9 +378,9 @@ export default function Settings() {
         <div className="space-y-4">
           {[...Array(2)].map((_, i) => (
             <div key={i} className={tableWrapCls}>
-              <div className="h-14 bg-slate-50 border-b border-slate-100 animate-pulse" />
+              <div className="h-14 bg-[var(--color-canvas)] border-b border-[var(--color-border-soft)] animate-pulse" />
               <div className="p-5 space-y-4">
-                {[...Array(3)].map((_, j) => <div key={j} className="h-10 bg-slate-100 rounded-xl animate-pulse" />)}
+                {[...Array(3)].map((_, j) => <div key={j} className="h-10 bg-[var(--color-surface)] rounded-xl animate-pulse" />)}
               </div>
             </div>
           ))}
@@ -406,7 +406,7 @@ export default function Settings() {
           <Section icon={<IconCalendar />} title="ปีงบประมาณ / รอบขาย" description="ใช้กำหนดรอบ KPI และการคำนวณ">
             <FieldRow label="เดือนเริ่มต้นปีงบ" description="เดือนแรกของปีงบประมาณ">
               <select value={val('fiscal_year_start')} onChange={e => set('fiscal_year_start', e.target.value)}
-                className="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                className="border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]">
                 {MONTHS.map(m => <option key={m.v} value={m.v}>{m.label}</option>)}
               </select>
             </FieldRow>
@@ -414,13 +414,13 @@ export default function Settings() {
               <div className="flex items-center gap-2">
                 <input type="number" min="1" max="365" value={val('sales_period_days')}
                   onChange={e => set('sales_period_days', e.target.value)}
-                  className="w-28 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white" />
-                <span className="text-sm text-slate-500">วัน</span>
+                  className="w-28 border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]" />
+                <span className="text-sm text-[var(--color-text-muted)]">วัน</span>
               </div>
             </FieldRow>
             <FieldRow label="Timezone" description="สำหรับแสดงเวลา (display only)">
               <select value={val('timezone')} onChange={e => set('timezone', e.target.value)}
-                className="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                className="border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]">
                 <option value="Asia/Bangkok">Asia/Bangkok (UTC+7)</option>
                 <option value="Asia/Singapore">Asia/Singapore (UTC+8)</option>
                 <option value="UTC">UTC</option>
@@ -437,7 +437,7 @@ export default function Settings() {
       {/* Sticky save bar */}
       {isDirty && !loading && (
         <div className="sticky bottom-6 flex justify-end">
-          <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-lg">
+          <div className="flex items-center gap-2 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-2xl px-4 py-2.5 shadow-lg">
             <button onClick={discard} className={btnSecondary}>ยกเลิก</button>
             <button onClick={saveAll} disabled={saving} className={btnPrimary}>
               <IconSave />

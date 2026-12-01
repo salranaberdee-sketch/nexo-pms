@@ -65,12 +65,17 @@ export default function SalesSettingsPanel() {
         description="เดือนเริ่มปีงบและจำนวนวันต่อรอบ — ส่งผลต่อ KPI ใน Sales และ Dashboard"
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-slate-500 leading-relaxed">
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
             ตั้งค่าที่ <strong>Settings → ปีงบประมาณ / รอบขาย</strong>
           </p>
           <Link
             href="/settings"
-            className="flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 text-xs font-medium border px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color] active:scale-[0.96]"
+            style={{
+              color: 'var(--color-accent-text)',
+              backgroundColor: 'var(--color-accent-soft)',
+              borderColor: 'var(--color-accent-soft)',
+            }}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="3"/>

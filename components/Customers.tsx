@@ -53,7 +53,7 @@ function CustomerFormFields({ form, setForm }: {
 
       {/* ── ข้อมูลพื้นฐาน ── */}
       <div>
-        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">ข้อมูลพื้นฐาน</p>
+        <p className="text-[11px] font-semibold text-[var(--color-text-faint)] uppercase tracking-widest mb-3">ข้อมูลพื้นฐาน</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="HN (รหัสผู้ป่วย)" hint="เว้นว่างให้ระบบกำหนดเอง หรือใส่จากระบบเก่า">
             <input value={form.hn} onChange={e => setForm({ ...form, hn: e.target.value })}
@@ -93,8 +93,8 @@ function CustomerFormFields({ form, setForm }: {
       </div>
 
       {/* ── ติดต่อ ── */}
-      <div className="border-t border-slate-100 pt-4">
-        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">ช่องทางติดต่อ</p>
+      <div className="border-t border-[var(--color-border-soft)] pt-4">
+        <p className="text-[11px] font-semibold text-[var(--color-text-faint)] uppercase tracking-widest mb-3">ช่องทางติดต่อ</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="เบอร์โทร">
             <input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })}
@@ -122,8 +122,8 @@ function CustomerFormFields({ form, setForm }: {
       </div>
 
       {/* ── ข้อมูลทางการแพทย์ ── */}
-      <div className="border-t border-slate-100 pt-4">
-        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">ข้อมูลทางการแพทย์</p>
+      <div className="border-t border-[var(--color-border-soft)] pt-4">
+        <p className="text-[11px] font-semibold text-[var(--color-text-faint)] uppercase tracking-widest mb-3">ข้อมูลทางการแพทย์</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="แพ้ยา / แพ้อาหาร" hint="สำคัญ — จะแสดงเตือนตอนสร้าง Order">
             <input value={form.allergies} onChange={e => setForm({ ...form, allergies: e.target.value })}
@@ -137,13 +137,13 @@ function CustomerFormFields({ form, setForm }: {
       </div>
 
       {/* ── PDPA ── */}
-      <div className="border-t border-slate-100 pt-4">
-        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">การยินยอมข้อมูล (PDPA)</p>
+      <div className="border-t border-[var(--color-border-soft)] pt-4">
+        <p className="text-[11px] font-semibold text-[var(--color-text-faint)] uppercase tracking-widest mb-3">การยินยอมข้อมูล (PDPA)</p>
         <div className="flex items-start gap-3">
           <input type="checkbox" id="consent_given_cust" checked={form.consent_given}
             onChange={e => setForm({ ...form, consent_given: e.target.checked, consent_at: e.target.checked ? form.consent_at : '' })}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600" />
-          <label htmlFor="consent_given_cust" className="text-sm text-slate-600">
+            className="mt-0.5 h-4 w-4 rounded border-[var(--color-border)] text-[var(--color-accent-text)]" />
+          <label htmlFor="consent_given_cust" className="text-sm text-[var(--color-text-muted)]">
             ผู้ป่วยยินยอมให้เก็บและใช้ข้อมูลส่วนตัวแล้ว
           </label>
         </div>
@@ -157,7 +157,7 @@ function CustomerFormFields({ form, setForm }: {
       </div>
 
       {/* ── หมายเหตุ ── */}
-      <div className="border-t border-slate-100 pt-4">
+      <div className="border-t border-[var(--color-border-soft)] pt-4">
         <Field label="หมายเหตุ">
           <textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}
             placeholder="บันทึกเพิ่มเติม" className={inputCls + ' resize-none'} />
@@ -364,8 +364,8 @@ export default function Customers() {
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-slate-900">ลูกค้า / ผู้ป่วย</h1>
-          <p className="text-sm text-slate-400 mt-0.5">ทะเบียนผู้ป่วย — {customers.length} ราย</p>
+          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">ลูกค้า / ผู้ป่วย</h1>
+          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ทะเบียนผู้ป่วย — {customers.length} ราย</p>
         </div>
         {canInsert && (
           <button onClick={() => { setAddForm({ ...EMPTY_FORM }); setAddError(''); setShowAdd(true) }} className={btnPrimary}>
@@ -375,7 +375,7 @@ export default function Customers() {
       </div>
 
       {loadError && (
-        <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600 flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">{loadError}</span>
           <button onClick={load} className="underline shrink-0">ลองใหม่</button>
         </div>
@@ -384,15 +384,15 @@ export default function Customers() {
       {/* KPI cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: 'ผู้ป่วยทั้งหมด',      value: customers.length,    color: 'bg-indigo-500' },
-          { label: 'ยินยอม PDPA แล้ว',    value: totalConsent,         color: 'bg-emerald-500' },
-          { label: 'ยังไม่ยินยอม PDPA',  value: totalNoConsent,       color: 'bg-amber-500' },
+          { label: 'ผู้ป่วยทั้งหมด',      value: customers.length,    color: 'bg-[var(--color-accent-soft)]' },
+          { label: 'ยินยอม PDPA แล้ว',    value: totalConsent,         color: 'bg-[var(--color-success)]' },
+          { label: 'ยังไม่ยินยอม PDPA',  value: totalNoConsent,       color: 'bg-[var(--color-warning)]' },
           { label: 'มีประวัติ Order',      value: totalWithOrders,      color: 'bg-violet-500' },
         ].map(({ label, value, color }) => (
-          <div key={label} className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm relative overflow-hidden">
+          <div key={label} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
             <div className={`absolute top-0 left-0 right-0 h-0.5 ${color}`} />
-            <p className="text-xs text-slate-400 mb-2 mt-1">{label}</p>
-            <p className="text-2xl font-semibold text-slate-900">{value}</p>
+            <p className="text-xs text-[var(--color-text-faint)] mb-2 mt-1">{label}</p>
+            <p className="text-2xl font-semibold text-[var(--color-text)]">{value}</p>
           </div>
         ))}
       </div>
@@ -405,8 +405,8 @@ export default function Customers() {
             <button key={v} onClick={() => setFilterConsent(v)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                 filterConsent === v
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                  ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
+                  : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)]'
               }`}>
               {v === 'all' ? 'ทั้งหมด' : v === 'yes' ? 'ยินยอมแล้ว' : 'ยังไม่ยินยอม'}
             </button>
@@ -416,15 +416,15 @@ export default function Customers() {
 
       {/* Table */}
       <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-          <span className="text-sm text-slate-400 tabular-nums">{filtered.length} ราย</span>
+        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between">
+          <span className="text-sm text-[var(--color-text-faint)] tabular-nums">{filtered.length} ราย</span>
         </div>
 
         {/* Desktop */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-slate-50/60 border-b border-slate-100">
+              <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
                 <th className={thCls}>HN</th>
                 <th className={thCls}>ชื่อ-นามสกุล</th>
                 <th className={thCls}>เพศ / อายุ</th>
@@ -435,69 +435,69 @@ export default function Customers() {
                 <th className={thCls}></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100/60">
+            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
               {loading ? (
                 <TableSkeleton cols={8} />
               ) : filtered.length === 0 ? (
                 <EmptyState message="ไม่พบผู้ป่วย" />
               ) : filtered.slice(0, visibleCount).map(c => (
-                <tr key={c.id} className="hover:bg-slate-50/60 transition-colors">
+                <tr key={c.id} className="hover:bg-[var(--color-canvas)]/60 transition-colors">
                   {/* HN */}
                   <td className={tdCls}>
                     {c.hn
-                      ? <span className="font-mono text-xs font-semibold bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg">{c.hn}</span>
-                      : <span className="text-slate-200 text-xs">—</span>}
+                      ? <span className="font-mono text-xs font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-2 py-1 rounded-lg">{c.hn}</span>
+                      : <span className="text-[var(--color-border)] text-xs">—</span>}
                   </td>
                   {/* ชื่อ */}
                   <td className={tdCls}>
-                    <p className="font-semibold text-slate-900">{c.first_name} {c.last_name}</p>
-                    {c.nickname && <p className="text-xs text-slate-400">({c.nickname})</p>}
+                    <p className="font-semibold text-[var(--color-text)]">{c.first_name} {c.last_name}</p>
+                    {c.nickname && <p className="text-xs text-[var(--color-text-faint)]">({c.nickname})</p>}
                   </td>
                   {/* เพศ/อายุ */}
                   <td className={`${tdCls} whitespace-nowrap`}>
-                    <span className="text-sm text-slate-600">
+                    <span className="text-sm text-[var(--color-text-muted)]">
                       {GENDERS[c.gender || 'unknown']} {c.dob ? `· ${age(c.dob)}` : ''}
                     </span>
                     {c.blood_type && c.blood_type !== 'unknown' && (
-                      <span className="ml-2 text-xs bg-red-50 text-red-600 px-1.5 py-0.5 rounded font-semibold">{c.blood_type}</span>
+                      <span className="ml-2 text-xs bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-1.5 py-0.5 rounded font-semibold">{c.blood_type}</span>
                     )}
                   </td>
                   {/* เบอร์ */}
                   <td className={tdCls}>
                     {c.phone
-                      ? <a href={`tel:${c.phone}`} className="text-sm text-indigo-600 hover:underline">{c.phone}</a>
-                      : <span className="text-slate-200">—</span>}
-                    {c.line_id && <p className="text-xs text-slate-400 mt-0.5">LINE: {c.line_id}</p>}
+                      ? <a href={`tel:${c.phone}`} className="text-sm text-[var(--color-accent-text)] hover:underline">{c.phone}</a>
+                      : <span className="text-[var(--color-border)]">—</span>}
+                    {c.line_id && <p className="text-xs text-[var(--color-text-faint)] mt-0.5">LINE: {c.line_id}</p>}
                   </td>
                   {/* แพ้/โรค */}
                   <td className={`${tdCls} max-w-[180px]`}>
                     {c.allergies && (
-                      <p className="text-xs text-red-600 font-medium flex items-center gap-1">
+                      <p className="text-xs text-[var(--color-danger)] font-medium flex items-center gap-1">
                         <span>⚠</span>
                         <span className="truncate">{c.allergies}</span>
                       </p>
                     )}
                     {c.chronic_diseases && (
-                      <p className="text-xs text-amber-600 truncate">{c.chronic_diseases}</p>
+                      <p className="text-xs text-[var(--color-warning)] truncate">{c.chronic_diseases}</p>
                     )}
-                    {!c.allergies && !c.chronic_diseases && <span className="text-slate-200 text-xs">—</span>}
+                    {!c.allergies && !c.chronic_diseases && <span className="text-[var(--color-border)] text-xs">—</span>}
                   </td>
                   {/* PDPA */}
                   <td className={tdCls}>
                     {c.consent_given
-                      ? <span className="text-xs bg-emerald-50 text-emerald-600 px-2 py-1 rounded-lg font-medium">ยินยอม ✓</span>
-                      : <span className="text-xs bg-red-50 text-red-400 px-2 py-1 rounded-lg">ยังไม่ยินยอม</span>}
+                      ? <span className="text-xs bg-[var(--color-success-soft)] text-[var(--color-success)] px-2 py-1 rounded-lg font-medium">ยินยอม ✓</span>
+                      : <span className="text-xs bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-2 py-1 rounded-lg">ยังไม่ยินยอม</span>}
                   </td>
                   {/* Orders */}
                   <td className={tdCls}>
                     {orderCounts[c.id]
                       ? (
                         <Link href={`/orders?customer=${c.id}`}
-                          className="text-xs font-semibold text-indigo-600 hover:underline">
+                          className="text-xs font-semibold text-[var(--color-accent-text)] hover:underline">
                           {orderCounts[c.id]} orders
                         </Link>
                       )
-                      : <span className="text-slate-200 text-xs">—</span>}
+                      : <span className="text-[var(--color-border)] text-xs">—</span>}
                   </td>
                   {/* Actions */}
                   <td className={`${tdCls} whitespace-nowrap`}>
@@ -519,9 +519,9 @@ export default function Customers() {
             </tbody>
           </table>
           {visibleCount < filtered.length && (
-            <div className="px-4 py-4 border-t border-slate-100 text-center">
+            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
               <button onClick={() => setVisibleCount(v => v + 20)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} ราย)
               </button>
             </div>
@@ -529,28 +529,28 @@ export default function Customers() {
         </div>
 
         {/* Mobile cards */}
-        <div className="md:hidden divide-y divide-slate-100">
+        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
           {loading ? (
-            <div className="p-6 text-center text-sm text-slate-400">กำลังโหลด...</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
           ) : filtered.length === 0 ? (
-            <div className="p-6 text-center text-sm text-slate-400">ไม่พบผู้ป่วย</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ไม่พบผู้ป่วย</div>
           ) : filtered.slice(0, visibleCount).map(c => (
             <div key={c.id} className="p-4 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    {c.hn && <span className="font-mono text-[10px] font-semibold bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded">HN {c.hn}</span>}
-                    <span className="text-sm font-semibold text-slate-900">{c.first_name} {c.last_name}</span>
+                    {c.hn && <span className="font-mono text-[10px] font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-1.5 py-0.5 rounded">HN {c.hn}</span>}
+                    <span className="text-sm font-semibold text-[var(--color-text)]">{c.first_name} {c.last_name}</span>
                     {c.blood_type && c.blood_type !== 'unknown' && (
-                      <span className="text-xs bg-red-50 text-red-600 px-1.5 py-0.5 rounded font-semibold">{c.blood_type}</span>
+                      <span className="text-xs bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-1.5 py-0.5 rounded font-semibold">{c.blood_type}</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-slate-400">
+                  <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-[var(--color-text-faint)]">
                     <span>{GENDERS[c.gender || 'unknown']}{c.dob ? ` · ${age(c.dob)}` : ''}</span>
                     {c.phone && <span>{c.phone}</span>}
                   </div>
                   {c.allergies && (
-                    <p className="text-xs text-red-600 font-medium mt-1">⚠ แพ้ {c.allergies}</p>
+                    <p className="text-xs text-[var(--color-danger)] font-medium mt-1">⚠ แพ้ {c.allergies}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
@@ -563,7 +563,7 @@ export default function Customers() {
           {visibleCount < filtered.length && (
             <div className="p-4 text-center">
               <button onClick={() => setVisibleCount(v => v + 20)}
-                className="text-sm text-indigo-600 font-medium">
+                className="text-sm text-[var(--color-accent-text)] font-medium">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} ราย)
               </button>
             </div>
@@ -583,25 +583,25 @@ export default function Customers() {
 
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="เพิ่มผู้ป่วยใหม่" width="max-w-2xl">
         <CustomerFormFields form={addForm} setForm={setAddForm} />
-        {addError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveAdd} disabled={saving}
-            className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
             {saving ? 'กำลังบันทึก...' : 'บันทึกผู้ป่วย'}
           </button>
-          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100">ยกเลิก</button>
+          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)]">ยกเลิก</button>
         </div>
       </Modal>
 
       <Modal open={!!editingRow} onClose={() => setEditingRow(null)} title="แก้ไขข้อมูลผู้ป่วย" width="max-w-2xl">
         <CustomerFormFields form={editForm} setForm={setEditForm} />
-        {editError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveEdit} disabled={savingEdit}
-            className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
             {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
           </button>
-          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100">ยกเลิก</button>
+          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)]">ยกเลิก</button>
         </div>
       </Modal>
 

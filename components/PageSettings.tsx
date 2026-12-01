@@ -24,14 +24,14 @@ export function SectionCard({ title, description, badge, children }: {
   children: React.ReactNode
 }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-      <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/50 flex items-start justify-between gap-3">
+    <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-2xl overflow-hidden">
+      <div className="px-5 py-4 border-b border-[var(--color-border-soft)] bg-[var(--color-canvas)] flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-slate-800">{title}</p>
-          {description && <p className="text-xs text-slate-400 mt-0.5">{description}</p>}
+          <p className="text-sm font-semibold text-[var(--color-text)]">{title}</p>
+          {description && <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{description}</p>}
         </div>
         {badge && (
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-100 shrink-0 mt-0.5">
+          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-warning-soft)] text-[var(--color-warning)] border border-[var(--color-warning-soft)] shrink-0 mt-0.5">
             {badge}
           </span>
         )}
@@ -129,12 +129,12 @@ export function CsvListManager({
     await persist(next)
   }
 
-  if (!loaded) return <p className="text-sm text-slate-400 py-2">กำลังโหลด...</p>
+  if (!loaded) return <p className="text-sm text-[var(--color-text-faint)] py-2">กำลังโหลด...</p>
 
   return (
     <div className="space-y-1.5">
       {items.length === 0 && (
-        <p className="text-sm text-slate-400 py-3 text-center">{emptyLabel}</p>
+        <p className="text-sm text-[var(--color-text-faint)] py-3 text-center">{emptyLabel}</p>
       )}
 
       {items.map((item, idx) => (
@@ -147,12 +147,12 @@ export function CsvListManager({
           onDragEnd={() => { setDragging(null); setDragOver(null) }}
           className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border transition-all ${
             dragOver === idx
-              ? 'border-indigo-300 bg-indigo-50'
-              : 'border-slate-100 bg-white hover:border-slate-200'
+              ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
+              : 'border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-border)]'
           } ${canManage ? 'cursor-grab active:cursor-grabbing' : ''}`}
         >
           {canManage && (
-            <svg className="text-slate-300 shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <svg className="text-[var(--color-text-faint)] shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/>
             </svg>
           )}
@@ -166,23 +166,27 @@ export function CsvListManager({
                 className={`${inputCls} flex-1 py-1 text-sm`}
                 autoFocus
               />
-              <button onClick={() => saveEdit(idx)}
-                className="text-xs text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1 rounded-lg font-medium">
+              <button
+                onClick={() => saveEdit(idx)}
+                className="text-xs text-[var(--color-accent-text)] bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] px-3 py-1 rounded-lg font-medium active:scale-[0.96] transition-[transform,background-color]"
+              >
                 บันทึก
               </button>
-              <button onClick={() => setEditIdx(null)}
-                className="text-xs text-slate-500 hover:text-slate-700 px-2 py-1 rounded-lg">
+              <button
+                onClick={() => setEditIdx(null)}
+                className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-2 py-1 rounded-lg active:scale-[0.96] transition-[transform,color]"
+              >
                 ยกเลิก
               </button>
             </div>
           ) : (
             <>
-              <span className="flex-1 text-sm text-slate-700">{item}</span>
+              <span className="flex-1 text-sm text-[var(--color-text)]">{item}</span>
               {canManage && (
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     onClick={() => { setEditIdx(idx); setEditVal(item) }}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                    className="p-1.5 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] transition-colors active:scale-[0.96]"
                     title="แก้ไข"
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -192,7 +196,7 @@ export function CsvListManager({
                   </button>
                   <button
                     onClick={() => remove(idx)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    className="p-1.5 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors active:scale-[0.96]"
                     title="ลบ"
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -209,7 +213,7 @@ export function CsvListManager({
       ))}
 
       {canManage && (
-        <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+        <div className="flex items-center gap-2 pt-2 border-t border-[var(--color-border-soft)]">
           <input
             value={newVal}
             onChange={e => setNewVal(e.target.value)}
@@ -220,7 +224,7 @@ export function CsvListManager({
           <button
             onClick={add}
             disabled={saving || !newVal.trim()}
-            className={`${btnPrimary} py-1.5 text-sm disabled:opacity-40`}
+            className={`${btnPrimary} py-1.5 text-sm disabled:opacity-40 active:scale-[0.96] transition-[transform,background-color,opacity]`}
           >
             {saving ? '...' : '+ เพิ่ม'}
           </button>
@@ -243,16 +247,16 @@ export function StatusReference({
   return (
     <div className="space-y-1.5">
       {statuses.map((s, i) => (
-        <div key={s.name} className="flex items-center gap-3 px-3 py-2 rounded-xl border border-slate-100 bg-slate-50/40">
-          <span className="text-xs text-slate-300 tabular-nums w-4 shrink-0 font-medium">{i + 1}</span>
-          <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg min-w-[90px] text-center ${statusStyle[s.name] || 'bg-slate-100 text-slate-600'}`}>
+        <div key={s.name} className="flex items-center gap-3 px-3 py-2 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-canvas)]">
+          <span className="text-xs text-[var(--color-text-faint)] tabular-nums w-4 shrink-0 font-medium">{i + 1}</span>
+          <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg min-w-[90px] text-center ${statusStyle[s.name] || 'bg-[var(--color-border)] text-[var(--color-text-muted)]'}`}>
             {s.name}
           </span>
           {s.desc
-            ? <span className="text-xs text-slate-400 flex-1">{s.desc}</span>
+            ? <span className="text-xs text-[var(--color-text-faint)] flex-1">{s.desc}</span>
             : <span className="flex-1" />}
           {i < statuses.length - 1 && (
-            <svg className="text-slate-200 shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <svg className="text-[var(--color-border)] shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <polyline points="9 18 15 12 9 6"/>
             </svg>
           )}

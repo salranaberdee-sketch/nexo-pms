@@ -46,7 +46,6 @@ export default function Products() {
   const [editingId, setEditingId]           = useState<number | null>(null)
   const [confirmDelete, setConfirmDelete]   = useState<number | null>(null)
   const [deleting, setDeleting]             = useState(false)
-  // Cascade counts shown in delete confirmation
   const [cascadeCounts, setCascadeCounts]   = useState<{ contents: number; ads: number; sales: number } | null>(null)
   const [loadingCascade, setLoadingCascade] = useState(false)
   const [form, setForm]                     = useState({ ...EMPTY_FORM })
@@ -55,15 +54,12 @@ export default function Products() {
   const canDelete = useCan('delete', 'products')
   const supabase = createClient()
 
-  // Features panel state — lazy loaded per product
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null)
   const [featuresMap, setFeaturesMap] = useState<Record<string, Feature[]>>({})
   const [featureSaving, setFeatureSaving] = useState(false)
-  // Draft for new feature row
   const [newLabel, setNewLabel] = useState('')
   const [newValue, setNewValue] = useState('')
 
-  // Modal-level features (for add/edit form)
   const [formFeatures, setFormFeatures] = useState<{ label: string; value: string }[]>([])
   const [formFeatLabel, setFormFeatLabel] = useState('')
   const [formFeatValue, setFormFeatValue] = useState('')
@@ -125,9 +121,7 @@ export default function Products() {
     showToast('ลบคุณสมบัติแล้ว')
   }
 
-  // Categories from DB
   const { categories, reload: reloadCategories } = useCategories()
-  // Product types and brands from app_settings
   const { productTypes: settingProductTypes, brands: settingBrands } = useSettings()
 
   async function load() {
@@ -170,7 +164,6 @@ export default function Products() {
     setError('')
     setFormFeatLabel('')
     setFormFeatValue('')
-    // Load existing features into form
     const cached = featuresMap[p.product_id]
     if (cached) {
       setFormFeatures(cached.map(f => ({ label: f.label, value: f.value })))
@@ -219,7 +212,6 @@ export default function Products() {
       if (insErr) { setError(insErr.message); setSaving(false); return }
     }
 
-    // Sync features: delete all existing then re-insert in order
     if (pid) {
       const { error: delFeatErr } = await supabase.from('product_features').delete().eq('product_id', pid)
       if (delFeatErr) {
@@ -233,7 +225,6 @@ export default function Products() {
           if (insFeatErr) showToast(`บันทึกสินค้าแล้ว แต่บันทึก features ไม่สำเร็จ: ${insFeatErr.message}`, 'error')
         }
       }
-      // Invalidate featuresMap cache for this product
       setFeaturesMap(prev => { const next = { ...prev }; delete next[pid]; return next })
     }
 
@@ -258,7 +249,6 @@ export default function Products() {
     setConfirmDelete(id)
     setCascadeCounts(null)
     setLoadingCascade(true)
-    // Query cascade counts in parallel
     const [cRes, aRes, sRes] = await Promise.all([
       supabase.from('contents').select('id', { count: 'exact', head: true }).eq('product_id', product.product_id),
       supabase.from('ads').select('id', { count: 'exact', head: true }).eq('product_id', product.product_id),
@@ -296,13 +286,12 @@ export default function Products() {
 
   const pidInvalid = !editingId && form.product_id !== '' && !PID_RE.test(form.product_id)
 
-  // Derived category lists — from categories table (DB source of truth)
   const allBusinessTypes = useMemo(
     () => categories.map(c => c.name),
     [categories],
   )
 
-  const [filterCategory, setFilterCategory] = useState('all') // business_type filter
+  const [filterCategory, setFilterCategory] = useState('all')
 
   const countByStatus = useMemo(
     () => STATUS_OPTIONS.reduce((acc, s) => ({ ...acc, [s]: products.filter(p => p.status === s).length }), {} as Record<string, number>),
@@ -314,7 +303,6 @@ export default function Products() {
     [products, allBusinessTypes],
   )
 
-  // Date range filter
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo]     = useState('')
 
@@ -335,12 +323,10 @@ export default function Products() {
 
   const deleteTarget = confirmDelete !== null ? products.find(p => p.id === confirmDelete) : null
 
-  // Pagination — reset when filters change
   const [visibleCount, setVisibleCount] = useState(10)
   useEffect(() => { setVisibleCount(10) }, [filterStatus, filterCategory, search, dateFrom, dateTo])
   const paginated = filtered.slice(0, visibleCount)
 
-  // Tab: sync with ?tab= URL param
   const searchParams = useSearchParams()
   const router = useRouter()
   const activeTab: 'list' | 'settings' = searchParams.get('tab') === 'settings' ? 'settings' : 'list'
@@ -357,8 +343,8 @@ export default function Products() {
       {/* Page header */}
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-slate-900">Products</h1>
-          <p className="text-sm text-slate-400 mt-0.5">จัดการ Product ID และข้อมูลสินค้า</p>
+          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Products</h1>
+          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">จัดการ Product ID และข้อมูลสินค้า</p>
         </div>
         {activeTab === 'list' && canInsert && (
           <div className="flex items-center gap-2">
@@ -370,13 +356,13 @@ export default function Products() {
       </div>
 
       {/* ── Tabs ───────────────────────────────────────────── */}
-      <div className="flex gap-1 border-b border-slate-100">
+      <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
         <button onClick={() => setActiveTab('list')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'list' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-[color,border-color] active:scale-[0.96] ${activeTab === 'list' ? 'border-[var(--color-accent)] text-[var(--color-accent)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           รายการสินค้า
         </button>
         <button onClick={() => setActiveTab('settings')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'settings' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-[color,border-color] active:scale-[0.96] ${activeTab === 'settings' ? 'border-[var(--color-accent)] text-[var(--color-accent)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           ตั้งค่า
         </button>
       </div>
@@ -387,26 +373,26 @@ export default function Products() {
       {/* ── Tab: รายการ ────────────────────────────────────── */}
       {activeTab === 'list' && (<>
       {loadError && (
-        <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600 flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
-          <button onClick={load} className="text-red-600 underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
+          <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0 active:scale-[0.96] transition-transform">ลองใหม่</button>
         </div>
       )}
 
       {/* ── Status filter pills ───────────────────────────────── */}
       <div className="flex gap-2 flex-wrap">
         <button onClick={() => setFilterStatus('all')}
-          className={filterStatus === 'all'
-            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-indigo-600 text-white border-indigo-600 transition-colors'
-            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition-colors'}>
+          className={`active:scale-[0.96] transition-[transform,colors] ${filterStatus === 'all'
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-[var(--color-accent-text)] border-[var(--color-accent)]'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:border-[var(--color-border-soft)]'}`}>
           ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{products.length}</span>
         </button>
         {STATUS_OPTIONS.map(s => (
           <button key={s} onClick={() => setFilterStatus(filterStatus === s ? 'all' : s)}
-            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors
+            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-[transform,colors] active:scale-[0.96]
               ${filterStatus === s
                 ? (statusStyle[s] || '') + ' border-current/20'
-                : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'}`}>
+                : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:border-[var(--color-border-soft)]'}`}>
             {s} <span className="ml-1 tabular-nums opacity-60">{countByStatus[s] || 0}</span>
           </button>
         ))}
@@ -415,50 +401,51 @@ export default function Products() {
       {/* ── Category filter pills ─────────────────────────────── */}
       {allBusinessTypes.length > 0 && (
         <div className="flex gap-2 flex-wrap items-center">
-          <span className="text-xs text-slate-400 font-medium shrink-0">หมวดหมู่:</span>
+          <span className="text-xs text-[var(--color-text-faint)] font-medium shrink-0">หมวดหมู่:</span>
           <button onClick={() => setFilterCategory('all')}
-            className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors
-              ${filterCategory === 'all' ? 'bg-slate-700 text-white border-slate-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'}`}>
+            className={`px-3 py-1 rounded-lg text-xs font-medium border transition-[transform,colors] active:scale-[0.96]
+              ${filterCategory === 'all' ? 'bg-[var(--color-text)] text-[var(--color-canvas)] border-[var(--color-text)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:border-[var(--color-border-soft)]'}`}>
             ทั้งหมด
           </button>
           {allBusinessTypes.map(bt => (
             <button key={bt} onClick={() => setFilterCategory(filterCategory === bt ? 'all' : bt)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors
-                ${filterCategory === bt ? 'bg-slate-700 text-white border-slate-700' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'}`}>
+              className={`px-3 py-1 rounded-lg text-xs font-medium border transition-[transform,colors] active:scale-[0.96]
+                ${filterCategory === bt ? 'bg-[var(--color-text)] text-[var(--color-canvas)] border-[var(--color-text)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:border-[var(--color-border-soft)]'}`}>
               {bt} <span className="ml-1 opacity-60 tabular-nums">{countByCategory[bt] || 0}</span>
             </button>
           ))}
           {filterCategory !== 'all' && (
-            <button onClick={() => setFilterCategory('all')} className="text-xs text-slate-400 hover:text-slate-700 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors">✕</button>
+            <button onClick={() => setFilterCategory('all')} className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-2 py-1 rounded-lg hover:bg-[var(--color-surface)] transition-[transform,colors] active:scale-[0.96]">✕</button>
           )}
         </div>
       )}
 
       {/* ── Table ─────────────────────────────────────────────── */}
       <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
             <SearchInput value={search} onChange={setSearch} placeholder="ค้นหา Product ID, ชื่อ, แบรนด์..." />
             <div className="flex items-center gap-1 shrink-0 flex-wrap">
-              <span className="text-xs text-slate-400 whitespace-nowrap">จาก</span>
+              <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">จาก</span>
               <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-                className="border border-slate-200 rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700 w-32" />
-              <span className="text-xs text-slate-400">ถึง</span>
+                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
+              <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
               <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-                className="border border-slate-200 rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700 w-32" />
+                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
               {(dateFrom || dateTo) && (
                 <button onClick={() => { setDateFrom(''); setDateTo('') }}
-                  className="text-xs text-slate-400 hover:text-red-500 transition-colors px-1.5 py-1 rounded-lg hover:bg-red-50">✕</button>
+                  className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] transition-[transform,colors] active:scale-[0.96] px-1.5 py-1 rounded-lg hover:bg-[var(--color-danger-soft)]">✕</button>
               )}
             </div>
           </div>
-          <span className="text-xs text-slate-400 whitespace-nowrap tabular-nums">{filtered.length} / {products.length} รายการ</span>
+          <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filtered.length} / {products.length} รายการ</span>
         </div>
+
         {/* Desktop table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-slate-50/60 border-b border-slate-100">
+              <tr className="bg-[var(--color-surface)]/60 border-b border-[var(--color-border-soft)]">
                 <th className={thCls}>Product ID</th>
                 <th className={thCls}>ชื่อสินค้า</th>
                 <th className={thCls}>ประเภทธุรกิจ</th>
@@ -471,29 +458,28 @@ export default function Products() {
                 <th className={thCls}></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100/60">
+            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
               {loading ? (
                 <TableSkeleton cols={10} />
               ) : filtered.length === 0 ? (
                 <EmptyState message="ยังไม่มี Product ที่ตรงเงื่อนไข" />
               ) : paginated.map(p => (
-                <tr key={p.id} className="hover:bg-slate-50/60 transition-colors group">
-                  {/* Product ID + copy */}
+                <tr key={p.id} className="hover:bg-[var(--color-surface)]/60 transition-colors group">
                   <td className={tdCls}>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-medium text-slate-500">{p.product_id}</span>
+                      <span className="font-mono text-xs font-medium text-[var(--color-text-muted)]">{p.product_id}</span>
                       <button onClick={() => copyId(p.product_id)} title="คัดลอก"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-300 hover:text-indigo-500 p-0.5 rounded">
+                        className="opacity-0 group-hover:opacity-100 transition-[opacity,transform] active:scale-[0.96] text-[var(--color-border)] hover:text-[var(--color-accent)] p-0.5 rounded">
                         <IconCopy />
                       </button>
                     </div>
                   </td>
-                  <td className={`${tdCls} font-semibold text-slate-900 max-w-[200px]`}>
+                  <td className={`${tdCls} font-semibold text-[var(--color-text)] max-w-[200px]`}>
                     <span className="truncate block" title={p.name}>{p.name}</span>
                   </td>
-                  <td className={`${tdCls} text-sm text-slate-500`}>{p.business_type || '—'}</td>
-                  <td className={`${tdCls} text-sm text-slate-500`}>{p.product_type || '—'}</td>
-                  <td className={`${tdCls} text-sm text-slate-500`}>{p.brand || '—'}</td>
+                  <td className={`${tdCls} text-sm text-[var(--color-text-muted)]`}>{p.business_type || '—'}</td>
+                  <td className={`${tdCls} text-sm text-[var(--color-text-muted)]`}>{p.product_type || '—'}</td>
+                  <td className={`${tdCls} text-sm text-[var(--color-text-muted)]`}>{p.brand || '—'}</td>
                   <td className={tdCls}>
                     <InlineMultiPersonPicker
                       primaryId={p.owner_id || ''}
@@ -506,7 +492,7 @@ export default function Products() {
                       placeholder="มอบหมาย"
                     />
                   </td>
-                  <td className={`${tdCls} text-xs text-slate-400 whitespace-nowrap`}>
+                  <td className={`${tdCls} text-xs text-[var(--color-text-faint)] whitespace-nowrap`}>
                     {p.start_date
                       ? new Date(p.start_date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' })
                       : '—'}
@@ -515,7 +501,7 @@ export default function Products() {
                     <StatusSelect value={p.status ?? 'กำลังพัฒนา'} options={STATUS_OPTIONS} styleMap={statusStyle}
                       disabled={!canUpdate} onChange={v => updateStatus(p.id, v)} />
                   </td>
-                  <td className={`${tdCls} text-sm text-slate-400 max-w-[180px]`}>
+                  <td className={`${tdCls} text-sm text-[var(--color-text-faint)] max-w-[180px]`}>
                     <span className="truncate block" title={p.notes || ''}>{p.notes || '—'}</span>
                   </td>
                   <td className={`${tdCls} whitespace-nowrap`}>
@@ -530,7 +516,7 @@ export default function Products() {
                           <IconTrash />
                         </button>
                       )}
-                      {!canUpdate && !canDelete && <span className="text-xs text-slate-300">—</span>}
+                      {!canUpdate && !canDelete && <span className="text-xs text-[var(--color-border)]">—</span>}
                     </div>
                   </td>
                 </tr>
@@ -538,45 +524,45 @@ export default function Products() {
             </tbody>
           </table>
           {visibleCount < filtered.length && (
-            <div className="px-4 py-4 border-t border-slate-100 text-center">
+            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
               <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent)] font-medium hover:text-[var(--color-accent-hover)] transition-[transform,colors] active:scale-[0.96]">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
               </button>
             </div>
           )}
         </div>
 
-        {/* Mobile card list (hidden md+) */}
-        <div className="md:hidden divide-y divide-slate-100">
+        {/* Mobile card list */}
+        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
           {loading ? (
-            <div className="p-6 text-center text-sm text-slate-400">กำลังโหลด...</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
           ) : paginated.length === 0 ? (
-            <div className="p-6 text-center text-sm text-slate-400">ยังไม่มีสินค้าที่ตรงเงื่อนไข</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ยังไม่มีสินค้าที่ตรงเงื่อนไข</div>
           ) : paginated.map(p => (
-            <div key={p.id} className="p-4 hover:bg-slate-50 transition-colors">
+            <div key={p.id} className="p-4 hover:bg-[var(--color-surface)] transition-colors">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-slate-900 text-sm">{p.name}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-md font-medium ${statusStyle[p.status ?? ''] || 'bg-slate-100 text-slate-500'}`}>
+                    <span className="font-semibold text-[var(--color-text)] text-sm">{p.name}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-md font-medium ${statusStyle[p.status ?? ''] || 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>
                       {p.status}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    <span className="font-mono text-xs text-slate-400">{p.product_id}</span>
-                    {p.brand && <span className="text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{p.brand}</span>}
-                    {p.business_type && <span className="text-xs text-slate-400">{p.business_type}</span>}
+                    <span className="font-mono text-xs text-[var(--color-text-faint)]">{p.product_id}</span>
+                    {p.brand && <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded">{p.brand}</span>}
+                    {p.business_type && <span className="text-xs text-[var(--color-text-faint)]">{p.business_type}</span>}
                   </div>
                   {(p.owner || ((p as any).extra_owners || []).length > 0) && (
                     <div className="flex flex-wrap items-center gap-1 mt-1">
                       {p.owner && (
-                        <span className="text-xs text-slate-500">
-                          <span className="text-slate-300">ผู้รับผิดชอบ: </span>{p.owner}
+                        <span className="text-xs text-[var(--color-text-muted)]">
+                          <span className="text-[var(--color-border)]">ผู้รับผิดชอบ: </span>{p.owner}
                         </span>
                       )}
                       {((p as any).extra_owners || []).map((name: string, i: number) => (
-                        <span key={i} className="text-[10px] bg-indigo-50 text-indigo-600 border border-indigo-100 px-1.5 py-0.5 rounded-md font-medium">
+                        <span key={i} className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-ring)] px-1.5 py-0.5 rounded-md font-medium">
                           +{name}
                         </span>
                       ))}
@@ -585,12 +571,12 @@ export default function Products() {
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   {canUpdate && (
-                    <button onClick={() => startEdit(p)} className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors">
+                    <button onClick={() => startEdit(p)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] rounded-xl transition-[transform,colors] active:scale-[0.96]">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                     </button>
                   )}
                   {canDelete && (
-                    <button onClick={() => openDeleteConfirm(p.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors">
+                    <button onClick={() => openDeleteConfirm(p.id)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] rounded-xl transition-[transform,colors] active:scale-[0.96]">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                     </button>
                   )}
@@ -601,7 +587,7 @@ export default function Products() {
           {visibleCount < filtered.length && (
             <div className="p-4 text-center">
               <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent)] font-medium hover:text-[var(--color-accent-hover)] transition-[transform,colors] active:scale-[0.96]">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
               </button>
             </div>
@@ -624,7 +610,7 @@ export default function Products() {
               value={form.product_id}
               disabled={!!editingId}
               onChange={e => setForm({ ...form, product_id: e.target.value })}
-              className={`${inputCls} ${editingId ? 'bg-slate-50 text-slate-400 cursor-not-allowed' : ''} ${pidInvalid ? 'border-red-300 focus:ring-red-400' : ''}`}
+              className={`${inputCls} ${editingId ? 'bg-[var(--color-surface)] text-[var(--color-text-faint)] cursor-not-allowed' : ''} ${pidInvalid ? 'border-[var(--color-danger)] focus:ring-[var(--color-danger)]' : ''}`}
             />
           </Field>
           <Field label="ชื่อสินค้า" required>
@@ -711,13 +697,12 @@ export default function Products() {
         </div>
 
         {/* ── คุณสมบัติสินค้า ──────────────────────────────── */}
-        <div className="mt-5 border border-indigo-100 rounded-xl bg-indigo-50/40 px-4 pt-4 pb-3">
+        <div className="mt-5 border border-[var(--color-accent-ring)] rounded-xl bg-[var(--color-accent-soft)]/40 px-4 pt-4 pb-3">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-indigo-700">✦ คุณสมบัติสินค้า</p>
-            <span className="text-[10px] text-indigo-400">อธิบายจุดเด่นให้ลูกค้าทราบ</span>
+            <p className="text-xs font-semibold text-[var(--color-accent)]">✦ คุณสมบัติสินค้า</p>
+            <span className="text-[10px] text-[var(--color-accent)]/60">อธิบายจุดเด่นให้ลูกค้าทราบ</span>
           </div>
 
-          {/* Feature rows — 2 columns */}
           {formFeatures.length > 0 && (
             <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
               {formFeatures.map((f, i) => (
@@ -726,19 +711,19 @@ export default function Products() {
                     value={f.label}
                     onChange={e => setFormFeatures(prev => prev.map((x, j) => j === i ? { ...x, label: e.target.value } : x))}
                     placeholder="หัวข้อ"
-                    className="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white flex-1 min-w-0 placeholder:text-slate-300"
+                    className="border border-[var(--color-border)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] flex-1 min-w-0 placeholder:text-[var(--color-text-faint)]"
                   />
-                  <span className="text-slate-300 text-xs shrink-0">:</span>
+                  <span className="text-[var(--color-border)] text-xs shrink-0">:</span>
                   <input
                     value={f.value}
                     onChange={e => setFormFeatures(prev => prev.map((x, j) => j === i ? { ...x, value: e.target.value } : x))}
                     placeholder="ค่า"
-                    className="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white w-24 shrink-0 placeholder:text-slate-300"
+                    className="border border-[var(--color-border)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] w-24 shrink-0 placeholder:text-[var(--color-text-faint)]"
                   />
                   <button
                     type="button"
                     onClick={() => setFormFeatures(prev => prev.filter((_, j) => j !== i))}
-                    className="opacity-0 group-hover/feat:opacity-100 transition-opacity text-slate-300 hover:text-red-500 p-0.5 rounded shrink-0"
+                    className="opacity-0 group-hover/feat:opacity-100 transition-[opacity,transform] active:scale-[0.96] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] p-0.5 rounded shrink-0"
                   >
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                       <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -762,9 +747,9 @@ export default function Products() {
                   setFormFeatLabel(''); setFormFeatValue('')
                 }
               }}
-              className="border border-dashed border-indigo-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white flex-1 placeholder:text-indigo-300"
+              className="border border-dashed border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] flex-1 placeholder:text-[var(--color-accent)]/40"
             />
-            <span className="text-slate-300 text-xs shrink-0">:</span>
+            <span className="text-[var(--color-border)] text-xs shrink-0">:</span>
             <input
               value={formFeatValue}
               onChange={e => setFormFeatValue(e.target.value)}
@@ -776,7 +761,7 @@ export default function Products() {
                   setFormFeatLabel(''); setFormFeatValue('')
                 }
               }}
-              className="border border-dashed border-indigo-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white w-28 shrink-0 placeholder:text-indigo-300"
+              className="border border-dashed border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] w-28 shrink-0 placeholder:text-[var(--color-accent)]/40"
             />
             <button
               type="button"
@@ -786,22 +771,22 @@ export default function Products() {
                 setFormFeatLabel(''); setFormFeatValue('')
               }}
               disabled={!formFeatLabel.trim()}
-              className="shrink-0 text-xs font-semibold bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-500 disabled:opacity-30 transition-colors"
+              className="shrink-0 text-xs font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-accent-hover)] disabled:opacity-30 transition-[transform,colors] active:scale-[0.96]"
             >
               + เพิ่ม
             </button>
           </div>
         </div>
 
-        {error && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{error}</p>}
+        {error && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger)]/20 rounded-xl px-3.5 py-2.5 mt-4">{error}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={save}
             disabled={saving || (!editingId && (!form.product_id || !form.name)) || (!!editingId && !form.name)}
-            className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-[var(--color-accent-text)] py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-[transform,colors] active:scale-[0.96]">
             {saving ? 'กำลังบันทึก...' : editingId ? 'บันทึกการแก้ไข' : 'บันทึก'}
           </button>
           <button onClick={() => { setShowForm(false); resetForm() }}
-            className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors">
+            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-[transform,colors] active:scale-[0.96]">
             ยกเลิก
           </button>
         </div>
@@ -818,17 +803,17 @@ export default function Products() {
           <>
             ลบ <strong>{deleteTarget?.name}</strong> ({deleteTarget?.product_id})?
             {loadingCascade ? (
-              <span className="block mt-2 text-xs text-slate-400">กำลังตรวจสอบข้อมูลที่เกี่ยวข้อง…</span>
+              <span className="block mt-2 text-xs text-[var(--color-text-faint)]">กำลังตรวจสอบข้อมูลที่เกี่ยวข้อง…</span>
             ) : cascadeCounts && (cascadeCounts.contents > 0 || cascadeCounts.ads > 0 || cascadeCounts.sales > 0) ? (
-              <span className="block mt-3 p-3 bg-red-50 border border-red-100 rounded-xl text-xs text-red-700 space-y-1">
-                <span className="block font-semibold text-red-800">⚠️ ข้อมูลต่อไปนี้จะถูกลบพร้อมกัน:</span>
+              <span className="block mt-3 p-3 bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-xl text-xs text-[var(--color-danger)] space-y-1">
+                <span className="block font-semibold">⚠️ ข้อมูลต่อไปนี้จะถูกลบพร้อมกัน:</span>
                 {cascadeCounts.contents > 0 && <span className="block">• Content {cascadeCounts.contents} ชิ้น</span>}
                 {cascadeCounts.ads > 0      && <span className="block">• Ads {cascadeCounts.ads} แคมเปญ</span>}
                 {cascadeCounts.sales > 0    && <span className="block">• Sales {cascadeCounts.sales} รายการ</span>}
-                <span className="block mt-1 text-red-600 font-medium">ไม่สามารถกู้คืนได้</span>
+                <span className="block mt-1 font-medium">ไม่สามารถกู้คืนได้</span>
               </span>
             ) : cascadeCounts ? (
-              <span className="block mt-2 text-xs text-slate-500">ไม่มีข้อมูล Content, Ads หรือ Sales ที่เชื่อมโยง</span>
+              <span className="block mt-2 text-xs text-[var(--color-text-muted)]">ไม่มีข้อมูล Content, Ads หรือ Sales ที่เชื่อมโยง</span>
             ) : null}
           </>
         }
@@ -840,7 +825,6 @@ export default function Products() {
 }
 
 // ─── FeaturePanel ────────────────────────────────────────────────────────────
-// Inline expand panel under each product row — shows editable key-value features
 
 function FeaturePanel({
   productId, productName, features, canEdit, canDelete,
@@ -864,15 +848,14 @@ function FeaturePanel({
   const isLoading = features === undefined
 
   return (
-    <div className="px-6 py-4 border-t border-indigo-100">
-      {/* Panel header */}
+    <div className="px-6 py-4 border-t border-[var(--color-accent-ring)]">
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-xs font-semibold text-indigo-700 uppercase tracking-wide">
+        <span className="text-xs font-semibold text-[var(--color-accent)] uppercase tracking-wide">
           ✦ คุณสมบัติสินค้า
         </span>
-        <span className="text-xs text-indigo-400">{productName}</span>
+        <span className="text-xs text-[var(--color-accent)]/60">{productName}</span>
         {!isLoading && features!.length > 0 && (
-          <span className="text-[10px] bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full font-medium">
+          <span className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] px-1.5 py-0.5 rounded-full font-medium">
             {features!.length} รายการ
           </span>
         )}
@@ -880,14 +863,13 @@ function FeaturePanel({
 
       {isLoading ? (
         <div className="flex items-center gap-2 py-2">
-          <div className="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs text-slate-400">กำลังโหลด...</span>
+          <div className="w-4 h-4 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin" />
+          <span className="text-xs text-[var(--color-text-faint)]">กำลังโหลด...</span>
         </div>
       ) : (
         <div className="space-y-2">
-          {/* Feature rows */}
           {features!.length === 0 && !canEdit && (
-            <p className="text-xs text-slate-400 py-1">ยังไม่มีคุณสมบัติ</p>
+            <p className="text-xs text-[var(--color-text-faint)] py-1">ยังไม่มีคุณสมบัติ</p>
           )}
           {features!.map(f => (
             <FeatureRow
@@ -900,7 +882,6 @@ function FeaturePanel({
             />
           ))}
 
-          {/* Add new feature row */}
           {canEdit && (
             <div className="flex items-center gap-2 pt-1">
               <input
@@ -908,22 +889,22 @@ function FeaturePanel({
                 onChange={e => onNewLabelChange(e.target.value)}
                 placeholder="หัวข้อ เช่น จำนวนบทเรียน"
                 onKeyDown={e => e.key === 'Enter' && onAdd()}
-                className="border border-dashed border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent bg-white w-44 placeholder:text-slate-300"
+                className="border border-dashed border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:border-transparent bg-[var(--color-surface-raised)] w-44 placeholder:text-[var(--color-text-faint)]"
               />
               <input
                 value={newValue}
                 onChange={e => onNewValueChange(e.target.value)}
                 placeholder="ค่า เช่น 12 บท"
                 onKeyDown={e => e.key === 'Enter' && onAdd()}
-                className="border border-dashed border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent bg-white w-36 placeholder:text-slate-300"
+                className="border border-dashed border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:border-transparent bg-[var(--color-surface-raised)] w-36 placeholder:text-[var(--color-text-faint)]"
               />
               <button
                 onClick={onAdd}
                 disabled={saving || !newLabel.trim()}
-                className="text-xs font-semibold bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-500 disabled:opacity-40 transition-colors flex items-center gap-1"
+                className="text-xs font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-accent-hover)] disabled:opacity-40 transition-[transform,colors] active:scale-[0.96] flex items-center gap-1"
               >
                 {saving ? (
-                  <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span className="w-3 h-3 border-2 border-[var(--color-accent-text)] border-t-transparent rounded-full animate-spin" />
                 ) : (
                   '+ เพิ่ม'
                 )}
@@ -937,7 +918,6 @@ function FeaturePanel({
 }
 
 // ─── FeatureRow ───────────────────────────────────────────────────────────────
-// Single editable feature item
 
 function FeatureRow({
   feature, canEdit, canDelete, onUpdate, onDelete,
@@ -975,20 +955,19 @@ function FeatureRow({
             onChange={e => setDraftLabel(e.target.value)}
             onBlur={commitLabel}
             onKeyDown={e => { if (e.key === 'Enter') commitLabel(); if (e.key === 'Escape') { setEditingLabel(false); setDraftLabel(feature.label) } }}
-            className="w-full border border-indigo-300 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white"
+            className="w-full border border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]"
           />
         ) : (
           <span
             onClick={() => canEdit && setEditingLabel(true)}
-            className={`inline-block text-xs font-semibold text-slate-600 px-2.5 py-1 rounded-lg bg-white border border-transparent ${canEdit ? 'cursor-pointer hover:border-indigo-200 hover:text-indigo-700' : ''}`}
+            className={`inline-block text-xs font-semibold text-[var(--color-text-muted)] px-2.5 py-1 rounded-lg bg-[var(--color-surface-raised)] border border-transparent ${canEdit ? 'cursor-pointer hover:border-[var(--color-accent-ring)] hover:text-[var(--color-accent)]' : ''}`}
           >
             {feature.label}
           </span>
         )}
       </div>
 
-      {/* Separator */}
-      <span className="text-slate-300 text-xs shrink-0">:</span>
+      <span className="text-[var(--color-border)] text-xs shrink-0">:</span>
 
       {/* Value */}
       <div className="flex-1 min-w-0">
@@ -999,23 +978,22 @@ function FeatureRow({
             onChange={e => setDraftValue(e.target.value)}
             onBlur={commitValue}
             onKeyDown={e => { if (e.key === 'Enter') commitValue(); if (e.key === 'Escape') { setEditingValue(false); setDraftValue(feature.value) } }}
-            className="w-full border border-indigo-300 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white"
+            className="w-full border border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]"
           />
         ) : (
           <span
             onClick={() => canEdit && setEditingValue(true)}
-            className={`inline-block text-xs text-slate-700 px-2.5 py-1 rounded-lg bg-white border border-transparent ${canEdit ? 'cursor-pointer hover:border-indigo-200 hover:text-indigo-700' : ''} ${!feature.value ? 'text-slate-300 italic' : ''}`}
+            className={`inline-block text-xs text-[var(--color-text)] px-2.5 py-1 rounded-lg bg-[var(--color-surface-raised)] border border-transparent ${canEdit ? 'cursor-pointer hover:border-[var(--color-accent-ring)] hover:text-[var(--color-accent)]' : ''} ${!feature.value ? 'text-[var(--color-text-faint)] italic' : ''}`}
           >
             {feature.value || (canEdit ? 'คลิกเพื่อใส่ค่า' : '—')}
           </span>
         )}
       </div>
 
-      {/* Delete */}
       {canDelete && (
         <button
           onClick={onDelete}
-          className="opacity-0 group-hover/row:opacity-100 transition-opacity text-slate-300 hover:text-red-500 p-1 rounded"
+          className="opacity-0 group-hover/row:opacity-100 transition-[opacity,transform] active:scale-[0.96] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] p-1 rounded"
           title="ลบ"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

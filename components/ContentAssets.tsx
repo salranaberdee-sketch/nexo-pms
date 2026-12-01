@@ -247,7 +247,7 @@ export default function ContentAssets({
               {icon} {title}
             </span>
             {panelAssets.length > 0 && (
-              <span className="text-[11px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-medium">
+              <span className="text-[11px] bg-[var(--color-surface)] text-[var(--color-text-muted)] px-2 py-0.5 rounded-full font-medium">
                 {panelAssets.length} ไฟล์
               </span>
             )}
@@ -264,14 +264,14 @@ export default function ContentAssets({
                   setUrlInput('')
                   setUrlLabel('')
                 }}
-                className="text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors"
+                className="text-xs font-medium text-[var(--color-text-muted)] bg-[var(--color-surface)] hover:bg-[var(--color-border)] px-3 py-1.5 rounded-lg transition-colors"
               >
                 🔗 เพิ่มลิงก์
               </button>
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40"
+                className="text-xs font-medium text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40"
               >
                 📎 อัปโหลด
               </button>
@@ -289,7 +289,7 @@ export default function ContentAssets({
 
         {/* URL form */}
         {isUrlOpen && (
-          <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+          <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl p-3 space-y-2">
             <div className="flex gap-2">
               <input
                 autoFocus
@@ -297,25 +297,25 @@ export default function ContentAssets({
                 onChange={e => setUrlInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addUrl(category)}
                 placeholder="วาง URL: https://drive.google.com/ หรือ https://..."
-                className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 border border-[var(--color-border)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
               />
               <input
                 value={urlLabel}
                 onChange={e => setUrlLabel(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addUrl(category)}
                 placeholder="ชื่อ (ถ้ามี)"
-                className="w-32 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-32 border border-[var(--color-border)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
               />
               <button
                 onClick={() => addUrl(category)}
                 disabled={!urlInput.trim() || addingUrl}
-                className="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-indigo-500 disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="bg-[var(--color-accent)] text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-[var(--color-accent-soft)] disabled:opacity-40 transition-colors whitespace-nowrap"
               >
                 {addingUrl ? '...' : '+ เพิ่ม'}
               </button>
-              <button onClick={() => setShowUrlForm(null)} className="text-slate-400 hover:text-slate-600 px-2">✕</button>
+              <button onClick={() => setShowUrlForm(null)} className="text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] px-2">✕</button>
             </div>
-            <p className="text-[10px] text-slate-400">รองรับทุก URL — Google Drive, Facebook, YouTube, Figma, Notion ฯลฯ</p>
+            <p className="text-[10px] text-[var(--color-text-faint)]">รองรับทุก URL — Google Drive, Facebook, YouTube, Figma, Notion ฯลฯ</p>
           </div>
         )}
 
@@ -328,13 +328,13 @@ export default function ContentAssets({
             onClick={() => fileRef.current?.click()}
             className={`border-2 border-dashed rounded-xl p-3 text-center cursor-pointer transition-all ${
               isDragging
-                ? 'border-indigo-400 bg-indigo-50'
+                ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
                 : panelAssets.length === 0
-                  ? 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50'
-                  : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50/50'
+                  ? 'border-[var(--color-border)] hover:border-[var(--color-accent)] hover:bg-[var(--color-canvas)]'
+                  : 'border-[var(--color-border-soft)] hover:border-[var(--color-border)] hover:bg-[var(--color-canvas)]/50'
             }`}
           >
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--color-text-faint)]">
               {isDragging
                 ? '🎯 วางไฟล์ที่นี่...'
                 : panelAssets.length === 0
@@ -342,14 +342,14 @@ export default function ContentAssets({
                   : '+ ลากไฟล์เพิ่มเติม'}
             </p>
             {uploading && uploadingFiles.length > 0 && (
-              <p className="text-xs text-indigo-600 mt-1 animate-pulse">กำลังอัปโหลด {uploadingFiles[0]}...</p>
+              <p className="text-xs text-[var(--color-accent-text)] mt-1 animate-pulse">กำลังอัปโหลด {uploadingFiles[0]}...</p>
             )}
           </div>
         )}
 
         {/* Empty state for read-only */}
         {panelAssets.length === 0 && !canWrite && (
-          <p className="text-xs text-slate-400 py-1 text-center">ยังไม่มีไฟล์</p>
+          <p className="text-xs text-[var(--color-text-faint)] py-1 text-center">ยังไม่มีไฟล์</p>
         )}
 
         {/* Image grid */}
@@ -417,24 +417,24 @@ export default function ContentAssets({
     <div className="space-y-5">
 
       {/* ══ งานคำสั่ง ══════════════════════════════════════════════ */}
-      <div className="bg-amber-50/60 border border-amber-100 rounded-2xl p-4">
+      <div className="bg-[var(--color-warning-soft)]/60 border border-[var(--color-warning-soft)] rounded-2xl p-4">
         <CategoryPanel
           category="work_order"
           title="งานคำสั่ง"
           icon="📋"
-          color="text-amber-700"
+          color="text-[var(--color-warning)]"
           fileRef={workOrderFileRef}
           description="ลากไฟล์ Brief, Ref, ตัวอย่าง หรือ Spec มาวาง"
         />
       </div>
 
       {/* ══ ชิ้นงาน ════════════════════════════════════════════════ */}
-      <div className="bg-indigo-50/40 border border-indigo-100 rounded-2xl p-4">
+      <div className="bg-[var(--color-accent-soft)]/40 border border-[var(--color-accent-soft)] rounded-2xl p-4">
         <CategoryPanel
           category="deliverable"
           title="ชิ้นงาน"
           icon="✅"
-          color="text-indigo-700"
+          color="text-[var(--color-accent-text)]"
           fileRef={deliverableFileRef}
           description="ลากไฟล์ชิ้นงานที่ผลิตเสร็จแล้วมาวาง"
         />
@@ -468,7 +468,7 @@ export default function ContentAssets({
 
 function TypeBadge({ icon, count, label }: { icon: string; count: number; label: string }) {
   return (
-    <span className="text-[11px] text-slate-500 flex items-center gap-0.5">
+    <span className="text-[11px] text-[var(--color-text-muted)] flex items-center gap-0.5">
       {icon} <span className="font-medium">{count}</span> {label}
     </span>
   )
@@ -478,8 +478,8 @@ function SectionLabel({ icon, label, count }: { icon: string; label: string; cou
   return (
     <div className="flex items-center gap-1.5">
       <span className="text-sm">{icon}</span>
-      <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{label}</span>
-      <span className="text-[11px] text-slate-400">({count})</span>
+      <span className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">{label}</span>
+      <span className="text-[11px] text-[var(--color-text-faint)]">({count})</span>
     </div>
   )
 }
@@ -500,7 +500,7 @@ function ImageCard({ asset, canDelete, canWrite, onLightbox, onDelete, editingId
   const isEditing = editingId === asset.id
 
   return (
-    <div className="group relative bg-slate-100 rounded-xl overflow-hidden border border-slate-200">
+    <div className="group relative bg-[var(--color-surface)] rounded-xl overflow-hidden border border-[var(--color-border)]">
       <button onClick={onLightbox} className="block w-full">
         {!imgErr ? (
           <img
@@ -510,30 +510,30 @@ function ImageCard({ asset, canDelete, canWrite, onLightbox, onDelete, editingId
             className="w-full h-28 object-cover"
           />
         ) : (
-          <div className="w-full h-28 flex flex-col items-center justify-center text-slate-400 gap-1">
+          <div className="w-full h-28 flex flex-col items-center justify-center text-[var(--color-text-faint)] gap-1">
             <span className="text-2xl">🖼</span>
             <span className="text-[10px]">คลิกเปิด</span>
           </div>
         )}
       </button>
-      <div className="px-2 py-1.5 bg-white">
+      <div className="px-2 py-1.5 bg-[var(--color-surface-raised)]">
         {isEditing ? (
           <InlineLabelEdit label={editLabel} onChange={onEditChange} onSave={onEditSave} onCancel={onEditCancel} />
         ) : (
           <button onClick={canWrite ? onEditStart : undefined}
-            className={`text-[11px] text-slate-600 truncate w-full text-left ${canWrite ? 'hover:text-indigo-600 cursor-pointer' : 'cursor-default'}`}
+            className={`text-[11px] text-[var(--color-text-muted)] truncate w-full text-left ${canWrite ? 'hover:text-[var(--color-accent-text)] cursor-pointer' : 'cursor-default'}`}
             title={asset.label || 'คลิกตั้งชื่อ'}>
-            {asset.label || <span className="text-slate-300 italic">ตั้งชื่อ...</span>}
+            {asset.label || <span className="text-[var(--color-text-faint)] italic">ตั้งชื่อ...</span>}
           </button>
         )}
         {asset.file_size && (
-          <p className="text-[10px] text-slate-400">{formatSize(asset.file_size)}</p>
+          <p className="text-[10px] text-[var(--color-text-faint)]">{formatSize(asset.file_size)}</p>
         )}
       </div>
       {canDelete && (
         <button
           onClick={e => { e.stopPropagation(); onDelete() }}
-          className="absolute top-1.5 right-1.5 w-6 h-6 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+          className="absolute top-1.5 right-1.5 w-6 h-6 bg-[var(--color-danger)] text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
           title="ลบ"
         >✕</button>
       )}
@@ -547,7 +547,7 @@ function VideoCard({ asset, canDelete, canWrite, onDelete, editingId, editLabel,
   const isEditing = editingId === asset.id
 
   return (
-    <div className="group bg-slate-900 rounded-xl overflow-hidden border border-slate-700 relative">
+    <div className="group bg-[var(--color-text)] rounded-xl overflow-hidden border border-[var(--color-text)] relative">
       <video
         src={asset.url}
         controls
@@ -560,15 +560,15 @@ function VideoCard({ asset, canDelete, canWrite, onDelete, editingId, editLabel,
             <InlineLabelEdit label={editLabel} onChange={onEditChange} onSave={onEditSave} onCancel={onEditCancel} dark />
           ) : (
             <button onClick={canWrite ? onEditStart : undefined}
-              className={`text-[11px] text-slate-300 truncate w-full text-left ${canWrite ? 'hover:text-white cursor-pointer' : 'cursor-default'}`}>
+              className={`text-[11px] text-[var(--color-text-faint)] truncate w-full text-left ${canWrite ? 'hover:text-white cursor-pointer' : 'cursor-default'}`}>
               {asset.label || <span className="italic opacity-50">ตั้งชื่อ...</span>}
             </button>
           )}
-          {asset.file_size && <p className="text-[10px] text-slate-500">{formatSize(asset.file_size)}</p>}
+          {asset.file_size && <p className="text-[10px] text-[var(--color-text-muted)]">{formatSize(asset.file_size)}</p>}
         </div>
         {canDelete && (
           <button onClick={onDelete}
-            className="shrink-0 w-6 h-6 bg-red-500/80 text-white rounded-full text-xs flex items-center justify-center hover:bg-red-500 transition-colors opacity-0 group-hover:opacity-100"
+            className="shrink-0 w-6 h-6 bg-[var(--color-danger)]/80 text-white rounded-full text-xs flex items-center justify-center hover:bg-[var(--color-danger)] transition-colors opacity-0 group-hover:opacity-100"
           >✕</button>
         )}
       </div>
@@ -585,7 +585,7 @@ function LinkRow({ asset, canDelete, canWrite, onDelete, editingId, editLabel, o
   const isFile = asset.asset_type === 'file'
 
   return (
-    <div className="group flex items-center gap-2.5 bg-white border border-slate-200 rounded-xl px-3 py-2.5 hover:border-slate-300 transition-colors">
+    <div className="group flex items-center gap-2.5 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl px-3 py-2.5 hover:border-[var(--color-border)] transition-colors">
       <div className="shrink-0 w-6 h-6 flex items-center justify-center">
         {isFile
           ? <span className="text-sm">📄</span>
@@ -600,25 +600,25 @@ function LinkRow({ asset, canDelete, canWrite, onDelete, editingId, editLabel, o
         ) : (
           <div className="flex items-center gap-1.5 min-w-0">
             <a href={asset.url} target="_blank" rel="noreferrer"
-              className="text-xs text-indigo-600 hover:underline truncate font-medium"
+              className="text-xs text-[var(--color-accent-text)] hover:underline truncate font-medium"
               title={asset.url}
             >
               {asset.label || asset.url}
             </a>
-            {asset.label && <span className="text-[10px] text-slate-400 hidden sm:block shrink-0">{domain}</span>}
+            {asset.label && <span className="text-[10px] text-[var(--color-text-faint)] hidden sm:block shrink-0">{domain}</span>}
           </div>
         )}
-        {asset.file_size && <p className="text-[10px] text-slate-400">{formatSize(asset.file_size)}</p>}
+        {asset.file_size && <p className="text-[10px] text-[var(--color-text-faint)]">{formatSize(asset.file_size)}</p>}
       </div>
       <div className="shrink-0 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
         {canWrite && !isEditing && (
           <button onClick={onEditStart}
-            className="text-[10px] text-slate-400 hover:text-indigo-600 px-1.5 py-0.5 rounded hover:bg-indigo-50 transition-colors"
+            className="text-[10px] text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] px-1.5 py-0.5 rounded hover:bg-[var(--color-accent-soft)] transition-colors"
             title="ตั้งชื่อ">✏️</button>
         )}
         {canDelete && (
           <button onClick={onDelete}
-            className="text-[10px] text-slate-400 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50 transition-colors"
+            className="text-[10px] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-1.5 py-0.5 rounded hover:bg-[var(--color-danger-soft)] transition-colors"
             title="ลบ">✕</button>
         )}
       </div>
@@ -637,12 +637,12 @@ function InlineLabelEdit({ label, onChange, onSave, onCancel, dark }: {
         onChange={e => onChange(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter') onSave(); if (e.key === 'Escape') onCancel() }}
         className={`flex-1 min-w-0 border rounded px-2 py-0.5 text-[11px] focus:outline-none ${
-          dark ? 'bg-slate-800 border-slate-600 text-white' : 'border-slate-300'
+          dark ? 'bg-[var(--color-text)] border-[var(--color-text-muted)] text-white' : 'border-[var(--color-border)]'
         }`}
         placeholder="ชื่อไฟล์..."
       />
-      <button onClick={onSave} className="text-emerald-500 text-xs font-bold hover:text-emerald-400">✓</button>
-      <button onClick={onCancel} className="text-slate-400 text-xs hover:text-slate-600">✕</button>
+      <button onClick={onSave} className="text-[var(--color-success)] text-xs font-bold hover:text-[var(--color-success)]">✓</button>
+      <button onClick={onCancel} className="text-[var(--color-text-faint)] text-xs hover:text-[var(--color-text-muted)]">✕</button>
     </div>
   )
 }

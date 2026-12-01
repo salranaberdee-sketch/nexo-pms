@@ -57,7 +57,7 @@ function PriceCell({
 
   if (!canEdit) {
     return (
-      <span className={`text-sm tabular-nums font-semibold ${price > 0 ? 'text-slate-800' : 'text-slate-300'}`}>
+      <span className={`text-sm tabular-nums font-semibold ${price > 0 ? 'text-[var(--color-text)]' : 'text-[var(--color-text-faint)]'}`}>
         {price > 0 ? `฿${price.toLocaleString()}` : '—'}
       </span>
     )
@@ -66,7 +66,7 @@ function PriceCell({
   if (editing) {
     return (
       <div className="flex items-center gap-1">
-        <span className="text-xs text-slate-400">฿</span>
+        <span className="text-xs text-[var(--color-text-faint)]">฿</span>
         <input
           ref={inputRef}
           type="number" min="0"
@@ -77,7 +77,7 @@ function PriceCell({
             if (e.key === 'Enter') commit()
             if (e.key === 'Escape') { setEditing(false); setVal(String(price || '')) }
           }}
-          className="w-24 border border-indigo-300 rounded-lg px-2 py-1 text-sm text-right focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white tabular-nums"
+          className="w-24 border border-[var(--color-accent)] rounded-lg px-2 py-1 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] tabular-nums"
         />
       </div>
     )
@@ -89,8 +89,8 @@ function PriceCell({
       title="คลิกเพื่อแก้ราคา"
       className={`text-sm tabular-nums font-semibold rounded-lg px-2.5 py-1 transition-colors group
         ${price > 0
-          ? 'text-slate-800 hover:bg-indigo-50 hover:text-indigo-700'
-          : 'text-slate-300 hover:bg-amber-50 hover:text-amber-600'
+          ? 'text-[var(--color-text)] hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-text)]'
+          : 'text-[var(--color-text-faint)] hover:bg-[var(--color-warning-soft)] hover:text-[var(--color-warning)]'
         }`}
     >
       {price > 0 ? `฿${price.toLocaleString()}` : (
@@ -127,7 +127,7 @@ function NameCell({
     else setVal(name)
   }
 
-  if (!canEdit) return <span className="text-sm font-medium text-slate-800"><Highlight text={name} query={highlight} /></span>
+  if (!canEdit) return <span className="text-sm font-medium text-[var(--color-text)]"><Highlight text={name} query={highlight} /></span>
 
   if (editing) {
     return (
@@ -140,7 +140,7 @@ function NameCell({
           if (e.key === 'Enter') commit()
           if (e.key === 'Escape') { setEditing(false); setVal(name) }
         }}
-        className="flex-1 border border-indigo-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white min-w-0"
+        className="flex-1 border border-[var(--color-accent)] rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] min-w-0"
       />
     )
   }
@@ -149,7 +149,7 @@ function NameCell({
     <button
       onClick={() => setEditing(true)}
       title="คลิกเพื่อแก้ชื่อ"
-      className="text-sm font-medium text-slate-800 hover:text-indigo-700 text-left transition-colors rounded px-1 -mx-1 hover:bg-indigo-50 py-0.5"
+      className="text-sm font-medium text-[var(--color-text)] hover:text-[var(--color-accent-text)] text-left transition-colors rounded px-1 -mx-1 hover:bg-[var(--color-accent-soft)] py-0.5"
     >
       <Highlight text={name} query={highlight} />
     </button>
@@ -164,7 +164,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="bg-amber-200 text-amber-900 rounded px-0.5 not-italic">{text.slice(idx, idx + query.length)}</mark>
+      <mark className="bg-[var(--color-warning-soft)] text-[var(--color-warning)] rounded px-0.5 not-italic">{text.slice(idx, idx + query.length)}</mark>
       {text.slice(idx + query.length)}
     </>
   )
@@ -248,8 +248,8 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
 
   if (loading) {
     return (
-      <div className="py-8 flex items-center justify-center gap-2 text-slate-400">
-        <div className="w-4 h-4 border-2 border-slate-200 border-t-indigo-500 rounded-full animate-spin" />
+      <div className="py-8 flex items-center justify-center gap-2 text-[var(--color-text-faint)]">
+        <div className="w-4 h-4 border-2 border-[var(--color-border)] border-t-indigo-500 rounded-full animate-spin" />
         <span className="text-sm">กำลังโหลด...</span>
       </div>
     )
@@ -260,15 +260,15 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
 
       {/* ── Stats bar ── */}
       {presets.length > 0 && (
-        <div className="flex items-center gap-4 px-1 pb-1 border-b border-slate-100">
-          <span className="text-xs text-slate-400">{presets.length} รายการ</span>
+        <div className="flex items-center gap-4 px-1 pb-1 border-b border-[var(--color-border-soft)]">
+          <span className="text-xs text-[var(--color-text-faint)]">{presets.length} รายการ</span>
           {withoutPrice > 0 && (
-            <span className="text-xs text-amber-600 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" />
+            <span className="text-xs text-[var(--color-warning)] flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-warning)] inline-block" />
               {withoutPrice} ยังไม่กำหนดราคา
             </span>
           )}
-          <span className="text-xs text-slate-300 ml-auto">
+          <span className="text-xs text-[var(--color-text-faint)] ml-auto">
             {canManage ? 'คลิกชื่อหรือราคาเพื่อแก้ · ลากเพื่อเรียงใหม่' : 'ดูได้อย่างเดียว'}
           </span>
         </div>
@@ -277,7 +277,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
       {/* ── Search box ── */}
       {presets.length > 3 && (
         <div className="relative">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none"
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none"
             width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
@@ -286,11 +286,11 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder={`ค้นหาใน ${presets.length} รายการ...`}
-            className="w-full border border-slate-200 rounded-xl pl-8 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white placeholder:text-slate-300"
+            className="w-full border border-[var(--color-border)] rounded-xl pl-8 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)]"
           />
           {search && (
             <button onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500 transition-colors">
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] transition-colors">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
@@ -303,15 +303,15 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
       {presets.length > 0 && (
         <div className="grid grid-cols-[24px_1fr_120px_32px] gap-2 px-3 pb-1">
           <span />
-          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">
+          <span className="text-[10px] font-semibold text-[var(--color-text-faint)] uppercase tracking-wide">
             ชื่อบริการ
             {search && filtered.length !== presets.length && (
-              <span className="ml-2 normal-case font-normal text-indigo-500">
+              <span className="ml-2 normal-case font-normal text-[var(--color-accent-text)]">
                 พบ {filtered.length} จาก {presets.length}
               </span>
             )}
           </span>
-          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide text-right">ราคา</span>
+          <span className="text-[10px] font-semibold text-[var(--color-text-faint)] uppercase tracking-wide text-right">ราคา</span>
           <span />
         </div>
       )}
@@ -320,14 +320,14 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
       <div className="space-y-1">
         {presets.length === 0 && !adding && (
           <div className="py-10 text-center space-y-2">
-            <p className="text-sm text-slate-400">ยังไม่มีรายการบริการ</p>
-            <p className="text-xs text-slate-300">กดปุ่ม "เพิ่มบริการ" ด้านล่างเพื่อเริ่ม</p>
+            <p className="text-sm text-[var(--color-text-faint)]">ยังไม่มีรายการบริการ</p>
+            <p className="text-xs text-[var(--color-text-faint)]">กดปุ่ม "เพิ่มบริการ" ด้านล่างเพื่อเริ่ม</p>
           </div>
         )}
         {search && filtered.length === 0 && (
           <div className="py-6 text-center space-y-1">
-            <p className="text-sm text-slate-400">ไม่พบ "{search}"</p>
-            <button onClick={() => setSearch('')} className="text-xs text-indigo-500 hover:underline">ล้างการค้นหา</button>
+            <p className="text-sm text-[var(--color-text-faint)]">ไม่พบ "{search}"</p>
+            <button onClick={() => setSearch('')} className="text-xs text-[var(--color-accent-text)] hover:underline">ล้างการค้นหา</button>
           </div>
         )}
         {filtered.map(({ _idx: i, ...p }) => (
@@ -340,18 +340,18 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
             onDragEnd={() => { setDragging(null); setDragOver(null) }}
             className={`grid grid-cols-[24px_1fr_120px_32px] gap-2 items-center px-3 py-2.5 rounded-xl border transition-all
               ${dragging === i ? 'opacity-40' : ''}
-              ${dragOver === i ? 'border-indigo-300 bg-indigo-50 shadow-sm' : 'border-slate-100 bg-white hover:border-slate-200 hover:shadow-sm'}
+              ${dragOver === i ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] shadow-sm' : 'border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-border)] hover:shadow-sm'}
               ${canManage && !search ? 'cursor-default' : ''}`}
           >
             {/* Drag handle — hidden when searching */}
-            <div className={`flex items-center justify-center ${canManage && !search ? 'cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-500' : 'text-transparent'}`}>
+            <div className={`flex items-center justify-center ${canManage && !search ? 'cursor-grab active:cursor-grabbing text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)]' : 'text-transparent'}`}>
               {!search && (
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <line x1="4" y1="8" x2="20" y2="8"/>
                   <line x1="4" y1="16" x2="20" y2="16"/>
                 </svg>
               )}
-              {search && <span className="text-[10px] text-slate-300 tabular-nums">{i + 1}</span>}
+              {search && <span className="text-[10px] text-[var(--color-text-faint)] tabular-nums">{i + 1}</span>}
             </div>
 
             {/* Name — with Highlight when searching */}
@@ -375,7 +375,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
             {canManage ? (
               <button
                 onClick={() => remove(i)}
-                className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-200 hover:text-red-500 hover:bg-red-50 transition-colors"
+                className="flex items-center justify-center w-7 h-7 rounded-lg text-[var(--color-border)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors"
                 title="ลบ"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -391,9 +391,9 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
 
         {/* ── Add row (inline) ── */}
         {adding && (
-          <div className="grid grid-cols-[24px_1fr_120px_auto] gap-2 items-center px-3 py-2.5 rounded-xl border-2 border-indigo-300 bg-indigo-50/40">
+          <div className="grid grid-cols-[24px_1fr_120px_auto] gap-2 items-center px-3 py-2.5 rounded-xl border-2 border-[var(--color-accent)] bg-[var(--color-accent-soft)]/40">
             <span className="flex items-center justify-center">
-              <div className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)]" />
             </span>
             <input
               ref={addNameRef}
@@ -405,10 +405,10 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
               }}
               placeholder="ชื่อบริการ"
               autoFocus
-              className="border border-indigo-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white placeholder:text-slate-300"
+              className="border border-[var(--color-accent)] rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)]"
             />
             <div className="flex items-center gap-1 justify-end">
-              <span className="text-xs text-slate-400">฿</span>
+              <span className="text-xs text-[var(--color-text-faint)]">฿</span>
               <input
                 type="number" min="0"
                 value={newPrice}
@@ -418,14 +418,14 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
                   if (e.key === 'Escape') { setAdding(false); setNewName(''); setNewPrice('') }
                 }}
                 placeholder="0"
-                className="w-20 border border-indigo-300 rounded-lg px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white placeholder:text-slate-300 tabular-nums"
+                className="w-20 border border-[var(--color-accent)] rounded-lg px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)] tabular-nums"
               />
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={add}
                 disabled={!newName.trim()}
-                className="flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-30 transition-colors"
+                className="flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-30 transition-colors"
                 title="เพิ่ม (Enter)"
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -434,7 +434,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
               </button>
               <button
                 onClick={() => { setAdding(false); setNewName(''); setNewPrice('') }}
-                className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                className="flex items-center justify-center w-7 h-7 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] transition-colors"
                 title="ยกเลิก (Esc)"
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -450,7 +450,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
       {canManage && !adding && !search && (
         <button
           onClick={() => { setAdding(true); setNewName(''); setNewPrice('') }}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-slate-300 text-sm text-slate-400 hover:border-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all"
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-[var(--color-border)] text-sm text-[var(--color-text-faint)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] transition-all"
         >
           <IconPlus size={13} />
           เพิ่มบริการ

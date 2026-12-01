@@ -118,15 +118,15 @@ function myRoleOn(c: ContentRow, userId: string): string {
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 /** KPI card used across all tabs */
-function KpiCard({ label, value, sub, color = 'bg-indigo-500' }: {
+function KpiCard({ label, value, sub, color = 'bg-[var(--color-accent-soft)]' }: {
   label: string; value: string; sub?: string; color?: string
 }) {
   return (
     <div className={`${cardCls} relative overflow-hidden`}>
       <div className={`absolute top-0 left-0 right-0 h-0.5 ${color}`} />
-      <p className="text-xs text-slate-400 mb-2.5 mt-1">{label}</p>
-      <p className="text-2xl font-semibold text-slate-900 leading-none">{value}</p>
-      {sub && <p className="text-xs text-slate-400 mt-2">{sub}</p>}
+      <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">{label}</p>
+      <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{value}</p>
+      {sub && <p className="text-xs text-[var(--color-text-faint)] mt-2">{sub}</p>}
     </div>
   )
 }
@@ -138,13 +138,13 @@ function TabBar({ tabs, active, onChange }: {
   onChange: (k: string) => void
 }) {
   return (
-    <div className="flex gap-1 border-b border-slate-100">
+    <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
       {tabs.map(t => (
         <button key={t.key} onClick={() => onChange(t.key)}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
             active === t.key
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]'
+              : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
           }`}>
           {t.label}
         </button>
@@ -154,21 +154,21 @@ function TabBar({ tabs, active, onChange }: {
 }
 
 /** Progress bar with label */
-function ProgressBar({ value, max, label, color = 'bg-indigo-500' }: {
+function ProgressBar({ value, max, label, color = 'bg-[var(--color-accent-soft)]' }: {
   value: number; max: number; label: string; color?: string
 }) {
   const p = pct(value, max)
   return (
     <div>
       <div className="flex justify-between items-center mb-1.5">
-        <span className="text-xs text-slate-600">{label}</span>
-        <span className="text-xs font-semibold text-slate-700 tabular-nums">{p}%</span>
+        <span className="text-xs text-[var(--color-text-muted)]">{label}</span>
+        <span className="text-xs font-semibold text-[var(--color-text)] tabular-nums">{p}%</span>
       </div>
-      <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+      <div className="w-full h-2 rounded-full bg-[var(--color-surface)] overflow-hidden">
         <div className={`h-full rounded-full ${color} transition-all`}
           style={{ width: `${Math.min(p, 100)}%` }} />
       </div>
-      <p className="text-[11px] text-slate-400 mt-1">{value} / {max} ชิ้น</p>
+      <p className="text-[11px] text-[var(--color-text-faint)] mt-1">{value} / {max} ชิ้น</p>
     </div>
   )
 }
@@ -428,17 +428,17 @@ export default function UserProfile() {
     return (
       <div className={pagePadCls}>
         {/* Profile card skeleton */}
-        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-slate-100 animate-pulse shrink-0" />
+        <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-[var(--color-surface)] animate-pulse shrink-0" />
           <div className="space-y-2 flex-1">
-            <div className="h-5 bg-slate-100 rounded-lg animate-pulse w-40" />
-            <div className="h-3.5 bg-slate-100 rounded-lg animate-pulse w-56" />
+            <div className="h-5 bg-[var(--color-surface)] rounded-lg animate-pulse w-40" />
+            <div className="h-3.5 bg-[var(--color-surface)] rounded-lg animate-pulse w-56" />
           </div>
         </div>
         {/* KPI skeletons */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map(i => (
-            <div key={i} className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm h-24 animate-pulse" />
+            <div key={i} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm h-24 animate-pulse" />
           ))}
         </div>
       </div>
@@ -449,7 +449,7 @@ export default function UserProfile() {
     <div className={pagePadCls}>
 
       {/* ── Profile Card ──────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
+      <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm">
         <div className="flex items-start gap-4">
           {/* Avatar — click to upload */}
           <div className="relative shrink-0 group/avatar">
@@ -467,7 +467,7 @@ export default function UserProfile() {
               type="button"
               onClick={() => avatarInputRef.current?.click()}
               disabled={uploadingAvatar}
-              className="w-16 h-16 rounded-full overflow-hidden focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 relative"
+              className="w-16 h-16 rounded-full overflow-hidden focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:ring-offset-2 relative"
               title="เปลี่ยนรูปโปรไฟล์"
             >
               {avatarUrl ? (
@@ -509,22 +509,22 @@ export default function UserProfile() {
                   onChange={e => setNameVal(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') { setEditingName(false); setNameVal(me.name) } }}
                   autoFocus
-                  className="border border-indigo-300 rounded-lg px-2.5 py-1 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-400 w-48"
+                  className="border border-[var(--color-accent)] rounded-lg px-2.5 py-1 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] w-48"
                 />
                 <button onClick={saveName} disabled={savingName}
                   className={`${btnPrimary} py-1 text-xs`}>
                   {savingName ? 'กำลังบันทึก…' : 'บันทึก'}
                 </button>
                 <button onClick={() => { setEditingName(false); setNameVal(me.name) }}
-                  className="text-xs text-slate-400 hover:text-slate-700 px-2 py-1">
+                  className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-2 py-1">
                   ยกเลิก
                 </button>
               </div>
             ) : (
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <h1 className="text-lg font-semibold text-slate-900">{me.name}</h1>
+                <h1 className="text-lg font-semibold text-[var(--color-text)]">{me.name}</h1>
                 <button onClick={() => setEditingName(true)}
-                  className="text-slate-300 hover:text-indigo-500 transition-colors" title="แก้ไขชื่อ">
+                  className="text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] transition-colors" title="แก้ไขชื่อ">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
@@ -532,13 +532,13 @@ export default function UserProfile() {
                 </button>
               </div>
             )}
-            <p className="text-sm text-slate-400">{me.email}</p>
+            <p className="text-sm text-[var(--color-text-faint)]">{me.email}</p>
             <div className="flex items-center gap-2 mt-2 flex-wrap">
-              <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${roleStyle[me.role] ?? 'bg-slate-100 text-slate-500'}`}>
+              <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${roleStyle[me.role] ?? 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>
                 {me.role}
               </span>
               {me.brand_access && me.brand_access.length > 0 && (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-[var(--color-text-faint)]">
                   Brand: {me.brand_access.join(', ')}
                 </span>
               )}
@@ -548,7 +548,7 @@ export default function UserProfile() {
       </div>
 
       {loadError && (
-        <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)]">
           โหลดข้อมูลไม่สำเร็จ: {loadError}
         </div>
       )}
@@ -565,11 +565,11 @@ export default function UserProfile() {
           {/* KPI Summary */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiCard label="Content ที่รับผิดชอบ" value={String(kpi.contentTotal)}
-              sub={`${kpi.contentActive} กำลังดำเนินการ`} color="bg-indigo-500" />
+              sub={`${kpi.contentActive} กำลังดำเนินการ`} color="bg-[var(--color-accent-soft)]" />
             <KpiCard label="โพสต์แล้ว" value={String(kpi.contentDone)}
-              sub={`${pct(kpi.contentDone, kpi.contentTotal)}% ของทั้งหมด`} color="bg-emerald-500" />
+              sub={`${pct(kpi.contentDone, kpi.contentTotal)}% ของทั้งหมด`} color="bg-[var(--color-success)]" />
             <KpiCard label="Campaigns ดูแล" value={String(kpi.adsTotal)}
-              sub={kpi.adsTotal > 0 ? `Leads รวม ${kpi.totalLeads.toLocaleString()}` : 'ไม่มีแคมเปญ'} color="bg-amber-500" />
+              sub={kpi.adsTotal > 0 ? `Leads รวม ${kpi.totalLeads.toLocaleString()}` : 'ไม่มีแคมเปญ'} color="bg-[var(--color-warning)]" />
             <KpiCard label="Leads ปิดแล้ว" value={String(kpi.leadsClosed)}
               sub={kpi.leadsClosed > 0 ? `฿${kpi.totalDeal.toLocaleString()}` : 'ไม่มี leads'} color="bg-violet-500" />
           </div>
@@ -583,14 +583,14 @@ export default function UserProfile() {
                   value={kpi.onTime}
                   max={kpi.onTimeTotal}
                   label="ส่งทันกำหนด"
-                  color={pct(kpi.onTime, kpi.onTimeTotal) >= 70 ? 'bg-emerald-500' : 'bg-amber-500'}
+                  color={pct(kpi.onTime, kpi.onTimeTotal) >= 70 ? 'bg-[var(--color-success)]' : 'bg-[var(--color-warning)]'}
                 />
                 <div>
-                  <p className="text-xs text-slate-600 mb-1">Avg เวลาที่ใช้ต่อชิ้น</p>
-                  <p className="text-2xl font-semibold text-slate-900">
+                  <p className="text-xs text-[var(--color-text-muted)] mb-1">Avg เวลาที่ใช้ต่อชิ้น</p>
+                  <p className="text-2xl font-semibold text-[var(--color-text)]">
                     {kpi.avgDays !== null ? `${kpi.avgDays} วัน` : '—'}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1">จากวันมอบหมายถึงวันส่ง</p>
+                  <p className="text-[11px] text-[var(--color-text-faint)] mt-1">จากวันมอบหมายถึงวันส่ง</p>
                 </div>
               </div>
             </div>
@@ -598,13 +598,13 @@ export default function UserProfile() {
 
           {/* Overdue alert */}
           {kpi.contentOverdue > 0 && (
-            <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 flex items-center gap-3">
-              <span className="text-red-500 text-lg">⚠️</span>
+            <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 flex items-center gap-3">
+              <span className="text-[var(--color-danger)] text-lg">⚠️</span>
               <div>
-                <p className="text-sm font-semibold text-red-700">
+                <p className="text-sm font-semibold text-[var(--color-danger)]">
                   เกิน deadline {kpi.contentOverdue} ชิ้น
                 </p>
-                <p className="text-xs text-red-500 mt-0.5">
+                <p className="text-xs text-[var(--color-danger)] mt-0.5">
                   กด "Content" ด้านบนเพื่อดูรายละเอียด
                 </p>
               </div>
@@ -614,13 +614,13 @@ export default function UserProfile() {
           {/* Products owned */}
           {products.length > 0 && (
             <div className={tableWrapCls}>
-              <div className="px-4 py-3 border-b border-slate-100">
+              <div className="px-4 py-3 border-b border-[var(--color-border-soft)]">
                 <p className={sectionLabelCls}>สินค้าที่รับผิดชอบ ({products.length})</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100">
+                    <tr className="border-b border-[var(--color-border-soft)]">
                       {['Product ID', 'ชื่อ', 'Brand', 'สถานะ'].map(h => (
                         <th key={h} className={thCls}>{h}</th>
                       ))}
@@ -628,13 +628,13 @@ export default function UserProfile() {
                   </thead>
                   <tbody>
                     {products.map(p => (
-                      <tr key={p.product_id} className="border-b border-slate-50 hover:bg-slate-50/60">
-                        <td className={`${tdCls} font-mono text-xs text-slate-600`}>{p.product_id}</td>
-                        <td className={`${tdCls} font-medium text-slate-800`}>{p.name}</td>
-                        <td className={`${tdCls} text-slate-500`}>{p.brand ?? '—'}</td>
+                      <tr key={p.product_id} className="border-b border-[var(--color-border-soft)] hover:bg-[var(--color-canvas)]/60">
+                        <td className={`${tdCls} font-mono text-xs text-[var(--color-text-muted)]`}>{p.product_id}</td>
+                        <td className={`${tdCls} font-medium text-[var(--color-text)]`}>{p.name}</td>
+                        <td className={`${tdCls} text-[var(--color-text-muted)]`}>{p.brand ?? '—'}</td>
                         <td className={tdCls}>
                           {p.status ? (
-                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${productStatusStyle[p.status] ?? 'bg-slate-100 text-slate-600'}`}>
+                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${productStatusStyle[p.status] ?? 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>
                               {p.status}
                             </span>
                           ) : '—'}
@@ -649,9 +649,9 @@ export default function UserProfile() {
 
           {/* Quick stats when no work yet */}
           {kpi.contentTotal === 0 && products.length === 0 && kpi.adsTotal === 0 && kpi.leadsTotal === 0 && (
-            <div className="text-center py-16 text-slate-400">
+            <div className="text-center py-16 text-[var(--color-text-faint)]">
               <div className="text-5xl mb-4">📋</div>
-              <p className="text-sm font-medium text-slate-600">ยังไม่มีงานที่มอบหมาย</p>
+              <p className="text-sm font-medium text-[var(--color-text-muted)]">ยังไม่มีงานที่มอบหมาย</p>
               <p className="text-xs mt-1">เมื่อ admin/manager มอบหมายงานให้ ข้อมูลจะแสดงที่นี่</p>
             </div>
           )}
@@ -667,10 +667,10 @@ export default function UserProfile() {
           {/* KPI chips */}
           <div className="flex gap-2 flex-wrap">
             {[
-              { label: 'ทั้งหมด',         value: kpi.contentTotal,   color: 'bg-slate-100 text-slate-700' },
-              { label: 'กำลังดำเนินการ', value: kpi.contentInProg,  color: 'bg-blue-50 text-blue-700' },
-              { label: 'โพสต์แล้ว',       value: kpi.contentDone,    color: 'bg-emerald-50 text-emerald-700' },
-              { label: 'เกิน deadline',    value: kpi.contentOverdue, color: 'bg-red-50 text-red-600' },
+              { label: 'ทั้งหมด',         value: kpi.contentTotal,   color: 'bg-[var(--color-surface)] text-[var(--color-text)]' },
+              { label: 'กำลังดำเนินการ', value: kpi.contentInProg,  color: 'bg-[var(--color-info-soft)] text-[var(--color-info)]' },
+              { label: 'โพสต์แล้ว',       value: kpi.contentDone,    color: 'bg-[var(--color-success-soft)] text-[var(--color-success)]' },
+              { label: 'เกิน deadline',    value: kpi.contentOverdue, color: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]' },
             ].map(chip => (
               <span key={chip.label}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-current/10 ${chip.color}`}>
@@ -682,13 +682,13 @@ export default function UserProfile() {
 
           {/* Role filter */}
           <div className="flex gap-1.5 flex-wrap items-center">
-            <span className="text-xs text-slate-400 mr-1">บทบาทของฉัน:</span>
+            <span className="text-xs text-[var(--color-text-faint)] mr-1">บทบาทของฉัน:</span>
             {(['all', 'assigned_to_id', 'producer_id', 'approver_id', 'poster_id'] as const).map(r => (
               <button key={r} onClick={() => setRoleFilter(r)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                   roleFilter === r
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
+                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
+                    : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:bg-[var(--color-canvas)]'
                 }`}>
                 {r === 'all' ? 'ทั้งหมด' : ROLE_LABEL[r]}
               </button>
@@ -700,46 +700,46 @@ export default function UserProfile() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-slate-50/60 border-b border-slate-100">
+                  <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
                     {['Product', 'ประเภท', 'ชื่องาน', 'สถานะ', 'บทบาท', 'กำหนดส่ง', 'ส่งจริง', 'วันโพสต์'].map(h => (
                       <th key={h} className={thCls}>{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100/60">
+                <tbody className="divide-y divide-[var(--color-border-soft)]/60">
                   {filteredContents.length === 0 ? (
                     <EmptyState message="ไม่มีงานในบทบาทนี้" />
                   ) : filteredContents.map(c => {
                     const isOverdue = c.deadline && c.deadline < TODAY && c.status !== 'โพสต์แล้ว'
                     return (
-                      <tr key={c.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className={`${tdCls} font-mono text-xs text-slate-500 whitespace-nowrap`}>{c.product_id}</td>
+                      <tr key={c.id} className="hover:bg-[var(--color-canvas)]/60 transition-colors">
+                        <td className={`${tdCls} font-mono text-xs text-[var(--color-text-muted)] whitespace-nowrap`}>{c.product_id}</td>
                         <td className={tdCls}>
-                          <span className="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">{c.type}</span>
+                          <span className="text-xs font-medium px-2 py-0.5 rounded bg-[var(--color-surface)] text-[var(--color-text-muted)]">{c.type}</span>
                         </td>
                         <td className={`${tdCls} max-w-[220px]`}>
-                          <p className="font-medium text-slate-800 truncate" title={c.title}>{c.title}</p>
+                          <p className="font-medium text-[var(--color-text)] truncate" title={c.title}>{c.title}</p>
                         </td>
                         <td className={tdCls}>
                           {c.status ? (
-                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${contentStatusStyle[c.status] ?? 'bg-slate-100 text-slate-600'}`}>
+                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${contentStatusStyle[c.status] ?? 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>
                               {c.status}
                             </span>
                           ) : '—'}
                         </td>
                         <td className={tdCls}>
-                          <span className="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                          <span className="text-xs text-[var(--color-text-muted)] bg-[var(--color-surface)] px-2 py-0.5 rounded">
                             {myRoleOn(c, me.id)}
                           </span>
                         </td>
                         <td className={`${tdCls} whitespace-nowrap`}>
-                          <span className={`text-sm tabular-nums ${isOverdue ? 'text-red-600 font-semibold' : 'text-slate-600'}`}>
+                          <span className={`text-sm tabular-nums ${isOverdue ? 'text-[var(--color-danger)] font-semibold' : 'text-[var(--color-text-muted)]'}`}>
                             {fmtDate(c.deadline)}
                           </span>
-                          {isOverdue && <span className="ml-1 text-[10px] text-red-500 font-medium">เกินกำหนด</span>}
+                          {isOverdue && <span className="ml-1 text-[10px] text-[var(--color-danger)] font-medium">เกินกำหนด</span>}
                         </td>
-                        <td className={`${tdCls} text-slate-500 whitespace-nowrap`}>{fmtDate(c.actual_submit_date)}</td>
-                        <td className={`${tdCls} text-slate-500 whitespace-nowrap`}>{fmtDate(c.actual_post_date)}</td>
+                        <td className={`${tdCls} text-[var(--color-text-muted)] whitespace-nowrap`}>{fmtDate(c.actual_submit_date)}</td>
+                        <td className={`${tdCls} text-[var(--color-text-muted)] whitespace-nowrap`}>{fmtDate(c.actual_post_date)}</td>
                       </tr>
                     )
                   })}
@@ -751,29 +751,29 @@ export default function UserProfile() {
           {/* Mobile cards */}
           <div className="md:hidden space-y-2">
             {filteredContents.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-10">ไม่มีงานในบทบาทนี้</p>
+              <p className="text-sm text-[var(--color-text-faint)] text-center py-10">ไม่มีงานในบทบาทนี้</p>
             ) : filteredContents.map(c => {
               const isOverdue = c.deadline && c.deadline < TODAY && c.status !== 'โพสต์แล้ว'
               return (
-                <div key={c.id} className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-2">
+                <div key={c.id} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-4 shadow-sm space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                        <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{c.type}</span>
-                        <span className="text-xs text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded">{myRoleOn(c, me.id)}</span>
+                        <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-[var(--color-surface)] text-[var(--color-text-muted)]">{c.type}</span>
+                        <span className="text-xs text-[var(--color-text-muted)] bg-[var(--color-canvas)] px-1.5 py-0.5 rounded">{myRoleOn(c, me.id)}</span>
                       </div>
-                      <p className="text-sm font-medium text-slate-800 leading-snug">{c.title}</p>
-                      <p className="text-xs text-slate-400 mt-0.5">{c.product_id}</p>
+                      <p className="text-sm font-medium text-[var(--color-text)] leading-snug">{c.title}</p>
+                      <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{c.product_id}</p>
                     </div>
                     {c.status && (
-                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${contentStatusStyle[c.status] ?? 'bg-slate-100 text-slate-600'}`}>
+                      <span className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${contentStatusStyle[c.status] ?? 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>
                         {c.status}
                       </span>
                     )}
                   </div>
-                  <div className="flex gap-3 text-xs text-slate-400 flex-wrap">
+                  <div className="flex gap-3 text-xs text-[var(--color-text-faint)] flex-wrap">
                     {c.deadline && (
-                      <span className={isOverdue ? 'text-red-600 font-medium' : ''}>
+                      <span className={isOverdue ? 'text-[var(--color-danger)] font-medium' : ''}>
                         กำหนด: {fmtDate(c.deadline)}{isOverdue ? ' ⚠️' : ''}
                       </span>
                     )}
@@ -795,10 +795,10 @@ export default function UserProfile() {
                   { label: 'งานเสร็จแล้ว',   value: String(kpi.contentDone), sub: 'โพสต์แล้ว' },
                   { label: 'งานที่รอ',         value: String(kpi.contentTotal - kpi.contentDone), sub: 'ยังไม่เสร็จ' },
                 ].map(s => (
-                  <div key={s.label} className="text-center py-3 border border-slate-100 rounded-2xl">
-                    <p className="text-xs text-slate-400 mb-1">{s.label}</p>
-                    <p className="text-xl font-semibold text-slate-900">{s.value}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{s.sub}</p>
+                  <div key={s.label} className="text-center py-3 border border-[var(--color-border-soft)] rounded-2xl">
+                    <p className="text-xs text-[var(--color-text-faint)] mb-1">{s.label}</p>
+                    <p className="text-xl font-semibold text-[var(--color-text)]">{s.value}</p>
+                    <p className="text-[11px] text-[var(--color-text-faint)] mt-0.5">{s.sub}</p>
                   </div>
                 ))}
               </div>
@@ -815,12 +815,12 @@ export default function UserProfile() {
 
           {/* KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <KpiCard label="Campaigns ดูแล" value={String(kpi.adsTotal)} color="bg-indigo-500" />
+            <KpiCard label="Campaigns ดูแล" value={String(kpi.adsTotal)} color="bg-[var(--color-accent-soft)]" />
             <KpiCard label="Leads รวม"       value={String(kpi.totalLeads)} color="bg-violet-500" />
             <KpiCard label="Budget ดูแล"     value={fmt(kpi.totalBudget, '฿')}
-              sub={`ใช้ไป ${fmt(kpi.totalSpent, '฿')}`} color="bg-amber-500" />
+              sub={`ใช้ไป ${fmt(kpi.totalSpent, '฿')}`} color="bg-[var(--color-warning)]" />
             <KpiCard label="Avg ROAS"         value={`${kpi.avgRoas.toFixed(2)}x`}
-              sub={ads.length > 0 ? `${ads.length} campaigns` : ''} color="bg-emerald-500" />
+              sub={ads.length > 0 ? `${ads.length} campaigns` : ''} color="bg-[var(--color-success)]" />
           </div>
 
           {/* Ads table */}
@@ -828,23 +828,23 @@ export default function UserProfile() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-slate-50/60 border-b border-slate-100">
+                  <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
                     {['Product', 'Campaign', 'เดือน', 'Budget', 'ใช้ไป', 'Leads', 'CPL', 'ROAS'].map((h, i) => (
                       <th key={h} className={i >= 3 ? thRightCls : thCls}>{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100/60">
+                <tbody className="divide-y divide-[var(--color-border-soft)]/60">
                   {ads.map(a => (
-                    <tr key={a.id} className="hover:bg-slate-50/60 transition-colors">
-                      <td className={`${tdCls} font-mono text-xs text-slate-500 whitespace-nowrap`}>{a.product_id}</td>
-                      <td className={`${tdCls} font-medium text-slate-800 max-w-[200px] truncate`}>{a.campaign_name}</td>
-                      <td className={`${tdCls} text-slate-500 whitespace-nowrap`}>{a.month ?? '—'}</td>
+                    <tr key={a.id} className="hover:bg-[var(--color-canvas)]/60 transition-colors">
+                      <td className={`${tdCls} font-mono text-xs text-[var(--color-text-muted)] whitespace-nowrap`}>{a.product_id}</td>
+                      <td className={`${tdCls} font-medium text-[var(--color-text)] max-w-[200px] truncate`}>{a.campaign_name}</td>
+                      <td className={`${tdCls} text-[var(--color-text-muted)] whitespace-nowrap`}>{a.month ?? '—'}</td>
                       <td className={tdRightCls}>{fmt(Number(a.budget_total  ?? 0), '฿')}</td>
                       <td className={tdRightCls}>{fmt(Number(a.budget_spent  ?? 0), '฿')}</td>
                       <td className={`${tdRightCls} font-semibold`}>{a.leads ?? 0}</td>
                       <td className={tdRightCls}>{fmt(Math.round(Number(a.cpl ?? 0)), '฿')}</td>
-                      <td className={`${tdRightCls} font-semibold text-indigo-600`}>{Number(a.roas ?? 0).toFixed(2)}x</td>
+                      <td className={`${tdRightCls} font-semibold text-[var(--color-accent-text)]`}>{Number(a.roas ?? 0).toFixed(2)}x</td>
                     </tr>
                   ))}
                 </tbody>
@@ -855,39 +855,39 @@ export default function UserProfile() {
           {/* Revenue attribution */}
           {roiData.length > 0 && (
             <div className={tableWrapCls}>
-              <div className="px-4 py-3 border-b border-slate-100">
+              <div className="px-4 py-3 border-b border-[var(--color-border-soft)]">
                 <p className={sectionLabelCls}>รายได้จาก Content ของฉัน</p>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[var(--color-text-faint)] mt-0.5">
                   Content ที่ฉันเป็น assigned_to — revenue จาก v_content_roi
                 </p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-slate-50/60 border-b border-slate-100">
+                    <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
                       {['ชื่องาน', 'Leads', 'ปิดแล้ว', 'Revenue', 'ROI'].map((h, i) => (
                         <th key={h} className={i >= 1 ? thRightCls : thCls}>{h}</th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100/60">
+                  <tbody className="divide-y divide-[var(--color-border-soft)]/60">
                     {roiData.map(r => (
-                      <tr key={r.content_id} className="hover:bg-slate-50/60">
-                        <td className={`${tdCls} font-medium text-slate-800 max-w-[200px] truncate`}>{r.title ?? '—'}</td>
+                      <tr key={r.content_id} className="hover:bg-[var(--color-canvas)]/60">
+                        <td className={`${tdCls} font-medium text-[var(--color-text)] max-w-[200px] truncate`}>{r.title ?? '—'}</td>
                         <td className={tdRightCls}>{r.total_leads ?? 0}</td>
                         <td className={tdRightCls}>{r.closed_leads ?? 0}</td>
-                        <td className={`${tdRightCls} font-semibold text-emerald-700`}>{fmt(Number(r.deal_revenue ?? 0), '฿')}</td>
-                        <td className={`${tdRightCls} font-semibold ${(r.roi ?? 0) >= 0 ? 'text-emerald-700' : 'text-red-500'}`}>
+                        <td className={`${tdRightCls} font-semibold text-[var(--color-success)]`}>{fmt(Number(r.deal_revenue ?? 0), '฿')}</td>
+                        <td className={`${tdRightCls} font-semibold ${(r.roi ?? 0) >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'}`}>
                           {fmt(Math.round(Number(r.roi ?? 0)), '฿')}
                         </td>
                       </tr>
                     ))}
                     {/* Totals row */}
-                    <tr className="bg-slate-50 font-semibold">
-                      <td className={`${tdCls} text-xs text-slate-500`}>รวม</td>
+                    <tr className="bg-[var(--color-canvas)] font-semibold">
+                      <td className={`${tdCls} text-xs text-[var(--color-text-muted)]`}>รวม</td>
                       <td className={tdRightCls}>{roiData.reduce((s, r) => s + Number(r.total_leads  ?? 0), 0)}</td>
                       <td className={tdRightCls}>{roiData.reduce((s, r) => s + Number(r.closed_leads ?? 0), 0)}</td>
-                      <td className={`${tdRightCls} text-emerald-700`}>
+                      <td className={`${tdRightCls} text-[var(--color-success)]`}>
                         {fmt(roiData.reduce((s, r) => s + Number(r.deal_revenue ?? 0), 0), '฿')}
                       </td>
                       <td className={tdRightCls}>
@@ -911,11 +911,11 @@ export default function UserProfile() {
           {/* KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiCard label="Leads ทั้งหมด"    value={String(kpi.leadsTotal)}
-              sub="ที่ดูแลอยู่" color="bg-indigo-500" />
+              sub="ที่ดูแลอยู่" color="bg-[var(--color-accent-soft)]" />
             <KpiCard label="Conversion Rate"  value={`${kpi.convRate}%`}
-              sub={`ปิดแล้ว ${kpi.leadsClosed}/${kpi.leadsTotal}`} color="bg-emerald-500" />
+              sub={`ปิดแล้ว ${kpi.leadsClosed}/${kpi.leadsTotal}`} color="bg-[var(--color-success)]" />
             <KpiCard label="Deal Value รวม"   value={fmt(kpi.totalDeal, '฿')}
-              sub="เฉพาะที่ปิดแล้ว" color="bg-amber-500" />
+              sub="เฉพาะที่ปิดแล้ว" color="bg-[var(--color-warning)]" />
             <KpiCard label="Avg Deal Size"    value={kpi.avgDeal > 0 ? fmt(kpi.avgDeal, '฿') : '—'}
               sub="ต่อ lead ที่ปิด" color="bg-violet-500" />
           </div>
@@ -925,28 +925,28 @@ export default function UserProfile() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-slate-50/60 border-b border-slate-100">
+                  <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
                     {['Product', 'ช่องทาง', 'สถานะ', 'มูลค่า', 'วันปิด'].map((h, i) => (
                       <th key={h} className={i === 3 ? thRightCls : thCls}>{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100/60">
+                <tbody className="divide-y divide-[var(--color-border-soft)]/60">
                   {leads.length === 0 ? (
                     <EmptyState message="ยังไม่มี leads" />
                   ) : leads.map(l => (
-                    <tr key={l.id} className="hover:bg-slate-50/60 transition-colors">
-                      <td className={`${tdCls} font-mono text-xs text-slate-500 whitespace-nowrap`}>{l.product_id}</td>
-                      <td className={`${tdCls} text-slate-600`}>{l.channel_in}</td>
+                    <tr key={l.id} className="hover:bg-[var(--color-canvas)]/60 transition-colors">
+                      <td className={`${tdCls} font-mono text-xs text-[var(--color-text-muted)] whitespace-nowrap`}>{l.product_id}</td>
+                      <td className={`${tdCls} text-[var(--color-text-muted)]`}>{l.channel_in}</td>
                       <td className={tdCls}>
-                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${leadStatusStyle[l.status] ?? 'bg-slate-100 text-slate-600'}`}>
+                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${leadStatusStyle[l.status] ?? 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>
                           {l.status}
                         </span>
                       </td>
-                      <td className={`${tdRightCls} ${l.deal_amount ? 'font-semibold text-emerald-700' : 'text-slate-300'}`}>
+                      <td className={`${tdRightCls} ${l.deal_amount ? 'font-semibold text-[var(--color-success)]' : 'text-[var(--color-text-faint)]'}`}>
                         {l.deal_amount ? fmt(Number(l.deal_amount), '฿') : '—'}
                       </td>
-                      <td className={`${tdCls} text-slate-500 whitespace-nowrap`}>{fmtDate(l.closed_at)}</td>
+                      <td className={`${tdCls} text-[var(--color-text-muted)] whitespace-nowrap`}>{fmtDate(l.closed_at)}</td>
                     </tr>
                   ))}
                 </tbody>

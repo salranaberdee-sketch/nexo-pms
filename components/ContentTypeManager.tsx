@@ -13,18 +13,20 @@ export type ContentType = {
   sort_order: number
 }
 
-// Preset color options for the picker
+// Preset color options for the picker.
+// User-visible type color options — only the "เทา" and "ม่วงเข้ม" UI-chrome
+// entries use CSS vars; all other semantic colors are intentionally kept as-is.
 const COLOR_PRESETS = [
-  { label: 'น้ำเงิน',   value: 'bg-blue-50 text-blue-600' },
+  { label: 'น้ำเงิน',   value: 'bg-[var(--color-info-soft)] text-[var(--color-info)]' },
   { label: 'ม่วง',      value: 'bg-purple-50 text-purple-600' },
   { label: 'ส้ม',       value: 'bg-orange-50 text-orange-600' },
   { label: 'เขียว',     value: 'bg-green-50 text-green-600' },
-  { label: 'แดง',       value: 'bg-red-50 text-red-600' },
+  { label: 'แดง',       value: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]' },
   { label: 'ชมพู',      value: 'bg-pink-50 text-pink-600' },
   { label: 'เหลือง',    value: 'bg-yellow-50 text-yellow-700' },
   { label: 'ฟ้า',       value: 'bg-cyan-50 text-cyan-600' },
-  { label: 'เทา',       value: 'bg-slate-100 text-slate-600' },
-  { label: 'ม่วงเข้ม',  value: 'bg-indigo-50 text-indigo-600' },
+  { label: 'เทา',       value: 'bg-[var(--color-border)] text-[var(--color-text-muted)]' },
+  { label: 'ม่วงเข้ม',  value: 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]' },
 ]
 
 // ─── Standalone hook ──────────────────────────────────────────────────────────
@@ -166,14 +168,14 @@ export default function ContentTypeManager() {
     )
   }
 
-  if (loading) return <p className="text-sm text-slate-400">กำลังโหลด...</p>
+  if (loading) return <p className="text-sm text-[var(--color-text-faint)]">กำลังโหลด...</p>
 
   return (
     <div className="space-y-4">
       {/* List */}
       <div className="space-y-1.5">
         {contentTypes.length === 0 && (
-          <p className="text-sm text-slate-400 py-4 text-center">ยังไม่มีประเภท</p>
+          <p className="text-sm text-[var(--color-text-faint)] py-4 text-center">ยังไม่มีประเภท</p>
         )}
         {contentTypes.map(t => (
           <div
@@ -184,12 +186,14 @@ export default function ContentTypeManager() {
             onDrop={() => handleDrop(t.id)}
             onDragEnd={() => { setDraggingId(null); setDragOverId(null) }}
             className={`flex items-center gap-3 p-2.5 rounded-xl border transition-all ${
-              dragOverId === t.id ? 'border-indigo-300 bg-indigo-50' : 'border-slate-100 bg-white hover:border-slate-200'
+              dragOverId === t.id
+                ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
+                : 'border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-border)]'
             } ${canManage ? 'cursor-grab active:cursor-grabbing' : ''}`}
           >
             {/* Drag handle */}
             {canManage && (
-              <svg className="text-slate-300 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg className="text-[var(--color-text-faint)] shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/>
               </svg>
             )}
@@ -207,15 +211,25 @@ export default function ContentTypeManager() {
                 <select
                   value={editColor}
                   onChange={e => setEditColor(e.target.value)}
-                  className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-700"
+                  className="text-xs border border-[var(--color-border)] rounded-lg px-2 py-1 bg-[var(--color-surface-raised)] text-[var(--color-text)]"
                 >
                   {COLOR_PRESETS.map(c => (
                     <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
                 </select>
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${editColor}`}>{editName || 'ตัวอย่าง'}</span>
-                <button onClick={() => saveEdit(t.id)} className="text-xs text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1 rounded-lg font-medium">บันทึก</button>
-                <button onClick={() => setEditingId(null)} className="text-xs text-slate-500 hover:text-slate-700 px-2 py-1 rounded-lg">ยกเลิก</button>
+                <button
+                  onClick={() => saveEdit(t.id)}
+                  className="text-xs text-[var(--color-accent-text)] bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] px-3 py-1 rounded-lg font-medium active:scale-[0.96] transition-[transform,background-color]"
+                >
+                  บันทึก
+                </button>
+                <button
+                  onClick={() => setEditingId(null)}
+                  className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-2 py-1 rounded-lg active:scale-[0.96] transition-[transform,color]"
+                >
+                  ยกเลิก
+                </button>
               </div>
             ) : (
               /* View mode */
@@ -223,14 +237,14 @@ export default function ContentTypeManager() {
                 <span className={`text-xs font-semibold px-2.5 py-1 rounded-md min-w-[72px] text-center ${t.color}`}>
                   {t.name}
                 </span>
-                <span className="text-xs text-slate-400 flex-1">
+                <span className="text-xs text-[var(--color-text-faint)] flex-1">
                   {COLOR_PRESETS.find(c => c.value === t.color)?.label ?? 'กำหนดเอง'}
                 </span>
                 {canManage && (
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => { setEditingId(t.id); setEditName(t.name); setEditColor(t.color) }}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                      className="p-1.5 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] transition-colors active:scale-[0.96]"
                       title="แก้ไข"
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -240,7 +254,7 @@ export default function ContentTypeManager() {
                     </button>
                     <button
                       onClick={() => deleteType(t.id, t.name)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                      className="p-1.5 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors active:scale-[0.96]"
                       title="ลบ"
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -258,7 +272,7 @@ export default function ContentTypeManager() {
 
       {/* Add form — admin/manager only */}
       {canManage && (
-        <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100">
+        <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[var(--color-border-soft)]">
           <input
             value={newName}
             onChange={e => setNewName(e.target.value.toUpperCase())}
@@ -269,7 +283,7 @@ export default function ContentTypeManager() {
           <select
             value={newColor}
             onChange={e => setNewColor(e.target.value)}
-            className="text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-white text-slate-700"
+            className="text-xs border border-[var(--color-border)] rounded-xl px-2.5 py-1.5 bg-[var(--color-surface-raised)] text-[var(--color-text)]"
           >
             {COLOR_PRESETS.map(c => (
               <option key={c.value} value={c.value}>{c.label}</option>
@@ -281,7 +295,7 @@ export default function ContentTypeManager() {
           <button
             onClick={addType}
             disabled={saving || !newName.trim()}
-            className={`${btnPrimary} py-1.5 text-sm`}
+            className={`${btnPrimary} py-1.5 text-sm active:scale-[0.96] transition-[transform,background-color,opacity]`}
           >
             {saving ? 'กำลังเพิ่ม...' : '+ เพิ่ม'}
           </button>

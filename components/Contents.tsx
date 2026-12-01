@@ -31,7 +31,7 @@ const STATUSES = ['รอผลิต', 'ผลิตอยู่', 'รออ�
 
 // Helpers derived from dynamic content_types list
 function typeStyleOf(contentTypes: ContentType[], name: string): string {
-  return contentTypes.find(t => t.name === name)?.color ?? 'bg-slate-100 text-slate-500'
+  return contentTypes.find(t => t.name === name)?.color ?? 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'
 }
 
 const DONE_STATUS = 'โพสต์แล้ว'
@@ -517,8 +517,8 @@ export default function Contents() {
       {/* ── Page header ───────────────────────────────────────── */}
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-slate-900">Content</h1>
-          <p className="text-sm text-slate-400 mt-0.5">ติดตามสถานะการผลิต Content ทุกชิ้น</p>
+          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Content</h1>
+          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ติดตามสถานะการผลิต Content ทุกชิ้น</p>
         </div>
         {activeTab === 'list' && canInsert && (
           <button onClick={() => { setAddForm({ ...EMPTY_ADD_FORM }); setAddError(''); setShowAdd(true) }}
@@ -529,13 +529,13 @@ export default function Contents() {
       </div>
 
       {/* ── Tabs ──────────────────────────────────────────────── */}
-      <div className="flex gap-1 border-b border-slate-100">
+      <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
         <button
           onClick={() => setActiveTab('list')}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
             activeTab === 'list'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]'
+              : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
           }`}
         >
           รายการ Content
@@ -544,8 +544,8 @@ export default function Contents() {
           onClick={() => setActiveTab('types')}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
             activeTab === 'types'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]'
+              : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
           }`}
         >
           ตั้งค่า
@@ -561,9 +561,9 @@ export default function Contents() {
       {activeTab === 'list' && (<>
 
       {loadError && (
-        <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600 flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
-          <button onClick={load} className="text-red-600 underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
+          <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
       )}
 
@@ -571,8 +571,8 @@ export default function Contents() {
       <div className="flex gap-2 flex-wrap">
         <button onClick={() => setFilterStatus('all')}
           className={filterStatus === 'all'
-            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-indigo-600 text-white border-indigo-600 transition-colors'
-            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition-colors'}>
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] transition-colors'}>
           ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{contents.length}</span>
         </button>
         {STATUSES.map(s => (
@@ -580,7 +580,7 @@ export default function Contents() {
             className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors
               ${filterStatus === s
                 ? (statusStyle[s] || '') + ' border-current/20'
-                : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'}`}>
+                : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
             {s} <span className="ml-1 tabular-nums opacity-60">{countByStatus[s] || 0}</span>
           </button>
         ))}
@@ -590,21 +590,21 @@ export default function Contents() {
       <div className="flex gap-2 flex-wrap items-center">
         <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาชื่อ, Hook, Product, ผู้รับผิดชอบ..." />
         <select value={filterProduct} onChange={e => setFilterProduct(e.target.value)}
-          className="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700 max-w-full">
+          className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] max-w-full">
           <option value="all">ทุก Product</option>
           {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
         </select>
         <div className="flex items-center gap-1 flex-wrap">
-          <span className="text-xs text-slate-400 whitespace-nowrap">กำหนดส่ง จาก</span>
+          <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">กำหนดส่ง จาก</span>
           <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-            className="border border-slate-200 rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700 w-32" />
-          <span className="text-xs text-slate-400">ถึง</span>
+            className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
+          <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
           <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-            className="border border-slate-200 rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700 w-32" />
+            className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
         </div>
         {hasFilters && (
           <button onClick={() => { setFilterProduct('all'); setFilterStatus('all'); setSearch(''); setDateFrom(''); setDateTo('') }}
-            className="text-sm text-slate-400 hover:text-slate-700 px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors whitespace-nowrap border border-transparent hover:border-slate-200">
+            className="text-sm text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-xl hover:bg-[var(--color-surface)] transition-colors whitespace-nowrap border border-transparent hover:border-[var(--color-border)]">
             ล้างตัวกรอง ✕
           </button>
         )}
@@ -612,13 +612,13 @@ export default function Contents() {
 
       {/* ── Table ─────────────────────────────────────────────── */}
       <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-          <span className="text-sm text-slate-400 tabular-nums">{filtered.length} / {contents.length} รายการ</span>
+        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between">
+          <span className="text-sm text-[var(--color-text-faint)] tabular-nums">{filtered.length} / {contents.length} รายการ</span>
         </div>
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-slate-50/60 border-b border-slate-100">
+              <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
                 <th className={thCls}></th>
                 <th className={thCls}>#</th>
                 <th className={thCls}>Product</th>
@@ -634,7 +634,7 @@ export default function Contents() {
                 <th className={thCls}></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100/60">
+            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
               {loading ? (
                 <TableSkeleton cols={13} />
               ) : filtered.length === 0 ? (
@@ -645,7 +645,7 @@ export default function Contents() {
                   ? Math.round((new Date(c.deadline).getTime() - TODAY_MS) / 86400000) : null
                 const soon = !overdue && daysUntil !== null && daysUntil >= 0 && daysUntil <= SOON_DAYS
                 const daysLate = overdue ? Math.round((TODAY_MS - new Date(c.deadline!).getTime()) / 86400000) : 0
-                const rowBg = overdue ? 'bg-red-50/40' : soon ? 'bg-amber-50/40' : ''
+                const rowBg = overdue ? 'bg-[var(--color-danger-soft)]/40' : soon ? 'bg-[var(--color-warning-soft)]/40' : ''
                 const isNew = !c.acknowledged_at && (
                   c.producer_id === me.id || c.assigned_to_id === me.id
                 ) && c.status !== DONE_STATUS
@@ -659,18 +659,18 @@ export default function Contents() {
 
                 return (
                   <React.Fragment key={c.id}>
-                    <tr className={`transition-colors ${rowBg} ${isExpanded ? 'bg-indigo-50/30' : 'hover:bg-slate-50/60'}`}>
+                    <tr className={`transition-colors ${rowBg} ${isExpanded ? 'bg-[var(--color-accent-soft)]/30' : 'hover:bg-[var(--color-canvas)]/60'}`}>
                       {/* Expand */}
                       <td className="px-3 py-3.5 w-8">
                         <button onClick={() => handleExpandRow(c.id)}
                           title={isExpanded ? 'ซ่อนรายละเอียด' : 'ดูรายละเอียด / assets'}
-                          className={`w-7 h-7 flex items-center justify-center rounded-lg transition-all text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 ${isExpanded ? 'bg-indigo-100 text-indigo-600 rotate-180' : ''}`}>
+                          className={`w-7 h-7 flex items-center justify-center rounded-lg transition-all text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] ${isExpanded ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] rotate-180' : ''}`}>
                           <IconChevronDown />
                         </button>
                       </td>
-                      <td className={`${tdCls} text-sm text-slate-400 tabular-nums font-medium`}>{c.seq}</td>
+                      <td className={`${tdCls} text-sm text-[var(--color-text-faint)] tabular-nums font-medium`}>{c.seq}</td>
                       <td className={tdCls}>
-                        <span className="font-mono text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded-md">{c.product_id}</span>
+                        <span className="font-mono text-xs font-medium bg-[var(--color-surface)] text-[var(--color-text-muted)] px-2 py-1 rounded-md">{c.product_id}</span>
                       </td>
                       <td className={tdCls}>
                         <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${typeStyleOf(contentTypes, c.type)}`}>
@@ -679,30 +679,30 @@ export default function Contents() {
                       </td>
                       <td className={`${tdCls} max-w-[220px]`}>
                         <div className="flex items-center gap-1.5">
-                          {isNew && <span className="shrink-0 text-[10px] font-bold bg-indigo-500 text-white px-1.5 py-0.5 rounded-full">ใหม่</span>}
-                          <span className="font-semibold text-slate-900 truncate block" title={c.title}>{c.title}</span>
+                          {isNew && <span className="shrink-0 text-[10px] font-bold bg-[var(--color-accent-soft)] text-white px-1.5 py-0.5 rounded-full">ใหม่</span>}
+                          <span className="font-semibold text-[var(--color-text)] truncate block" title={c.title}>{c.title}</span>
                         </div>
-                        {c.objective && <span className="text-xs text-slate-400 truncate block mt-0.5" title={c.objective}>{c.objective}</span>}
-                        {c.producer && <span className="text-xs text-blue-500 mt-0.5 block">ผู้ผลิต: {c.producer}</span>}
+                        {c.objective && <span className="text-xs text-[var(--color-text-faint)] truncate block mt-0.5" title={c.objective}>{c.objective}</span>}
+                        {c.producer && <span className="text-xs text-[var(--color-info)] mt-0.5 block">ผู้ผลิต: {c.producer}</span>}
                         {assetCount > 0 && (
                           <div className="flex items-center gap-1 mt-1 flex-wrap">
                             {workOrderCount > 0 && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded-full">
+                              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[var(--color-warning)] bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] px-1.5 py-0.5 rounded-full">
                                 📋 {workOrderCount}
                               </span>
                             )}
                             {deliverableCount > 0 && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded-full">
+                              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] border border-[var(--color-accent-soft)] px-1.5 py-0.5 rounded-full">
                                 ✅ {deliverableCount}
                               </span>
                             )}
                           </div>
                         )}
                       </td>
-                      <td className={`${tdCls} text-xs text-slate-500 whitespace-nowrap`}>
+                      <td className={`${tdCls} text-xs text-[var(--color-text-muted)] whitespace-nowrap`}>
                         {c.channel
-                          ? <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">{c.channel}</span>
-                          : <span className="text-slate-300">—</span>}
+                          ? <span className="bg-[var(--color-surface)] text-[var(--color-text-muted)] px-2 py-0.5 rounded-md">{c.channel}</span>
+                          : <span className="text-[var(--color-text-faint)]">—</span>}
                       </td>
                       <td className={`${tdCls} whitespace-nowrap`}>
                         <div className="flex flex-col gap-1">
@@ -718,11 +718,11 @@ export default function Contents() {
                           />
                         </div>
                       </td>
-                      <td className={`${tdCls} text-xs text-slate-500`}>
+                      <td className={`${tdCls} text-xs text-[var(--color-text-muted)]`}>
                         <div className="flex flex-col gap-1">
                           {c.approver
                             ? <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded-md font-medium">{c.approver}</span>
-                            : <span className="text-slate-300">—</span>}
+                            : <span className="text-[var(--color-text-faint)]">—</span>}
                           {/* Extra approvers */}
                           {((c as any).extra_approvers || []).length > 0 && (
                             <div className="flex flex-wrap gap-1">
@@ -737,7 +737,7 @@ export default function Contents() {
                           {c.status === 'รออนุมัติ' && isApproverOf(c) && (
                             <button
                               onClick={() => approveContent(c)}
-                              className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 px-2 py-1 rounded-lg transition-colors flex items-center gap-1 w-fit"
+                              className="text-[10px] font-semibold text-[var(--color-success)] bg-[var(--color-success-soft)] border border-[var(--color-success-soft)] hover:bg-[var(--color-success-soft)] px-2 py-1 rounded-lg transition-colors flex items-center gap-1 w-fit"
                             >
                               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
                                 <polyline points="20 6 9 17 4 12"/>
@@ -747,21 +747,21 @@ export default function Contents() {
                           )}
                         </div>
                       </td>
-                      <td className={`${tdCls} text-sm tabular-nums text-slate-500 whitespace-nowrap`}>
+                      <td className={`${tdCls} text-sm tabular-nums text-[var(--color-text-muted)] whitespace-nowrap`}>
                         {Number(c.production_cost) > 0
                           ? <span>฿{Number(c.production_cost).toLocaleString()}</span>
-                          : <span className="text-slate-300">—</span>}
+                          : <span className="text-[var(--color-text-faint)]">—</span>}
                       </td>
                       <td className={`${tdCls} whitespace-nowrap`}>
                         {c.deadline ? (
                           <div className="flex flex-col">
-                            <span className={`text-sm ${overdue ? 'text-red-600 font-semibold' : soon ? 'text-amber-600 font-medium' : 'text-slate-500'}`}>
+                            <span className={`text-sm ${overdue ? 'text-[var(--color-danger)] font-semibold' : soon ? 'text-[var(--color-warning)] font-medium' : 'text-[var(--color-text-muted)]'}`}>
                               {new Date(c.deadline).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
                             </span>
-                            {overdue && <span className="text-xs text-red-500 font-medium">เลย {daysLate} วัน</span>}
-                            {soon && <span className="text-xs text-amber-500 font-medium">อีก {daysUntil} วัน</span>}
+                            {overdue && <span className="text-xs text-[var(--color-danger)] font-medium">เลย {daysLate} วัน</span>}
+                            {soon && <span className="text-xs text-[var(--color-warning)] font-medium">อีก {daysUntil} วัน</span>}
                           </div>
-                        ) : <span className="text-sm text-slate-300">—</span>}
+                        ) : <span className="text-sm text-[var(--color-text-faint)]">—</span>}
                       </td>
                       <td className={tdCls}>
                         <StatusSelect value={c.status ?? 'รอผลิต'} options={STATUSES} styleMap={statusStyle}
@@ -770,12 +770,12 @@ export default function Contents() {
                       <td className={`${tdCls} whitespace-nowrap`}>
                         {c.actual_post_date ? (
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-xs text-emerald-600 font-medium">
+                            <span className="text-xs text-[var(--color-success)] font-medium">
                               {new Date(c.actual_post_date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
                             </span>
                             {c.post_link && (
                               <a href={c.post_link} target="_blank" rel="noreferrer"
-                                className="text-[10px] text-indigo-500 hover:text-indigo-700 truncate max-w-[100px] block">
+                                className="text-[10px] text-[var(--color-accent-text)] hover:text-[var(--color-accent-text)] truncate max-w-[100px] block">
                                 ดูโพสต์ →
                               </a>
                             )}
@@ -784,7 +784,7 @@ export default function Contents() {
                           <span className="text-xs text-orange-500">
                             ⏰ {new Date(c.scheduled_post_date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
                           </span>
-                        ) : <span className="text-slate-300 text-xs">—</span>}
+                        ) : <span className="text-[var(--color-text-faint)] text-xs">—</span>}
                       </td>
                       <td className={`${tdCls} whitespace-nowrap`}>
                         <div className="flex items-center gap-1">
@@ -798,13 +798,13 @@ export default function Contents() {
                               <IconTrash />
                             </button>
                           )}
-                          {!canUpdate && !canDelete && <span className="text-xs text-slate-300">—</span>}
+                          {!canUpdate && !canDelete && <span className="text-xs text-[var(--color-text-faint)]">—</span>}
                         </div>
                       </td>
                     </tr>
                     {/* Assets panel — expanded row */}
                     {isExpanded && (
-                      <tr className="bg-slate-50/60">
+                      <tr className="bg-[var(--color-canvas)]/60">
                         <td colSpan={13} className="px-6 pb-5 pt-3">
                           <ContentAssets
                             contentId={c.id}
@@ -829,9 +829,9 @@ export default function Contents() {
             </tbody>
           </table>
           {visibleCount < filtered.length && (
-            <div className="px-4 py-4 border-t border-slate-100 text-center">
+            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
               <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
               </button>
             </div>
@@ -839,11 +839,11 @@ export default function Contents() {
         </div>
 
         {/* Mobile card list (hidden md+) */}
-        <div className="md:hidden divide-y divide-slate-100">
+        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
           {loading ? (
-            <div className="p-6 text-center text-sm text-slate-400">กำลังโหลด...</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
           ) : filtered.length === 0 ? (
-            <div className="p-6 text-center text-sm text-slate-400">ไม่พบ Content ที่ตรงเงื่อนไข</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ไม่พบ Content ที่ตรงเงื่อนไข</div>
           ) : filtered.slice(0, visibleCount).map(c => {
             const overdue = c.deadline && c.deadline < TODAY && c.status !== DONE_STATUS
             const daysUntil = c.deadline && c.status !== DONE_STATUS
@@ -851,24 +851,24 @@ export default function Contents() {
             const soon = !overdue && daysUntil !== null && daysUntil >= 0 && daysUntil <= SOON_DAYS
             const daysLate = overdue ? Math.round((TODAY_MS - new Date(c.deadline!).getTime()) / 86400000) : 0
             return (
-              <div key={c.id} className={`p-4 space-y-2 ${overdue ? 'bg-red-50/40' : soon ? 'bg-amber-50/40' : ''}`}>
+              <div key={c.id} className={`p-4 space-y-2 ${overdue ? 'bg-[var(--color-danger-soft)]/40' : soon ? 'bg-[var(--color-warning-soft)]/40' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${typeStyleOf(contentTypes, c.type)}`}>{c.type}</span>
-                      <span className="font-mono text-xs text-slate-400">{c.product_id} #{c.seq}</span>
+                      <span className="font-mono text-xs text-[var(--color-text-faint)]">{c.product_id} #{c.seq}</span>
                     </div>
-                    <p className="text-sm font-medium text-slate-900 leading-snug">{c.title}</p>
+                    <p className="text-sm font-medium text-[var(--color-text)] leading-snug">{c.title}</p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      {c.channel && <span className="text-xs text-slate-400">{c.channel}</span>}
-                      {c.assigned_to && <span className="text-xs text-slate-500">👤 {c.assigned_to}</span>}
+                      {c.channel && <span className="text-xs text-[var(--color-text-faint)]">{c.channel}</span>}
+                      {c.assigned_to && <span className="text-xs text-[var(--color-text-muted)]">👤 {c.assigned_to}</span>}
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                     <StatusSelect value={c.status ?? ''} options={STATUSES} styleMap={statusStyle}
                       disabled={!canUpdate} onChange={v => updateStatus(c.id, v)} />
                     {c.deadline && (
-                      <span className={`text-xs font-medium whitespace-nowrap ${overdue ? 'text-red-600' : soon ? 'text-amber-600' : 'text-slate-400'}`}>
+                      <span className={`text-xs font-medium whitespace-nowrap ${overdue ? 'text-[var(--color-danger)]' : soon ? 'text-[var(--color-warning)]' : 'text-[var(--color-text-faint)]'}`}>
                         {overdue ? `เลย ${daysLate} วัน` : soon ? `⚡ อีก ${daysUntil} วัน` : new Date(c.deadline!).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
                       </span>
                     )}
@@ -876,13 +876,13 @@ export default function Contents() {
                 </div>
                 <div className="flex items-center gap-2">
                   {canUpdate && (
-                    <button onClick={() => openEdit(c)} className="flex items-center gap-1 text-xs text-slate-500 hover:text-indigo-600 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 border border-slate-200 transition-colors">
+                    <button onClick={() => openEdit(c)} className="flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-accent-text)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-accent-soft)] border border-[var(--color-border)] transition-colors">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       แก้ไข
                     </button>
                   )}
                   {canDelete && (
-                    <button onClick={() => setConfirmDelete(c.id)} className="flex items-center gap-1 text-xs text-slate-400 hover:text-red-500 px-2.5 py-1.5 rounded-lg hover:bg-red-50 border border-transparent transition-colors">
+                    <button onClick={() => setConfirmDelete(c.id)} className="flex items-center gap-1 text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-danger-soft)] border border-transparent transition-colors">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                       ลบ
                     </button>
@@ -894,7 +894,7 @@ export default function Contents() {
           {visibleCount < filtered.length && (
             <div className="p-4 text-center">
               <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
               </button>
             </div>
@@ -935,7 +935,7 @@ export default function Contents() {
                 onChange={e => setAddForm({ ...addForm, seq: e.target.value })} className={inputCls} />
               {suggestedSeq > 0 && addForm.seq === '' && (
                 <button type="button" onClick={() => setAddForm({ ...addForm, seq: String(suggestedSeq) })}
-                  className="shrink-0 text-xs text-indigo-600 bg-indigo-50 px-3 py-2 rounded-xl hover:bg-indigo-100">
+                  className="shrink-0 text-xs text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] px-3 py-2 rounded-xl hover:bg-[var(--color-accent-soft)]">
                   ใช้ {suggestedSeq}
                 </button>
               )}
@@ -1059,14 +1059,14 @@ export default function Contents() {
             </Field>
           </div>
         </div>
-        {addError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveAdd} disabled={saving || !addForm.product_id || !addForm.title}
-            className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
           <button onClick={() => setShowAdd(false)}
-            className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors">
+            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">
             ยกเลิก
           </button>
         </div>
@@ -1191,8 +1191,8 @@ export default function Contents() {
           </Field>
 
           {/* ── Post-production tracking ── */}
-          <div className="col-span-2 border-t border-slate-100 pt-4 mt-1">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">ติดตามหลังผลิต</p>
+          <div className="col-span-2 border-t border-[var(--color-border-soft)] pt-4 mt-1">
+            <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-3">ติดตามหลังผลิต</p>
           </div>
           <Field label="วันส่งจริง">
             <input type="date" value={editForm.actual_submit_date}
@@ -1235,14 +1235,14 @@ export default function Contents() {
             </Field>
           </div>
         </div>
-        {editError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveEdit} disabled={savingEdit || !editForm.title || !editForm.product_id}
-            className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
             {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
           </button>
           <button onClick={() => setEditingRow(null)}
-            className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors">
+            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">
             ยกเลิก
           </button>
         </div>

@@ -102,33 +102,33 @@ export default function CustomerPicker({
   // Show selected customer as a chip
   if (value) {
     return (
-      <div className={`flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2 bg-white ${className}`}>
+      <div className={`flex items-center gap-2 border border-[var(--color-border)] rounded-xl px-3 py-2 bg-[var(--color-surface-raised)] ${className}`}>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             {value.hn && (
-              <span className="text-[10px] font-mono font-semibold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-mono font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-1.5 py-0.5 rounded">
                 HN {value.hn}
               </span>
             )}
-            <span className="text-sm font-semibold text-slate-900">{displayName(value)}</span>
-            {value.dob && <span className="text-xs text-slate-400">{ageStr(value.dob)}</span>}
+            <span className="text-sm font-semibold text-[var(--color-text)]">{displayName(value)}</span>
+            {value.dob && <span className="text-xs text-[var(--color-text-faint)]">{ageStr(value.dob)}</span>}
           </div>
           <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-            {value.phone && <span className="text-xs text-slate-500">{value.phone}</span>}
+            {value.phone && <span className="text-xs text-[var(--color-text-muted)]">{value.phone}</span>}
             {value.allergies && (
-              <span className="text-[11px] text-red-600 font-medium flex items-center gap-0.5">
+              <span className="text-[11px] text-[var(--color-danger)] font-medium flex items-center gap-0.5">
                 ⚠ แพ้: {value.allergies}
               </span>
             )}
             {value.chronic_diseases && (
-              <span className="text-[11px] text-amber-600">{value.chronic_diseases}</span>
+              <span className="text-[11px] text-[var(--color-warning)]">{value.chronic_diseases}</span>
             )}
           </div>
         </div>
         <button
           onClick={clear}
           type="button"
-          className="shrink-0 w-6 h-6 flex items-center justify-center rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors"
+          className="shrink-0 w-6 h-6 flex items-center justify-center rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors"
           title="เปลี่ยนลูกค้า"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -143,7 +143,7 @@ export default function CustomerPicker({
     <div ref={wrapRef} className={`relative ${className}`}>
       <div className="relative">
         <svg
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none"
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] pointer-events-none"
           width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
         >
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -154,21 +154,21 @@ export default function CustomerPicker({
           onChange={onInput}
           onFocus={() => query && setOpen(true)}
           placeholder={placeholder}
-          className="w-full border border-slate-200 rounded-xl pl-9 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white placeholder:text-slate-300"
+          className="w-full border border-[var(--color-border)] rounded-xl pl-9 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)]"
           autoComplete="off"
         />
         {searching && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            <div className="w-3.5 h-3.5 border-2 border-slate-200 border-t-indigo-500 rounded-full animate-spin" />
+            <div className="w-3.5 h-3.5 border-2 border-[var(--color-border)] border-t-indigo-500 rounded-full animate-spin" />
           </div>
         )}
       </div>
 
       {/* Dropdown results */}
       {open && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden">
+        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-2xl shadow-xl overflow-hidden">
           {results.length === 0 ? (
-            <div className="px-4 py-3 text-sm text-slate-400 text-center">
+            <div className="px-4 py-3 text-sm text-[var(--color-text-faint)] text-center">
               {query.length < 2 ? 'พิมพ์อย่างน้อย 2 ตัวอักษร' : `ไม่พบ "${query}"`}
             </div>
           ) : (
@@ -178,23 +178,23 @@ export default function CustomerPicker({
                   key={c.id}
                   type="button"
                   onClick={() => select(c)}
-                  className="w-full text-left px-4 py-3 hover:bg-indigo-50 transition-colors"
+                  className="w-full text-left px-4 py-3 hover:bg-[var(--color-accent-soft)] transition-colors"
                 >
                   <div className="flex items-center gap-2 flex-wrap">
                     {c.hn && (
-                      <span className="text-[10px] font-mono font-semibold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[10px] font-mono font-semibold bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-1.5 py-0.5 rounded shrink-0">
                         HN {c.hn}
                       </span>
                     )}
-                    <span className="text-sm font-semibold text-slate-900">
+                    <span className="text-sm font-semibold text-[var(--color-text)]">
                       {c.first_name} {c.last_name}
                     </span>
-                    {c.dob && <span className="text-xs text-slate-400">{ageStr(c.dob)}</span>}
+                    {c.dob && <span className="text-xs text-[var(--color-text-faint)]">{ageStr(c.dob)}</span>}
                   </div>
                   <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                    {c.phone && <span className="text-xs text-slate-500">{c.phone}</span>}
+                    {c.phone && <span className="text-xs text-[var(--color-text-muted)]">{c.phone}</span>}
                     {c.allergies && (
-                      <span className="text-[11px] text-red-600 font-medium">⚠ แพ้ {c.allergies}</span>
+                      <span className="text-[11px] text-[var(--color-danger)] font-medium">⚠ แพ้ {c.allergies}</span>
                     )}
                   </div>
                 </button>

@@ -190,49 +190,49 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-emerald-50 rounded-xl p-4">
-              <p className="text-xs text-slate-500 mb-1">ยอดขายรวม</p>
-              <p className="text-xl font-bold text-emerald-700">฿{totalActual.toLocaleString()}</p>
-              <p className="text-xs text-slate-400 mt-0.5">{pct}% ของเป้า ฿{totalTarget.toLocaleString()}</p>
+            <div className="bg-[var(--color-success-soft)] rounded-xl p-4">
+              <p className="text-xs text-[var(--color-text-muted)] mb-1">ยอดขายรวม</p>
+              <p className="text-xl font-bold text-[var(--color-success)]">฿{totalActual.toLocaleString()}</p>
+              <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{pct}% ของเป้า ฿{totalTarget.toLocaleString()}</p>
             </div>
-            <div className="bg-slate-50 rounded-xl p-4">
-              <p className="text-xs text-slate-500 mb-1">ยังขาดอยู่</p>
-              <p className="text-xl font-bold text-red-500">฿{Math.max(0, totalTarget - totalActual).toLocaleString()}</p>
-              <p className="text-xs text-slate-400 mt-0.5">{sales.length} product</p>
+            <div className="bg-[var(--color-canvas)] rounded-xl p-4">
+              <p className="text-xs text-[var(--color-text-muted)] mb-1">ยังขาดอยู่</p>
+              <p className="text-xl font-bold text-[var(--color-danger)]">฿{Math.max(0, totalTarget - totalActual).toLocaleString()}</p>
+              <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{sales.length} product</p>
             </div>
           </div>
           {/* Lead-linked revenue summary */}
           {closedLeadsInfo.totalLeadRevenue > 0 && (
-            <div className="bg-indigo-50 rounded-xl p-3.5 flex items-center justify-between">
+            <div className="bg-[var(--color-accent-soft)] rounded-xl p-3.5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-indigo-700">มาจาก Leads</p>
-                <p className="text-xs text-indigo-500 mt-0.5">{closedLeadsInfo.linkedCount} leads ปิดการขาย</p>
+                <p className="text-xs font-semibold text-[var(--color-accent-text)]">มาจาก Leads</p>
+                <p className="text-xs text-[var(--color-accent-text)] mt-0.5">{closedLeadsInfo.linkedCount} leads ปิดการขาย</p>
               </div>
-              <p className="text-lg font-bold text-indigo-700">฿{closedLeadsInfo.totalLeadRevenue.toLocaleString()}</p>
+              <p className="text-lg font-bold text-[var(--color-accent-text)]">฿{closedLeadsInfo.totalLeadRevenue.toLocaleString()}</p>
             </div>
           )}
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">รายละเอียดแต่ละ Product</p>
+            <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">รายละเอียดแต่ละ Product</p>
             <div className="space-y-2">
               {sorted.map(s => {
                 const prod = products.find(p => p.product_id === s.product_id)
                 const target = Number(s.sales_target_amount) || 0
                 const actual = Number(s.actual_sales) || 0
                 const rowPct = target > 0 ? Math.round((actual / target) * 100) : 0
-                const barColor = rowPct >= 80 ? 'bg-emerald-500' : rowPct >= 40 ? 'bg-amber-400' : 'bg-blue-500'
+                const barColor = rowPct >= 80 ? 'bg-[var(--color-success)]' : rowPct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
                 return (
-                  <div key={s.product_id} className="bg-white rounded-xl border border-slate-100 p-3.5">
+                  <div key={s.product_id} className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-3.5">
                     <div className="flex items-center justify-between mb-2">
                       <div>
-                        <span className="font-semibold text-slate-900 text-sm">{prod?.name || s.product_id}</span>
-                        <span className={`ml-2 text-xs px-1.5 py-0.5 rounded-md font-medium ${salesStatusStyle[s.status] || 'bg-slate-100 text-slate-400'}`}>{s.status}</span>
+                        <span className="font-semibold text-[var(--color-text)] text-sm">{prod?.name || s.product_id}</span>
+                        <span className={`ml-2 text-xs px-1.5 py-0.5 rounded-md font-medium ${salesStatusStyle[s.status] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'}`}>{s.status}</span>
                       </div>
-                      <span className="text-xs text-slate-400 tabular-nums">{rowPct}%</span>
+                      <span className="text-xs text-[var(--color-text-faint)] tabular-nums">{rowPct}%</span>
                     </div>
-                    <div className="w-full h-2 rounded-full overflow-hidden bg-slate-100 mb-1.5">
+                    <div className="w-full h-2 rounded-full overflow-hidden bg-[var(--color-surface)] mb-1.5">
                       <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(rowPct, 100)}%` }} />
                     </div>
-                    <div className="flex justify-between text-xs text-slate-400">
+                    <div className="flex justify-between text-xs text-[var(--color-text-faint)]">
                       <span>จริง ฿{actual.toLocaleString()}</span>
                       <span>เป้า ฿{target.toLocaleString()}</span>
                     </div>
@@ -250,19 +250,19 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-amber-50 rounded-xl p-4">
-              <p className="text-xs text-slate-500 mb-1">งบทั้งหมด</p>
-              <p className="text-xl font-bold text-amber-700">฿{totalBudget.toLocaleString()}</p>
-              <p className="text-xs text-slate-400 mt-0.5">ใช้ไป ฿{totalSpent.toLocaleString()}</p>
+            <div className="bg-[var(--color-warning-soft)] rounded-xl p-4">
+              <p className="text-xs text-[var(--color-text-muted)] mb-1">งบทั้งหมด</p>
+              <p className="text-xl font-bold text-[var(--color-warning)]">฿{totalBudget.toLocaleString()}</p>
+              <p className="text-xs text-[var(--color-text-faint)] mt-0.5">ใช้ไป ฿{totalSpent.toLocaleString()}</p>
             </div>
-            <div className="bg-slate-50 rounded-xl p-4">
-              <p className="text-xs text-slate-500 mb-1">คงเหลือ</p>
-              <p className="text-xl font-bold text-slate-700">฿{(totalBudget - totalSpent).toLocaleString()}</p>
-              <p className="text-xs text-slate-400 mt-0.5">{totalBudget > 0 ? Math.round((totalBudget - totalSpent) / totalBudget * 100) : 0}%</p>
+            <div className="bg-[var(--color-canvas)] rounded-xl p-4">
+              <p className="text-xs text-[var(--color-text-muted)] mb-1">คงเหลือ</p>
+              <p className="text-xl font-bold text-[var(--color-text)]">฿{(totalBudget - totalSpent).toLocaleString()}</p>
+              <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{totalBudget > 0 ? Math.round((totalBudget - totalSpent) / totalBudget * 100) : 0}%</p>
             </div>
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">แต่ละแคมเปญ</p>
+            <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">แต่ละแคมเปญ</p>
             <div className="space-y-2">
               {sorted.map(a => {
                 const allocated = Number(a.budget_allocated) || 0
@@ -270,19 +270,19 @@ export default function Dashboard() {
                 const spentPct  = allocated > 0 ? Math.round(spent / allocated * 100) : 0
                 const over      = spent > allocated
                 return (
-                  <div key={a.id} className="bg-white rounded-xl border border-slate-100 p-3.5">
+                  <div key={a.id} className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-3.5">
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="min-w-0">
-                        <span className="font-semibold text-slate-900 text-sm truncate block">{a.campaign_name}</span>
-                        <span className="text-xs text-slate-400">{a.product_id} · {a.month}</span>
+                        <span className="font-semibold text-[var(--color-text)] text-sm truncate block">{a.campaign_name}</span>
+                        <span className="text-xs text-[var(--color-text-faint)]">{a.product_id} · {a.month}</span>
                       </div>
-                      {over && <span className="shrink-0 text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-lg font-semibold ml-2">เกินงบ</span>}
+                      {over && <span className="shrink-0 text-xs bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-2 py-0.5 rounded-lg font-semibold ml-2">เกินงบ</span>}
                     </div>
-                    <div className="w-full h-1.5 rounded-full overflow-hidden bg-slate-100 mb-1.5">
-                      <div className={`h-full rounded-full ${over ? 'bg-red-500' : spentPct >= 80 ? 'bg-amber-400' : 'bg-indigo-500'}`}
+                    <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)] mb-1.5">
+                      <div className={`h-full rounded-full ${over ? 'bg-[var(--color-danger)]' : spentPct >= 80 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-accent-soft)]'}`}
                         style={{ width: `${Math.min(spentPct, 100)}%` }} />
                     </div>
-                    <div className="flex justify-between text-xs text-slate-400">
+                    <div className="flex justify-between text-xs text-[var(--color-text-faint)]">
                       <span>ใช้ ฿{spent.toLocaleString()}</span>
                       <span>จัดสรร ฿{allocated.toLocaleString()}</span>
                     </div>
@@ -301,37 +301,37 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-blue-50 rounded-xl p-4">
-              <p className="text-xs text-slate-500 mb-1">Leads รวม (Ads)</p>
-              <p className="text-xl font-bold text-blue-700">{totalLeads.toLocaleString()}</p>
-              <p className="text-xs text-slate-400 mt-0.5">{ads.length} campaigns</p>
+            <div className="bg-[var(--color-info-soft)] rounded-xl p-4">
+              <p className="text-xs text-[var(--color-text-muted)] mb-1">Leads รวม (Ads)</p>
+              <p className="text-xl font-bold text-[var(--color-info)]">{totalLeads.toLocaleString()}</p>
+              <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{ads.length} campaigns</p>
             </div>
-            <div className="bg-slate-50 rounded-xl p-4">
-              <p className="text-xs text-slate-500 mb-1">CPL เฉลี่ย</p>
-              <p className="text-xl font-bold text-slate-700">
+            <div className="bg-[var(--color-canvas)] rounded-xl p-4">
+              <p className="text-xs text-[var(--color-text-muted)] mb-1">CPL เฉลี่ย</p>
+              <p className="text-xl font-bold text-[var(--color-text)]">
                 ฿{totalLeads > 0 ? Math.round(totalSpent / totalLeads).toLocaleString() : '—'}
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">บาท/lead</p>
+              <p className="text-xs text-[var(--color-text-faint)] mt-0.5">บาท/lead</p>
             </div>
           </div>
           {/* Leads CRM summary */}
           {closedLeadsInfo.totalClosed > 0 && (
-            <div className="bg-white rounded-xl border border-slate-100 p-4 space-y-3">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">ปิดการขาย (CRM Leads)</p>
+            <div className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-4 space-y-3">
+              <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide">ปิดการขาย (CRM Leads)</p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-2xl font-bold text-emerald-600">{closedLeadsInfo.totalClosed}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">Lead ปิดแล้วทั้งหมด</p>
+                  <p className="text-2xl font-bold text-[var(--color-success)]">{closedLeadsInfo.totalClosed}</p>
+                  <p className="text-xs text-[var(--color-text-faint)] mt-0.5">Lead ปิดแล้วทั้งหมด</p>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-indigo-600">฿{closedLeadsInfo.totalLeadRevenue.toLocaleString()}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">บันทึกใน Sales แล้ว</p>
+                  <p className="text-2xl font-bold text-[var(--color-accent-text)]">฿{closedLeadsInfo.totalLeadRevenue.toLocaleString()}</p>
+                  <p className="text-xs text-[var(--color-text-faint)] mt-0.5">บันทึกใน Sales แล้ว</p>
                 </div>
               </div>
               {closedLeadsInfo.unlinkedCount > 0 && (
-                <div className="flex items-center gap-2.5 bg-amber-50 border border-amber-100 rounded-lg px-3.5 py-2.5">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-500 shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  <p className="text-xs text-amber-700">
+                <div className="flex items-center gap-2.5 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-lg px-3.5 py-2.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-warning)] shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  <p className="text-xs text-[var(--color-warning)]">
                     <span className="font-semibold">{closedLeadsInfo.unlinkedCount} Lead</span> ยังไม่เชื่อมกับ Sales — ไปกดปุ่ม "บันทึกยอดขาย" ที่หน้า Leads
                   </p>
                 </div>
@@ -339,24 +339,24 @@ export default function Dashboard() {
             </div>
           )}
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Leads แต่ละแคมเปญ (Ads)</p>
+            <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Leads แต่ละแคมเปญ (Ads)</p>
             {sorted.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูล Leads</p>
+              <p className="text-sm text-[var(--color-text-faint)] text-center py-6">ยังไม่มีข้อมูล Leads</p>
             ) : (
               <div className="space-y-2">
                 {sorted.map(a => (
-                  <div key={a.id} className="bg-white rounded-xl border border-slate-100 p-3.5">
+                  <div key={a.id} className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-3.5">
                     <div className="flex items-center justify-between mb-2">
                       <div className="min-w-0">
-                        <span className="font-semibold text-slate-900 text-sm truncate block">{a.campaign_name}</span>
-                        <span className="text-xs text-slate-400">{a.product_id} · {a.month} · {a.managed_by || '—'}</span>
+                        <span className="font-semibold text-[var(--color-text)] text-sm truncate block">{a.campaign_name}</span>
+                        <span className="text-xs text-[var(--color-text-faint)]">{a.product_id} · {a.month} · {a.managed_by || '—'}</span>
                       </div>
-                      <span className="shrink-0 text-sm font-bold text-blue-700 ml-3">{Number(a.leads).toLocaleString()}</span>
+                      <span className="shrink-0 text-sm font-bold text-[var(--color-info)] ml-3">{Number(a.leads).toLocaleString()}</span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full overflow-hidden bg-slate-100">
-                      <div className="h-full rounded-full bg-blue-500" style={{ width: `${Math.min(Number(a.leads) / maxLeads * 100, 100)}%` }} />
+                    <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)]">
+                      <div className="h-full rounded-full bg-[var(--color-info)]" style={{ width: `${Math.min(Number(a.leads) / maxLeads * 100, 100)}%` }} />
                     </div>
-                    <div className="flex justify-between text-xs text-slate-400 mt-1.5">
+                    <div className="flex justify-between text-xs text-[var(--color-text-faint)] mt-1.5">
                       <span>CPL ฿{Number(a.cpl) > 0 ? Math.round(Number(a.cpl)).toLocaleString() : '—'}</span>
                       <span>ROAS {Number(a.roas) > 0 ? `${Number(a.roas).toFixed(2)}×` : '—'}</span>
                     </div>
@@ -377,10 +377,10 @@ export default function Dashboard() {
         <div className="space-y-4">
           {/* Status breakdown */}
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">แยกตามสถานะ</p>
+            <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">แยกตามสถานะ</p>
             <div className="grid grid-cols-2 gap-2">
               {STATUSES.map(s => (
-                <div key={s} className={`rounded-xl px-3.5 py-3 flex items-center justify-between ${contentStatusStyle[s] || 'bg-slate-100'}`}>
+                <div key={s} className={`rounded-xl px-3.5 py-3 flex items-center justify-between ${contentStatusStyle[s] || 'bg-[var(--color-surface)]'}`}>
                   <span className="text-xs font-medium">{s}</span>
                   <span className="text-sm font-bold tabular-nums">{countByStatus[s] || 0}</span>
                 </div>
@@ -390,16 +390,16 @@ export default function Dashboard() {
           {/* Overdue */}
           {overdue.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-red-500 uppercase tracking-wide mb-2">เกิน Deadline ({overdue.length})</p>
+              <p className="text-xs font-semibold text-[var(--color-danger)] uppercase tracking-wide mb-2">เกิน Deadline ({overdue.length})</p>
               <div className="space-y-1.5">
                 {overdue.sort((a, b) => (a.deadline || '').localeCompare(b.deadline || '')).map(c => {
                   const daysLate = Math.round((TODAY_MS - new Date(c.deadline).getTime()) / 86400000)
                   return (
                     <Link key={c.id} href={`/contents?product=${c.product_id}`}
-                      className="flex items-center gap-2 px-3 py-2 bg-red-50 border border-red-100 rounded-lg hover:bg-red-100 transition-colors">
-                      <span className="font-mono text-xs text-slate-400 shrink-0">{c.product_id}</span>
-                      <span className="text-sm text-slate-700 flex-1 truncate">{c.title}</span>
-                      <span className="text-xs text-red-600 font-medium shrink-0">เลย {daysLate} วัน</span>
+                      className="flex items-center gap-2 px-3 py-2 bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-lg hover:bg-[var(--color-danger-soft)] transition-colors">
+                      <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{c.product_id}</span>
+                      <span className="text-sm text-[var(--color-text)] flex-1 truncate">{c.title}</span>
+                      <span className="text-xs text-[var(--color-danger)] font-medium shrink-0">เลย {daysLate} วัน</span>
                     </Link>
                   )
                 })}
@@ -411,17 +411,17 @@ export default function Dashboard() {
             const unassigned = contents.filter(c => !c.assigned_to_id && c.status !== 'โพสต์แล้ว')
             return unassigned.length > 0 ? (
               <div>
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">ยังไม่มอบหมาย ({unassigned.length})</p>
+                <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">ยังไม่มอบหมาย ({unassigned.length})</p>
                 <div className="space-y-1.5">
                   {unassigned.slice(0, 5).map(c => (
                     <Link key={c.id} href={`/contents?product=${c.product_id}`}
-                      className="flex items-center gap-2 px-3 py-2 bg-slate-50 border border-slate-100 rounded-lg hover:bg-slate-100 transition-colors">
-                      <span className="font-mono text-xs text-slate-400 shrink-0">{c.product_id}</span>
-                      <span className="text-sm text-slate-700 flex-1 truncate">{c.title}</span>
+                      className="flex items-center gap-2 px-3 py-2 bg-[var(--color-canvas)] border border-[var(--color-border-soft)] rounded-lg hover:bg-[var(--color-surface)] transition-colors">
+                      <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{c.product_id}</span>
+                      <span className="text-sm text-[var(--color-text)] flex-1 truncate">{c.title}</span>
                       <span className={`text-xs px-1.5 py-0.5 rounded-md shrink-0 ${contentStatusStyle[c.status] || ''}`}>{c.status}</span>
                     </Link>
                   ))}
-                  {unassigned.length > 5 && <p className="text-xs text-slate-400 text-center py-1">+{unassigned.length - 5} อื่นๆ</p>}
+                  {unassigned.length > 5 && <p className="text-xs text-[var(--color-text-faint)] text-center py-1">+{unassigned.length - 5} อื่นๆ</p>}
                 </div>
               </div>
             ) : null
@@ -445,39 +445,39 @@ export default function Dashboard() {
           <div className="flex items-start gap-3">
             <div className="flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-slate-900">{prod?.name}</span>
-                <span className="font-mono text-xs text-slate-400">{activePanelProduct}</span>
-                {prod?.brand && <span className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md">{prod.brand}</span>}
+                <span className="font-bold text-[var(--color-text)]">{prod?.name}</span>
+                <span className="font-mono text-xs text-[var(--color-text-faint)]">{activePanelProduct}</span>
+                {prod?.brand && <span className="text-xs bg-[var(--color-surface)] text-[var(--color-text-muted)] px-2 py-0.5 rounded-md">{prod.brand}</span>}
               </div>
               {prod?.status && (
-                <span className={`inline-block mt-1.5 text-xs px-2 py-0.5 rounded-md font-medium ${productStatusStyle[prod.status] || 'bg-slate-100 text-slate-400'}`}>{prod.status}</span>
+                <span className={`inline-block mt-1.5 text-xs px-2 py-0.5 rounded-md font-medium ${productStatusStyle[prod.status] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'}`}>{prod.status}</span>
               )}
             </div>
           </div>
 
           {/* Sales */}
           {productSales && (
-            <div className="bg-white rounded-xl border border-slate-100 p-4">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">ยอดขาย</p>
+            <div className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-4">
+              <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-3">ยอดขาย</p>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-2xl font-bold text-slate-900">฿{actual.toLocaleString()}</span>
-                <span className={`text-xs px-2 py-1 rounded-lg font-medium ${salesStatusStyle[productSales.status] || 'bg-slate-100 text-slate-400'}`}>{productSales.status}</span>
+                <span className="text-2xl font-bold text-[var(--color-text)]">฿{actual.toLocaleString()}</span>
+                <span className={`text-xs px-2 py-1 rounded-lg font-medium ${salesStatusStyle[productSales.status] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'}`}>{productSales.status}</span>
               </div>
-              <div className="w-full h-2 rounded-full overflow-hidden bg-slate-100 mb-1.5">
-                <div className={`h-full rounded-full ${rowPct >= 80 ? 'bg-emerald-500' : rowPct >= 40 ? 'bg-amber-400' : 'bg-blue-500'}`}
+              <div className="w-full h-2 rounded-full overflow-hidden bg-[var(--color-surface)] mb-1.5">
+                <div className={`h-full rounded-full ${rowPct >= 80 ? 'bg-[var(--color-success)]' : rowPct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'}`}
                   style={{ width: `${Math.min(rowPct, 100)}%` }} />
               </div>
-              <p className="text-xs text-slate-400">{rowPct}% ของเป้า ฿{target.toLocaleString()}</p>
+              <p className="text-xs text-[var(--color-text-faint)]">{rowPct}% ของเป้า ฿{target.toLocaleString()}</p>
             </div>
           )}
 
           {/* Content pipeline */}
           {productContents.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Content ({productContents.length} ชิ้น)</p>
+              <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Content ({productContents.length} ชิ้น)</p>
               <div className="grid grid-cols-2 gap-2 mb-3">
                 {STATUSES.filter(s => productContents.some((c: any) => c.status === s)).map(s => (
-                  <div key={s} className={`rounded-lg px-3 py-2 flex items-center justify-between ${contentStatusStyle[s] || 'bg-slate-100'}`}>
+                  <div key={s} className={`rounded-lg px-3 py-2 flex items-center justify-between ${contentStatusStyle[s] || 'bg-[var(--color-surface)]'}`}>
                     <span className="text-xs font-medium">{s}</span>
                     <span className="text-sm font-bold">{productContents.filter((c: any) => c.status === s).length}</span>
                   </div>
@@ -488,11 +488,11 @@ export default function Dashboard() {
                   const overdue = c.deadline && c.deadline < TODAY && c.status !== 'โพสต์แล้ว'
                   const daysLate = overdue ? Math.round((TODAY_MS - new Date(c.deadline).getTime()) / 86400000) : 0
                   return (
-                    <div key={c.id} className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${overdue ? 'bg-red-50 border-red-100' : 'bg-white border-slate-100'}`}>
-                      <span className="text-xs text-slate-300 tabular-nums shrink-0 w-5">#{c.seq}</span>
-                      <span className="text-sm text-slate-700 flex-1 truncate">{c.title}</span>
-                      <span className={`text-xs px-1.5 py-0.5 rounded-md shrink-0 ${contentStatusStyle[c.status] || 'bg-slate-100 text-slate-500'}`}>{c.status}</span>
-                      {overdue && <span className="text-xs text-red-600 shrink-0">{daysLate}d</span>}
+                    <div key={c.id} className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${overdue ? 'bg-[var(--color-danger-soft)] border-[var(--color-danger-soft)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border-soft)]'}`}>
+                      <span className="text-xs text-[var(--color-text-faint)] tabular-nums shrink-0 w-5">#{c.seq}</span>
+                      <span className="text-sm text-[var(--color-text)] flex-1 truncate">{c.title}</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded-md shrink-0 ${contentStatusStyle[c.status] || 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>{c.status}</span>
+                      {overdue && <span className="text-xs text-[var(--color-danger)] shrink-0">{daysLate}d</span>}
                     </div>
                   )
                 })}
@@ -503,13 +503,13 @@ export default function Dashboard() {
           {/* Ads */}
           {productAds.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Ads ({productAds.length} campaigns)</p>
+              <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Ads ({productAds.length} campaigns)</p>
               <div className="space-y-1.5">
                 {productAds.map((a: any) => (
-                  <div key={a.id} className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg border border-slate-100">
-                    <span className="text-sm text-slate-700 flex-1 truncate">{a.campaign_name}</span>
-                    <span className="text-xs text-slate-400 shrink-0">{a.month}</span>
-                    <span className="text-xs font-medium text-blue-700 shrink-0">{Number(a.leads).toLocaleString()} leads</span>
+                  <div key={a.id} className="flex items-center gap-2 px-3 py-2 bg-[var(--color-surface-raised)] rounded-lg border border-[var(--color-border-soft)]">
+                    <span className="text-sm text-[var(--color-text)] flex-1 truncate">{a.campaign_name}</span>
+                    <span className="text-xs text-[var(--color-text-faint)] shrink-0">{a.month}</span>
+                    <span className="text-xs font-medium text-[var(--color-info)] shrink-0">{Number(a.leads).toLocaleString()} leads</span>
                   </div>
                 ))}
               </div>
@@ -522,20 +522,20 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-indigo-50 rounded-xl p-4">
-              <p className="text-xs text-slate-500 mb-1">รายได้วันนี้</p>
-              <p className="text-xl font-bold text-indigo-700">฿{ordersInfo.todayRevenue.toLocaleString()}</p>
-              <p className="text-xs text-slate-400 mt-0.5">{ordersInfo.todayCount} orders</p>
+            <div className="bg-[var(--color-accent-soft)] rounded-xl p-4">
+              <p className="text-xs text-[var(--color-text-muted)] mb-1">รายได้วันนี้</p>
+              <p className="text-xl font-bold text-[var(--color-accent-text)]">฿{ordersInfo.todayRevenue.toLocaleString()}</p>
+              <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{ordersInfo.todayCount} orders</p>
             </div>
-            <div className="bg-amber-50 rounded-xl p-4">
-              <p className="text-xs text-slate-500 mb-1">รอรับเงิน</p>
-              <p className="text-xl font-bold text-amber-700">฿{ordersInfo.pendingRevenue.toLocaleString()}</p>
-              <p className="text-xs text-slate-400 mt-0.5">{ordersInfo.pendingCount} orders</p>
+            <div className="bg-[var(--color-warning-soft)] rounded-xl p-4">
+              <p className="text-xs text-[var(--color-text-muted)] mb-1">รอรับเงิน</p>
+              <p className="text-xl font-bold text-[var(--color-warning)]">฿{ordersInfo.pendingRevenue.toLocaleString()}</p>
+              <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{ordersInfo.pendingCount} orders</p>
             </div>
           </div>
-          <div className="bg-white rounded-xl border border-slate-100 p-4 text-center">
-            <p className="text-sm text-slate-500 mb-3">ดูรายการขายทั้งหมดได้ที่หน้า Orders</p>
-            <Link href="/orders" className="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-4 py-2 rounded-xl transition-colors">
+          <div className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-4 text-center">
+            <p className="text-sm text-[var(--color-text-muted)] mb-3">ดูรายการขายทั้งหมดได้ที่หน้า Orders</p>
+            <Link href="/orders" className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] hover:bg-[var(--color-accent-soft)] px-4 py-2 rounded-xl transition-colors">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
@@ -551,8 +551,8 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           {/* Formula note */}
-          <div className="bg-slate-50 rounded-xl p-3.5 text-xs text-slate-500 space-y-1">
-            <p className="font-semibold text-slate-700 mb-1.5">สูตร (First-touch Attribution)</p>
+          <div className="bg-[var(--color-canvas)] rounded-xl p-3.5 text-xs text-[var(--color-text-muted)] space-y-1">
+            <p className="font-semibold text-[var(--color-text)] mb-1.5">สูตร (First-touch Attribution)</p>
             <p>💰 ROI = Revenue – ต้นทุนผลิต – ส่วนแบ่งงบ Ads</p>
             <p>📊 Revenue = leads ที่ปิดการขายที่ link มาจาก content นี้</p>
             <p>🎯 ส่วนแบ่งงบ Ads = budget_spent × attribution_pct จาก ad_contents</p>
@@ -561,13 +561,13 @@ export default function Dashboard() {
           {/* Summary */}
           {totalDealRevenue > 0 && (
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-emerald-50 rounded-xl p-3.5">
-                <p className="text-xs text-slate-500 mb-1">Revenue รวม</p>
-                <p className="text-xl font-bold text-emerald-700">฿{totalDealRevenue.toLocaleString()}</p>
+              <div className="bg-[var(--color-success-soft)] rounded-xl p-3.5">
+                <p className="text-xs text-[var(--color-text-muted)] mb-1">Revenue รวม</p>
+                <p className="text-xl font-bold text-[var(--color-success)]">฿{totalDealRevenue.toLocaleString()}</p>
               </div>
-              <div className={`rounded-xl p-3.5 ${totalROI >= 0 ? 'bg-emerald-50' : 'bg-red-50'}`}>
-                <p className="text-xs text-slate-500 mb-1">ROI รวม</p>
-                <p className={`text-xl font-bold ${totalROI >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
+              <div className={`rounded-xl p-3.5 ${totalROI >= 0 ? 'bg-[var(--color-success-soft)]' : 'bg-[var(--color-danger-soft)]'}`}>
+                <p className="text-xs text-[var(--color-text-muted)] mb-1">ROI รวม</p>
+                <p className={`text-xl font-bold ${totalROI >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'}`}>
                   {totalROI >= 0 ? '+' : ''}฿{totalROI.toLocaleString()}
                 </p>
               </div>
@@ -576,11 +576,11 @@ export default function Dashboard() {
 
           {/* Leaderboard */}
           <div>
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">
+            <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">
               {hasData ? 'Content ที่ทำเงินสูงสุด' : 'Content ทั้งหมด (ยังไม่มี lead data)'}
             </p>
             {roiData.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-8">
+              <p className="text-sm text-[var(--color-text-faint)] text-center py-8">
                 รัน migration แล้วเพิ่ม Lead เพื่อดูข้อมูล ROI
               </p>
             ) : (
@@ -590,31 +590,31 @@ export default function Dashboard() {
                   const isPositive = roi > 0
                   const roiPct = r.roi_pct !== null ? Number(r.roi_pct) : null
                   return (
-                    <div key={r.content_id} className="bg-white rounded-xl border border-slate-100 p-3.5">
+                    <div key={r.content_id} className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-3.5">
                       <div className="flex items-start gap-2.5">
                         {/* Rank */}
                         <span className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold
-                          ${i === 0 ? 'bg-amber-100 text-amber-700' : i === 1 ? 'bg-slate-100 text-slate-600' : i === 2 ? 'bg-orange-50 text-orange-600' : 'bg-slate-50 text-slate-400'}`}>
+                          ${i === 0 ? 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]' : i === 1 ? 'bg-[var(--color-surface)] text-[var(--color-text-muted)]' : i === 2 ? 'bg-orange-50 text-orange-600' : 'bg-[var(--color-canvas)] text-[var(--color-text-faint)]'}`}>
                           {i + 1}
                         </span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-mono text-xs text-slate-400">{r.product_id}</span>
-                            <span className="text-sm font-semibold text-slate-900 truncate">{r.title}</span>
+                            <span className="font-mono text-xs text-[var(--color-text-faint)]">{r.product_id}</span>
+                            <span className="text-sm font-semibold text-[var(--color-text)] truncate">{r.title}</span>
                           </div>
                           <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                             {Number(r.deal_revenue) > 0 && (
-                              <span className="text-xs text-emerald-600 font-medium">
+                              <span className="text-xs text-[var(--color-success)] font-medium">
                                 ฿{Number(r.deal_revenue).toLocaleString()} revenue
                               </span>
                             )}
                             {Number(r.total_leads) > 0 && (
-                              <span className="text-xs text-blue-500">
+                              <span className="text-xs text-[var(--color-info)]">
                                 {r.total_leads} leads ({r.closed_leads} ปิด)
                               </span>
                             )}
                             {Number(r.production_cost) > 0 && (
-                              <span className="text-xs text-slate-400">
+                              <span className="text-xs text-[var(--color-text-faint)]">
                                 ต้นทุน ฿{Number(r.production_cost).toLocaleString()}
                               </span>
                             )}
@@ -623,11 +623,11 @@ export default function Dashboard() {
                         {/* ROI badge */}
                         {Number(r.total_cost) > 0 && (
                           <div className="shrink-0 text-right">
-                            <span className={`text-sm font-bold ${isPositive ? 'text-emerald-600' : roi < 0 ? 'text-red-500' : 'text-slate-400'}`}>
+                            <span className={`text-sm font-bold ${isPositive ? 'text-[var(--color-success)]' : roi < 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-text-faint)]'}`}>
                               {roi > 0 ? '+' : ''}฿{roi.toLocaleString()}
                             </span>
                             {roiPct !== null && (
-                              <p className={`text-xs font-medium ${isPositive ? 'text-emerald-500' : 'text-slate-400'}`}>
+                              <p className={`text-xs font-medium ${isPositive ? 'text-[var(--color-success)]' : 'text-[var(--color-text-faint)]'}`}>
                                 {roiPct > 0 ? '+' : ''}{roiPct}%
                               </p>
                             )}
@@ -666,17 +666,17 @@ export default function Dashboard() {
           {/* Header */}
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="text-lg md:text-xl font-semibold text-slate-900">Dashboard</h1>
-              <p className="text-sm text-slate-400 mt-0.5">ภาพรวมทุก Product{updatedLabel && ` — อัปเดต ${updatedLabel}`}</p>
+              <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Dashboard</h1>
+              <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ภาพรวมทุก Product{updatedLabel && ` — อัปเดต ${updatedLabel}`}</p>
             </div>
             <div className="flex items-center gap-2">
               {activePanel && (
-                <button onClick={closePanel} className="text-sm text-slate-400 hover:text-slate-700 px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">
+                <button onClick={closePanel} className="text-sm text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-xl hover:bg-[var(--color-surface)] transition-colors">
                   ปิด panel ✕
                 </button>
               )}
               <button onClick={() => load(false)} disabled={refreshing}
-                className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors disabled:opacity-40">
+                className="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-xl hover:bg-[var(--color-surface)] transition-colors disabled:opacity-40">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={refreshing ? 'animate-spin' : ''}>
                   <polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" />
                   <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
@@ -687,9 +687,9 @@ export default function Dashboard() {
           </div>
 
           {loadError && (
-            <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600">
+            <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)]">
               โหลดข้อมูลไม่สำเร็จ: {loadError}
-              <button onClick={() => load(false)} className="ml-3 underline text-red-500 hover:text-red-700">ลองใหม่</button>
+              <button onClick={() => load(false)} className="ml-3 underline text-[var(--color-danger)] hover:text-[var(--color-danger)]">ลองใหม่</button>
             </div>
           )}
 
@@ -702,20 +702,20 @@ export default function Dashboard() {
           </div>
 
           {/* ROI Leaderboard — compact table */}
-          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] overflow-hidden shadow-sm">
+            <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">ROI ต่อ Content</h2>
-                <p className="text-xs text-slate-400 mt-0.5">First-touch attribution · กดเพื่อดู Leaderboard เต็ม</p>
+                <h2 className="text-sm font-semibold text-[var(--color-text)]">ROI ต่อ Content</h2>
+                <p className="text-xs text-[var(--color-text-faint)] mt-0.5">First-touch attribution · กดเพื่อดู Leaderboard เต็ม</p>
               </div>
               <button onClick={() => openPanel(activePanel === 'roi' ? null : 'roi')}
                 className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors
-                  ${activePanel === 'roi' ? 'bg-indigo-600 text-white' : 'text-indigo-600 hover:bg-indigo-50'}`}>
+                  ${activePanel === 'roi' ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)]'}`}>
                 {activePanel === 'roi' ? 'ปิด ✕' : 'ดูทั้งหมด →'}
               </button>
             </div>
             {roiData.length === 0 ? (
-              <div className="px-5 py-8 text-center text-sm text-slate-400">
+              <div className="px-5 py-8 text-center text-sm text-[var(--color-text-faint)]">
                 รัน migration แล้วเพิ่ม Lead พร้อมระบุ content เพื่อดูข้อมูล ROI
               </div>
             ) : (
@@ -724,13 +724,13 @@ export default function Dashboard() {
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-100">
-                        <th className="text-left px-5 py-3 text-xs font-medium text-slate-400">#</th>
-                        <th className="text-left px-4 py-3 text-xs font-medium text-slate-400">Content</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-slate-400">Leads</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-slate-400">Revenue</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-slate-400">ต้นทุนรวม</th>
-                        <th className="text-right px-5 py-3 text-xs font-medium text-slate-400">ROI</th>
+                      <tr className="border-b border-[var(--color-border-soft)]">
+                        <th className="text-left px-5 py-3 text-xs font-medium text-[var(--color-text-faint)]">#</th>
+                        <th className="text-left px-4 py-3 text-xs font-medium text-[var(--color-text-faint)]">Content</th>
+                        <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)]">Leads</th>
+                        <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)]">Revenue</th>
+                        <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)]">ต้นทุนรวม</th>
+                        <th className="text-right px-5 py-3 text-xs font-medium text-[var(--color-text-faint)]">ROI</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -739,36 +739,36 @@ export default function Dashboard() {
                         const roiPct = r.roi_pct !== null ? Number(r.roi_pct) : null
                         const isPositive = roi > 0
                         return (
-                          <tr key={r.content_id} className="hover:bg-slate-50/60 transition-colors last:border-0 border-b border-slate-100/60">
-                            <td className="px-5 py-3 text-xs text-slate-400 tabular-nums">{i + 1}</td>
+                          <tr key={r.content_id} className="hover:bg-[var(--color-canvas)]/60 transition-colors last:border-0 border-b border-[var(--color-border-soft)]/60">
+                            <td className="px-5 py-3 text-xs text-[var(--color-text-faint)] tabular-nums">{i + 1}</td>
                             <td className="px-4 py-3 max-w-[200px]">
-                              <div className="truncate font-medium text-slate-900" title={r.title}>{r.title}</div>
-                              <div className="text-xs text-slate-400">{r.product_id} · {r.type}</div>
+                              <div className="truncate font-medium text-[var(--color-text)]" title={r.title}>{r.title}</div>
+                              <div className="text-xs text-[var(--color-text-faint)]">{r.product_id} · {r.type}</div>
                             </td>
-                            <td className="px-4 py-3 text-right text-sm tabular-nums text-slate-600">
+                            <td className="px-4 py-3 text-right text-sm tabular-nums text-[var(--color-text-muted)]">
                               {Number(r.total_leads) > 0 ? (
-                                <span>{r.closed_leads}<span className="text-slate-300">/{r.total_leads}</span></span>
-                              ) : <span className="text-slate-300">—</span>}
+                                <span>{r.closed_leads}<span className="text-[var(--color-text-faint)]">/{r.total_leads}</span></span>
+                              ) : <span className="text-[var(--color-text-faint)]">—</span>}
                             </td>
-                            <td className="px-4 py-3 text-right text-sm tabular-nums font-medium text-emerald-600">
-                              {Number(r.deal_revenue) > 0 ? `฿${Number(r.deal_revenue).toLocaleString()}` : <span className="text-slate-300">—</span>}
+                            <td className="px-4 py-3 text-right text-sm tabular-nums font-medium text-[var(--color-success)]">
+                              {Number(r.deal_revenue) > 0 ? `฿${Number(r.deal_revenue).toLocaleString()}` : <span className="text-[var(--color-text-faint)]">—</span>}
                             </td>
-                            <td className="px-4 py-3 text-right text-sm tabular-nums text-slate-500">
-                              {Number(r.total_cost) > 0 ? `฿${Number(r.total_cost).toLocaleString()}` : <span className="text-slate-300">—</span>}
+                            <td className="px-4 py-3 text-right text-sm tabular-nums text-[var(--color-text-muted)]">
+                              {Number(r.total_cost) > 0 ? `฿${Number(r.total_cost).toLocaleString()}` : <span className="text-[var(--color-text-faint)]">—</span>}
                             </td>
                             <td className="px-5 py-3 text-right tabular-nums">
                               {Number(r.total_cost) > 0 ? (
                                 <div>
-                                  <span className={`text-sm font-bold ${isPositive ? 'text-emerald-600' : roi < 0 ? 'text-red-500' : 'text-slate-400'}`}>
+                                  <span className={`text-sm font-bold ${isPositive ? 'text-[var(--color-success)]' : roi < 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-text-faint)]'}`}>
                                     {roi > 0 ? '+' : ''}฿{roi.toLocaleString()}
                                   </span>
                                   {roiPct !== null && (
-                                    <p className={`text-xs ${isPositive ? 'text-emerald-500' : 'text-slate-400'}`}>
+                                    <p className={`text-xs ${isPositive ? 'text-[var(--color-success)]' : 'text-[var(--color-text-faint)]'}`}>
                                       {roiPct > 0 ? '+' : ''}{roiPct}%
                                     </p>
                                   )}
                                 </div>
-                              ) : <span className="text-slate-300 text-sm">—</span>}
+                              ) : <span className="text-[var(--color-text-faint)] text-sm">—</span>}
                             </td>
                           </tr>
                         )
@@ -777,33 +777,33 @@ export default function Dashboard() {
                   </table>
                 </div>
                 {/* Mobile card list */}
-                <div className="md:hidden divide-y divide-slate-100">
+                <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
                   {roiData.slice(0, 5).map((r, i) => {
                     const roi = Number(r.roi || 0)
                     const roiPct = r.roi_pct !== null ? Number(r.roi_pct) : null
                     const isPositive = roi > 0
                     return (
                       <div key={r.content_id} className="px-4 py-3 flex items-start gap-3">
-                        <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-400 text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                        <span className="w-6 h-6 rounded-full bg-[var(--color-surface)] text-[var(--color-text-faint)] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-slate-900 truncate">{r.title}</p>
-                          <p className="text-xs text-slate-400">{r.product_id} · {r.type}</p>
+                          <p className="text-sm font-medium text-[var(--color-text)] truncate">{r.title}</p>
+                          <p className="text-xs text-[var(--color-text-faint)]">{r.product_id} · {r.type}</p>
                           <div className="flex items-center gap-3 mt-1.5">
                             {Number(r.total_leads) > 0 && (
-                              <span className="text-xs text-slate-500">{r.closed_leads}/{r.total_leads} leads</span>
+                              <span className="text-xs text-[var(--color-text-muted)]">{r.closed_leads}/{r.total_leads} leads</span>
                             )}
                             {Number(r.deal_revenue) > 0 && (
-                              <span className="text-xs text-emerald-600 font-medium">฿{Number(r.deal_revenue).toLocaleString()}</span>
+                              <span className="text-xs text-[var(--color-success)] font-medium">฿{Number(r.deal_revenue).toLocaleString()}</span>
                             )}
                           </div>
                         </div>
                         {Number(r.total_cost) > 0 && (
                           <div className="shrink-0 text-right">
-                            <span className={`text-sm font-bold ${isPositive ? 'text-emerald-600' : roi < 0 ? 'text-red-500' : 'text-slate-400'}`}>
+                            <span className={`text-sm font-bold ${isPositive ? 'text-[var(--color-success)]' : roi < 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-text-faint)]'}`}>
                               {roi > 0 ? '+' : ''}฿{roi.toLocaleString()}
                             </span>
                             {roiPct !== null && (
-                              <p className={`text-xs ${isPositive ? 'text-emerald-500' : 'text-slate-400'}`}>
+                              <p className={`text-xs ${isPositive ? 'text-[var(--color-success)]' : 'text-[var(--color-text-faint)]'}`}>
                                 {roiPct > 0 ? '+' : ''}{roiPct}%
                               </p>
                             )}
@@ -818,18 +818,18 @@ export default function Dashboard() {
           </div>
 
           {/* Team Workload */}
-          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] overflow-hidden shadow-sm">
+            <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">ภาระงานทีม</h2>
-                <p className="text-xs text-slate-400 mt-0.5">กดที่ชื่อเพื่อดูรายละเอียดงาน</p>
+                <h2 className="text-sm font-semibold text-[var(--color-text)]">ภาระงานทีม</h2>
+                <p className="text-xs text-[var(--color-text-faint)] mt-0.5">กดที่ชื่อเพื่อดูรายละเอียดงาน</p>
               </div>
-              <span className="text-xs text-slate-400">{teamWorkload.length} คน</span>
+              <span className="text-xs text-[var(--color-text-faint)]">{teamWorkload.length} คน</span>
             </div>
             {teamWorkload.length === 0 ? (
-              <div className="px-5 py-8 text-center text-sm text-slate-400">ยังไม่มีการมอบหมายงาน</div>
+              <div className="px-5 py-8 text-center text-sm text-[var(--color-text-faint)]">ยังไม่มีการมอบหมายงาน</div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[var(--color-border-soft)]">
                 {teamWorkload.map(person => {
                   const isExpanded = expandedPerson === person.id
                   const hasOverdue = person.overdueCount > 0
@@ -837,38 +837,38 @@ export default function Dashboard() {
                   return (
                     <div key={person.id}>
                       <button type="button" onClick={() => setExpandedPerson(isExpanded ? null : person.id)}
-                        className="w-full flex items-center gap-4 px-5 py-4 hover:bg-slate-50 transition-colors text-left">
-                        <span className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${hasOverdue ? 'bg-red-100 text-red-600' : hasSoon ? 'bg-amber-100 text-amber-600' : 'bg-indigo-100 text-indigo-600'}`}>
+                        className="w-full flex items-center gap-4 px-5 py-4 hover:bg-[var(--color-canvas)] transition-colors text-left">
+                        <span className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${hasOverdue ? 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]' : hasSoon ? 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]' : 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]'}`}>
                           {person.name[0].toUpperCase()}
                         </span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-slate-900">{person.name}</span>
-                            <span className="text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-md">{person.role}</span>
-                            {hasOverdue && <span className="text-xs font-semibold bg-red-100 text-red-600 px-2 py-0.5 rounded-full">เกิน deadline {person.overdueCount} ชิ้น</span>}
-                            {!hasOverdue && hasSoon && <span className="text-xs font-semibold bg-amber-100 text-amber-600 px-2 py-0.5 rounded-full">ใกล้ deadline {person.soonCount} ชิ้น</span>}
+                            <span className="text-sm font-semibold text-[var(--color-text)]">{person.name}</span>
+                            <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded-md">{person.role}</span>
+                            {hasOverdue && <span className="text-xs font-semibold bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-2 py-0.5 rounded-full">เกิน deadline {person.overdueCount} ชิ้น</span>}
+                            {!hasOverdue && hasSoon && <span className="text-xs font-semibold bg-[var(--color-warning-soft)] text-[var(--color-warning)] px-2 py-0.5 rounded-full">ใกล้ deadline {person.soonCount} ชิ้น</span>}
                           </div>
                           {person.contents.length > 0 && (
                             <div className="flex items-center gap-2 mt-1.5">
-                              <div className="w-24 h-1.5 rounded-full overflow-hidden bg-slate-100">
-                                <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(person.doneCount / person.contents.length * 100, 100)}%` }} />
+                              <div className="w-24 h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)]">
+                                <div className="h-full rounded-full bg-[var(--color-success)]" style={{ width: `${Math.min(person.doneCount / person.contents.length * 100, 100)}%` }} />
                               </div>
-                              <span className="text-xs text-slate-400">Content {person.doneCount}/{person.contents.length} เสร็จ</span>
+                              <span className="text-xs text-[var(--color-text-faint)]">Content {person.doneCount}/{person.contents.length} เสร็จ</span>
                             </div>
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end max-w-[120px] sm:max-w-none">
                           {person.contents.length > 0 && <span className="text-xs text-violet-600 bg-violet-50 px-2 py-1 rounded-lg font-medium">{person.contents.length} content</span>}
-                          {person.ads.length > 0      && <span className="text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded-lg font-medium">{person.ads.length} ads</span>}
-                          {person.products.length > 0 && <span className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-lg font-medium">{person.products.length} product</span>}
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className={`text-slate-300 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`}><polyline points="6 9 12 15 18 9" /></svg>
+                          {person.ads.length > 0      && <span className="text-xs text-[var(--color-warning)] bg-[var(--color-warning-soft)] px-2 py-1 rounded-lg font-medium">{person.ads.length} ads</span>}
+                          {person.products.length > 0 && <span className="text-xs text-[var(--color-info)] bg-[var(--color-info-soft)] px-2 py-1 rounded-lg font-medium">{person.products.length} product</span>}
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className={`text-[var(--color-text-faint)] transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`}><polyline points="6 9 12 15 18 9" /></svg>
                         </div>
                       </button>
                       {isExpanded && (
-                        <div className="bg-slate-50/60 border-t border-slate-100 px-5 py-4 space-y-4">
+                        <div className="bg-[var(--color-canvas)]/60 border-t border-[var(--color-border-soft)] px-5 py-4 space-y-4">
                           {person.contents.length > 0 && (
                             <div>
-                              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Content</p>
+                              <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Content</p>
                               <div className="space-y-2">
                                 {person.contents.slice().sort((a: any, b: any) => {
                                   const aO = a.deadline && a.deadline < TODAY ? -1 : 0; const bO = b.deadline && b.deadline < TODAY ? -1 : 0
@@ -881,12 +881,12 @@ export default function Dashboard() {
                                   const daysLate = overdue ? Math.round((TODAY_MS - new Date(c.deadline).getTime()) / 86400000) : 0
                                   return (
                                     <Link key={c.id} href={`/contents?product=${c.product_id}`}
-                                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition-colors hover:border-indigo-200 hover:bg-white ${overdue ? 'bg-red-50 border-red-100' : soon ? 'bg-amber-50 border-amber-100' : 'bg-white border-slate-100'}`}>
-                                      <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-md ${contentStatusStyle[c.status] || 'bg-slate-100 text-slate-500'}`}>{c.status}</span>
-                                      <span className="font-mono text-xs text-slate-400 shrink-0">{c.product_id}</span>
-                                      <span className="text-sm text-slate-700 flex-1 truncate">{c.title}</span>
+                                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition-colors hover:border-[var(--color-accent-soft)] hover:bg-[var(--color-surface-raised)] ${overdue ? 'bg-[var(--color-danger-soft)] border-[var(--color-danger-soft)]' : soon ? 'bg-[var(--color-warning-soft)] border-[var(--color-warning-soft)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border-soft)]'}`}>
+                                      <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-md ${contentStatusStyle[c.status] || 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>{c.status}</span>
+                                      <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{c.product_id}</span>
+                                      <span className="text-sm text-[var(--color-text)] flex-1 truncate">{c.title}</span>
                                       <span className="shrink-0 text-xs font-medium ml-auto pl-3 whitespace-nowrap">
-                                        {done ? <span className="text-emerald-600">✓ เสร็จ</span> : overdue ? <span className="text-red-600">เลย {daysLate} วัน</span> : c.deadline ? <span className={soon ? 'text-amber-600' : 'text-slate-400'}>{soon ? `⚡ อีก ${daysUntil} วัน` : new Date(c.deadline).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}</span> : <span className="text-slate-300">ไม่มี deadline</span>}
+                                        {done ? <span className="text-[var(--color-success)]">✓ เสร็จ</span> : overdue ? <span className="text-[var(--color-danger)]">เลย {daysLate} วัน</span> : c.deadline ? <span className={soon ? 'text-[var(--color-warning)]' : 'text-[var(--color-text-faint)]'}>{soon ? `⚡ อีก ${daysUntil} วัน` : new Date(c.deadline).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}</span> : <span className="text-[var(--color-text-faint)]">ไม่มี deadline</span>}
                                       </span>
                                     </Link>
                                   )
@@ -896,13 +896,13 @@ export default function Dashboard() {
                           )}
                           {person.ads.length > 0 && (
                             <div>
-                              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Ads</p>
+                              <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Ads</p>
                               <div className="space-y-2">
                                 {person.ads.map((a: any) => (
-                                  <Link key={a.id} href="/ads" className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-slate-100 bg-white hover:border-indigo-200 transition-colors">
-                                    <span className="font-mono text-xs text-slate-400 shrink-0">{a.product_id}</span>
-                                    <span className="text-sm text-slate-700 flex-1 truncate">{a.campaign_name}</span>
-                                    <span className="text-xs text-slate-400 shrink-0">{a.month}</span>
+                                  <Link key={a.id} href="/ads" className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-accent-soft)] transition-colors">
+                                    <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{a.product_id}</span>
+                                    <span className="text-sm text-[var(--color-text)] flex-1 truncate">{a.campaign_name}</span>
+                                    <span className="text-xs text-[var(--color-text-faint)] shrink-0">{a.month}</span>
                                   </Link>
                                 ))}
                               </div>
@@ -910,13 +910,13 @@ export default function Dashboard() {
                           )}
                           {person.products.length > 0 && (
                             <div>
-                              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Product</p>
+                              <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Product</p>
                               <div className="space-y-2">
                                 {person.products.map((p: any) => (
-                                  <Link key={p.id} href="/products" className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-slate-100 bg-white hover:border-indigo-200 transition-colors">
-                                    <span className="font-mono text-xs text-slate-400 shrink-0">{p.product_id}</span>
-                                    <span className="text-sm text-slate-700 flex-1">{p.name}</span>
-                                    <span className={`text-xs px-2 py-0.5 rounded-md font-medium ${productStatusStyle[p.status] || 'bg-slate-100 text-slate-400'}`}>{p.status}</span>
+                                  <Link key={p.id} href="/products" className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-accent-soft)] transition-colors">
+                                    <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{p.product_id}</span>
+                                    <span className="text-sm text-[var(--color-text)] flex-1">{p.name}</span>
+                                    <span className={`text-xs px-2 py-0.5 rounded-md font-medium ${productStatusStyle[p.status] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'}`}>{p.status}</span>
                                   </Link>
                                 ))}
                               </div>
@@ -932,27 +932,27 @@ export default function Dashboard() {
           </div>
 
           {/* Products table */}
-          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">สถานะทุก Product</h2>
-              <span className="text-xs text-slate-400">{products.length} รายการ</span>
+          <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] overflow-hidden shadow-sm">
+            <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-[var(--color-text)]">สถานะทุก Product</h2>
+              <span className="text-xs text-[var(--color-text-faint)]">{products.length} รายการ</span>
             </div>
             {/* Desktop table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100">
-                    <th className="text-left px-5 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">Product ID</th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">ชื่อสินค้า</th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">แบรนด์</th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">สถานะ</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">เป้า</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">ยอดจริง</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">% สำเร็จ</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">ADS ใช้จริง</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">เหลือวัน</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-400 whitespace-nowrap">Content</th>
-                    <th className="text-right px-5 py-3 text-xs font-medium text-red-400 whitespace-nowrap">เกินกำหนด</th>
+                  <tr className="border-b border-[var(--color-border-soft)]">
+                    <th className="text-left px-5 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">Product ID</th>
+                    <th className="text-left px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">ชื่อสินค้า</th>
+                    <th className="text-left px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">แบรนด์</th>
+                    <th className="text-left px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">สถานะ</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">เป้า</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">ยอดจริง</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">% สำเร็จ</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">ADS ใช้จริง</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">เหลือวัน</th>
+                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">Content</th>
+                    <th className="text-right px-5 py-3 text-xs font-medium text-[var(--color-danger)] whitespace-nowrap">เกินกำหนด</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -965,7 +965,7 @@ export default function Dashboard() {
                     const target = Number(s?.sales_target_amount || 0)
                     const actual = Number(s?.actual_sales || 0)
                     const rowPct = target > 0 ? Math.round((actual / target) * 100) : 0
-                    const barColor = rowPct >= 80 ? 'bg-emerald-500' : rowPct >= 40 ? 'bg-amber-400' : 'bg-blue-500'
+                    const barColor = rowPct >= 80 ? 'bg-[var(--color-success)]' : rowPct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
                     const adsSpent = adsForProduct.reduce((sum: number, a: any) => sum + Number(a.budget_spent || 0), 0)
                     const TODAY_STR = new Date().toISOString().split('T')[0]
                     const overdueContents = c.filter((x: any) => x.status !== 'โพสต์แล้ว' && x.deadline && x.deadline < TODAY_STR)
@@ -974,46 +974,46 @@ export default function Dashboard() {
                     return (
                       <tr key={p.id}
                         onClick={() => openPanel(isActive ? null : 'product', p.product_id)}
-                        className={`border-b border-slate-100/60 transition-colors cursor-pointer last:border-0
-                          ${isActive ? 'bg-indigo-50' : 'hover:bg-slate-50'}`}>
-                        <td className="px-5 py-3 font-mono text-xs text-slate-400">{p.product_id}</td>
-                        <td className="px-4 py-3 font-medium text-slate-900 max-w-[200px] truncate" title={p.name}>
+                        className={`border-b border-[var(--color-border-soft)]/60 transition-colors cursor-pointer last:border-0
+                          ${isActive ? 'bg-[var(--color-accent-soft)]' : 'hover:bg-[var(--color-canvas)]'}`}>
+                        <td className="px-5 py-3 font-mono text-xs text-[var(--color-text-faint)]">{p.product_id}</td>
+                        <td className="px-4 py-3 font-medium text-[var(--color-text)] max-w-[200px] truncate" title={p.name}>
                           <div className="flex items-center gap-1.5">
                             {p.name}
-                            {isActive && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-indigo-500 shrink-0"><polyline points="9 18 15 12 9 6"/></svg>}
+                            {isActive && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-[var(--color-accent-text)] shrink-0"><polyline points="9 18 15 12 9 6"/></svg>}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-slate-500">{p.brand}</td>
+                        <td className="px-4 py-3 text-sm text-[var(--color-text-muted)]">{p.brand}</td>
                         <td className="px-4 py-3">
-                          <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${productStatusStyle[p.status] || 'bg-slate-100 text-slate-400'}`}>{p.status}</span>
+                          <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${productStatusStyle[p.status] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'}`}>{p.status}</span>
                         </td>
-                        <td className="px-4 py-3 text-right text-sm text-slate-400">฿{target.toLocaleString()}</td>
-                        <td className="px-4 py-3 text-right text-sm font-medium text-slate-900">฿{actual.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-right text-sm text-[var(--color-text-faint)]">฿{target.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-right text-sm font-medium text-[var(--color-text)]">฿{actual.toLocaleString()}</td>
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <div className="w-14 h-1.5 rounded-full overflow-hidden bg-slate-100">
+                            <div className="w-14 h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)]">
                               <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(rowPct, 100)}%` }} />
                             </div>
-                            <span className="text-xs text-slate-500 w-10 text-right tabular-nums">{rowPct}%</span>
+                            <span className="text-xs text-[var(--color-text-muted)] w-10 text-right tabular-nums">{rowPct}%</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-right text-sm tabular-nums text-slate-500">
-                          {adsSpent > 0 ? `฿${adsSpent.toLocaleString()}` : <span className="text-slate-300">—</span>}
+                        <td className="px-4 py-3 text-right text-sm tabular-nums text-[var(--color-text-muted)]">
+                          {adsSpent > 0 ? `฿${adsSpent.toLocaleString()}` : <span className="text-[var(--color-text-faint)]">—</span>}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {daysLeft !== null
-                            ? <span className={`text-xs tabular-nums font-medium ${daysLeft <= 3 ? 'text-red-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-slate-500'}`}>{daysLeft} วัน</span>
-                            : <span className="text-slate-300 text-xs">—</span>}
+                            ? <span className={`text-xs tabular-nums font-medium ${daysLeft <= 3 ? 'text-[var(--color-danger)]' : daysLeft <= 7 ? 'text-[var(--color-warning)]' : 'text-[var(--color-text-muted)]'}`}>{daysLeft} วัน</span>
+                            : <span className="text-[var(--color-text-faint)] text-xs">—</span>}
                         </td>
                         <td className="px-5 py-3 text-right">
-                          <span className="text-xs text-slate-400">
+                          <span className="text-xs text-[var(--color-text-faint)]">
                             {c.filter((x: any) => x.status === 'โพสต์แล้ว').length}/{c.length}
                           </span>
                         </td>
                         <td className="px-5 py-3 text-right">
                           {overdueContents.length > 0
-                            ? <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded-md">{overdueContents.length} ชิ้น</span>
-                            : <span className="text-xs text-emerald-500">✓</span>}
+                            ? <span className="text-xs font-semibold text-[var(--color-danger)] bg-[var(--color-danger-soft)] px-2 py-0.5 rounded-md">{overdueContents.length} ชิ้น</span>
+                            : <span className="text-xs text-[var(--color-success)]">✓</span>}
                         </td>
                       </tr>
                     )
@@ -1022,9 +1022,9 @@ export default function Dashboard() {
               </table>
             </div>
             {/* Mobile card list */}
-            <div className="md:hidden divide-y divide-slate-100">
+            <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
               {products.length === 0 ? (
-                <p className="px-5 py-8 text-center text-sm text-slate-400">ยังไม่มี Product ในระบบ</p>
+                <p className="px-5 py-8 text-center text-sm text-[var(--color-text-faint)]">ยังไม่มี Product ในระบบ</p>
               ) : products.map(p => {
                 const s = salesByProduct.get(p.product_id)
                 const c = contentsByProduct.get(p.product_id) || []
@@ -1032,7 +1032,7 @@ export default function Dashboard() {
                 const target = Number(s?.sales_target_amount || 0)
                 const actual = Number(s?.actual_sales || 0)
                 const rowPct = target > 0 ? Math.round((actual / target) * 100) : 0
-                const barColor = rowPct >= 80 ? 'bg-emerald-500' : rowPct >= 40 ? 'bg-amber-400' : 'bg-blue-500'
+                const barColor = rowPct >= 80 ? 'bg-[var(--color-success)]' : rowPct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
                 const adsSpent = adsForProduct.reduce((sum: number, a: any) => sum + Number(a.budget_spent || 0), 0)
                 const TODAY_STR = new Date().toISOString().split('T')[0]
                 const overdueContents = c.filter((x: any) => x.status !== 'โพสต์แล้ว' && x.deadline && x.deadline < TODAY_STR)
@@ -1041,33 +1041,33 @@ export default function Dashboard() {
                 return (
                   <button key={p.id} type="button"
                     onClick={() => openPanel(isActive ? null : 'product', p.product_id)}
-                    className={`w-full text-left px-4 py-3.5 transition-colors ${isActive ? 'bg-indigo-50' : 'hover:bg-slate-50'}`}>
+                    className={`w-full text-left px-4 py-3.5 transition-colors ${isActive ? 'bg-[var(--color-accent-soft)]' : 'hover:bg-[var(--color-canvas)]'}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-xs text-slate-400">{p.product_id}</span>
-                          <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${productStatusStyle[p.status] || 'bg-slate-100 text-slate-400'}`}>{p.status}</span>
+                          <span className="font-mono text-xs text-[var(--color-text-faint)]">{p.product_id}</span>
+                          <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${productStatusStyle[p.status] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'}`}>{p.status}</span>
                           {overdueContents.length > 0 && (
-                            <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded-md">เกิน {overdueContents.length}</span>
+                            <span className="text-xs font-semibold text-[var(--color-danger)] bg-[var(--color-danger-soft)] px-2 py-0.5 rounded-md">เกิน {overdueContents.length}</span>
                           )}
                         </div>
-                        <p className="text-sm font-semibold text-slate-900 mt-1 truncate">{p.name}</p>
-                        {p.brand && <p className="text-xs text-slate-400">{p.brand}</p>}
+                        <p className="text-sm font-semibold text-[var(--color-text)] mt-1 truncate">{p.name}</p>
+                        {p.brand && <p className="text-xs text-[var(--color-text-faint)]">{p.brand}</p>}
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="text-sm font-semibold text-slate-900">฿{actual.toLocaleString()}</p>
-                        <p className="text-xs text-slate-400">{rowPct}% ของเป้า</p>
+                        <p className="text-sm font-semibold text-[var(--color-text)]">฿{actual.toLocaleString()}</p>
+                        <p className="text-xs text-[var(--color-text-faint)]">{rowPct}% ของเป้า</p>
                       </div>
                     </div>
                     <div className="mt-2.5">
-                      <div className="w-full h-1 rounded-full overflow-hidden bg-slate-100">
+                      <div className="w-full h-1 rounded-full overflow-hidden bg-[var(--color-surface)]">
                         <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(rowPct, 100)}%` }} />
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 mt-2 text-xs text-slate-400">
+                    <div className="flex items-center gap-3 mt-2 text-xs text-[var(--color-text-faint)]">
                       <span>Content {c.filter((x: any) => x.status === 'โพสต์แล้ว').length}/{c.length}</span>
                       {adsSpent > 0 && <span>ADS ฿{adsSpent.toLocaleString()}</span>}
-                      {daysLeft !== null && <span className={daysLeft <= 3 ? 'text-red-500 font-medium' : daysLeft <= 7 ? 'text-amber-500 font-medium' : ''}>เหลือ {daysLeft} วัน</span>}
+                      {daysLeft !== null && <span className={daysLeft <= 3 ? 'text-[var(--color-danger)] font-medium' : daysLeft <= 7 ? 'text-[var(--color-warning)] font-medium' : ''}>เหลือ {daysLeft} วัน</span>}
                     </div>
                   </button>
                 )
@@ -1076,30 +1076,30 @@ export default function Dashboard() {
           </div>
 
           {/* My Tasks */}
-          <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">งานของฉัน</h2>
-              <span className="text-xs text-slate-400">{myTasks.totalTasks} รายการ</span>
+          <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] overflow-hidden shadow-sm">
+            <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-[var(--color-text)]">งานของฉัน</h2>
+              <span className="text-xs text-[var(--color-text-faint)]">{myTasks.totalTasks} รายการ</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4">
               <Link href="/contents" className="p-5 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all block bg-violet-50">
-                <p className="text-xs text-slate-400 mb-2">Content ที่รับผิดชอบ</p>
-                <p className="text-2xl font-semibold text-slate-900 leading-none">{myTasks.myContents.length}</p>
+                <p className="text-xs text-[var(--color-text-faint)] mb-2">Content ที่รับผิดชอบ</p>
+                <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{myTasks.myContents.length}</p>
                 <div className="flex gap-3 mt-3 flex-wrap">
-                  <span className="text-xs text-emerald-600">โพสต์แล้ว {myTasks.myDone}</span>
-                  <span className="text-xs text-blue-500">กำลังทำ {myTasks.myInProgress}</span>
-                  <span className="text-xs text-slate-400">รอผลิต {myTasks.myWaiting}</span>
+                  <span className="text-xs text-[var(--color-success)]">โพสต์แล้ว {myTasks.myDone}</span>
+                  <span className="text-xs text-[var(--color-info)]">กำลังทำ {myTasks.myInProgress}</span>
+                  <span className="text-xs text-[var(--color-text-faint)]">รอผลิต {myTasks.myWaiting}</span>
                 </div>
               </Link>
-              <Link href="/ads" className="p-5 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all block bg-amber-50">
-                <p className="text-xs text-slate-400 mb-2">แคมเปญ Ads ที่ดูแล</p>
-                <p className="text-2xl font-semibold text-slate-900 leading-none">{myTasks.myAds.length}</p>
-                <p className="text-xs text-slate-400 mt-3">campaigns</p>
+              <Link href="/ads" className="p-5 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all block bg-[var(--color-warning-soft)]">
+                <p className="text-xs text-[var(--color-text-faint)] mb-2">แคมเปญ Ads ที่ดูแล</p>
+                <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{myTasks.myAds.length}</p>
+                <p className="text-xs text-[var(--color-text-faint)] mt-3">campaigns</p>
               </Link>
-              <Link href="/products" className="p-5 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all block bg-emerald-50">
-                <p className="text-xs text-slate-400 mb-2">Product ที่ดูแล</p>
-                <p className="text-2xl font-semibold text-slate-900 leading-none">{myTasks.myProducts.length}</p>
-                <p className="text-xs text-slate-400 mt-3">products</p>
+              <Link href="/products" className="p-5 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all block bg-[var(--color-success-soft)]">
+                <p className="text-xs text-[var(--color-text-faint)] mb-2">Product ที่ดูแล</p>
+                <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{myTasks.myProducts.length}</p>
+                <p className="text-xs text-[var(--color-text-faint)] mt-3">products</p>
               </Link>
             </div>
           </div>
@@ -1110,23 +1110,23 @@ export default function Dashboard() {
       {/* ── Detail Panel (full-screen on mobile, slide from right on desktop) ── */}
       {activePanel && (
         <div
-          className="fixed inset-0 md:inset-auto md:top-0 md:right-0 md:h-screen md:w-[380px] bg-white border-l border-slate-200 shadow-xl z-40 flex flex-col overflow-hidden"
+          className="fixed inset-0 md:inset-auto md:top-0 md:right-0 md:h-dvh md:w-[380px] bg-[var(--color-surface-raised)] border-l border-[var(--color-border)] shadow-xl z-40 flex flex-col overflow-hidden"
           style={{ top: 'var(--mobile-header-height, 56px)' }}
         >
           {/* Panel header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
-            <h3 className="text-sm font-semibold text-slate-900">{panelTitles[activePanel]}</h3>
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border-soft)] shrink-0">
+            <h3 className="text-sm font-semibold text-[var(--color-text)]">{panelTitles[activePanel]}</h3>
             <div className="flex items-center gap-2">
               {activePanel === 'product' && activePanelProduct && (
                 <Link href={`/contents?product=${activePanelProduct}`}
-                  className="text-xs text-indigo-600 hover:underline">ดู Content →</Link>
+                  className="text-xs text-[var(--color-accent-text)] hover:underline">ดู Content →</Link>
               )}
-              {activePanel === 'sales'    && <Link href="/sales"    className="text-xs text-indigo-600 hover:underline">ดูทั้งหมด →</Link>}
-              {activePanel === 'ads'      && <Link href="/ads"      className="text-xs text-indigo-600 hover:underline">ดูทั้งหมด →</Link>}
-              {activePanel === 'leads'    && <Link href="/leads"    className="text-xs text-indigo-600 hover:underline">ดูทั้งหมด →</Link>}
-              {activePanel === 'contents' && <Link href="/contents" className="text-xs text-indigo-600 hover:underline">ดูทั้งหมด →</Link>}
-              {activePanel === 'roi'      && <Link href="/leads"    className="text-xs text-indigo-600 hover:underline">ดู Leads →</Link>}
-              <button onClick={closePanel} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition-colors ml-1">
+              {activePanel === 'sales'    && <Link href="/sales"    className="text-xs text-[var(--color-accent-text)] hover:underline">ดูทั้งหมด →</Link>}
+              {activePanel === 'ads'      && <Link href="/ads"      className="text-xs text-[var(--color-accent-text)] hover:underline">ดูทั้งหมด →</Link>}
+              {activePanel === 'leads'    && <Link href="/leads"    className="text-xs text-[var(--color-accent-text)] hover:underline">ดูทั้งหมด →</Link>}
+              {activePanel === 'contents' && <Link href="/contents" className="text-xs text-[var(--color-accent-text)] hover:underline">ดูทั้งหมด →</Link>}
+              {activePanel === 'roi'      && <Link href="/leads"    className="text-xs text-[var(--color-accent-text)] hover:underline">ดู Leads →</Link>}
+              <button onClick={closePanel} className="text-[var(--color-text-faint)] hover:text-[var(--color-text)] p-1 rounded-lg hover:bg-[var(--color-surface)] transition-colors ml-1">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
@@ -1160,11 +1160,11 @@ function KPICard({ label, value, sub, pct, accent, icon, active, onClick }: {
 
   return (
     <button type="button" onClick={onClick}
-      className={`text-left bg-white rounded-2xl border p-5 hover:shadow-md hover:-translate-y-0.5 transition-all block relative overflow-hidden w-full
-        ${active ? 'border-indigo-300 ring-2 ring-indigo-100 shadow-md' : 'border-slate-100'}`}>
+      className={`text-left bg-[var(--color-surface-raised)] rounded-2xl border p-5 hover:shadow-md hover:-translate-y-0.5 transition-all block relative overflow-hidden w-full
+        ${active ? 'border-[var(--color-accent)] ring-2 ring-[var(--color-accent-soft)] shadow-md' : 'border-[var(--color-border-soft)]'}`}>
       <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: a.bar }} />
       <div className="flex items-center justify-between mb-3 mt-1">
-        <p className="text-xs text-slate-400">{label}</p>
+        <p className="text-xs text-[var(--color-text-faint)]">{label}</p>
         <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: a.bg }}>
           {icon === 'baht' && <span className="text-xs font-bold" style={{ color: a.fg }}>฿</span>}
           {icon === 'ads' && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>}
@@ -1173,18 +1173,18 @@ function KPICard({ label, value, sub, pct, accent, icon, active, onClick }: {
           {icon === 'cart' && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>}
         </div>
       </div>
-      <p className="text-2xl font-semibold text-slate-900 leading-none">{value}</p>
-      <p className="text-xs text-slate-400 mt-2">{sub}</p>
+      <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{value}</p>
+      <p className="text-xs text-[var(--color-text-faint)] mt-2">{sub}</p>
       {pct !== undefined && (
         <div className="mt-3">
-          <div className="w-full h-1.5 rounded-full overflow-hidden bg-slate-100">
+          <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)]">
             <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: barColor }} />
           </div>
-          <p className="text-xs text-slate-400 mt-1.5">{pct}% ของเป้า</p>
+          <p className="text-xs text-[var(--color-text-faint)] mt-1.5">{pct}% ของเป้า</p>
         </div>
       )}
       {/* Hint */}
-      <p className="text-[10px] text-slate-300 mt-2">{active ? '▸ กำลังดูรายละเอียด' : 'กดเพื่อดูรายละเอียด'}</p>
+      <p className="text-[10px] text-[var(--color-text-faint)] mt-2">{active ? '▸ กำลังดูรายละเอียด' : 'กดเพื่อดูรายละเอียด'}</p>
     </button>
   )
 }
@@ -1193,11 +1193,11 @@ function Loading() {
   return (
     <div className="p-6 space-y-4">
       <div className="grid grid-cols-4 gap-4">
-        {[...Array(4)].map((_, i) => <div key={i} className="bg-white rounded-2xl h-28 animate-pulse border border-slate-100" />)}
+        {[...Array(4)].map((_, i) => <div key={i} className="bg-[var(--color-surface-raised)] rounded-2xl h-28 animate-pulse border border-[var(--color-border-soft)]" />)}
       </div>
-      <div className="bg-white rounded-2xl h-64 animate-pulse border border-slate-100" />
-      <div className="bg-white rounded-2xl h-64 animate-pulse border border-slate-100" />
-      <div className="bg-white rounded-2xl h-28 animate-pulse border border-slate-100" />
+      <div className="bg-[var(--color-surface-raised)] rounded-2xl h-64 animate-pulse border border-[var(--color-border-soft)]" />
+      <div className="bg-[var(--color-surface-raised)] rounded-2xl h-64 animate-pulse border border-[var(--color-border-soft)]" />
+      <div className="bg-[var(--color-surface-raised)] rounded-2xl h-28 animate-pulse border border-[var(--color-border-soft)]" />
     </div>
   )
 }

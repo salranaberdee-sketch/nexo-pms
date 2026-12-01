@@ -57,14 +57,14 @@ export default function AdsSettingsPanel() {
             { metric: 'budget_total',    formula: 'budget_approved + adjustment',  note: 'งบรวม (generated column)' },
             { metric: 'budget_remaining',formula: 'budget_allocated − spent',      note: 'งบคงเหลือ (generated column)' },
           ].map(r => (
-            <div key={r.metric} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-slate-100 bg-slate-50/40">
-              <span className="text-xs font-mono font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded min-w-[120px]">{r.metric}</span>
-              <span className="text-xs font-mono text-slate-500 flex-1">{r.formula}</span>
-              <span className="text-[11px] text-slate-400 hidden sm:block">{r.note}</span>
+            <div key={r.metric} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-canvas)]">
+              <span className="text-xs font-mono font-semibold text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] px-2 py-0.5 rounded min-w-[120px]">{r.metric}</span>
+              <span className="text-xs font-mono text-[var(--color-text-muted)] flex-1">{r.formula}</span>
+              <span className="text-[11px] text-[var(--color-text-faint)] hidden sm:block">{r.note}</span>
             </div>
           ))}
         </div>
-        <p className="text-[11px] text-slate-400 mt-3">
+        <p className="text-[11px] text-[var(--color-text-faint)] mt-3">
           Generated columns คำนวณโดย PostgreSQL — ห้าม INSERT/UPDATE โดยตรง
         </p>
       </SectionCard>

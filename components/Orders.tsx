@@ -91,32 +91,32 @@ function OrderForm({
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
       {/* ── ลูกค้า ── */}
-      <div className="col-span-2 pt-1 pb-1 border-b border-slate-100">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">ลูกค้า / ผู้ป่วย</p>
+      <div className="col-span-2 pt-1 pb-1 border-b border-[var(--color-border-soft)]">
+        <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide">ลูกค้า / ผู้ป่วย</p>
       </div>
       <div className="col-span-2">
         <Field label="ค้นหาผู้ป่วย" hint="ค้นด้วยชื่อ, HN, หรือเบอร์โทร">
           <CustomerPicker value={customer} onChange={setCustomer} />
           {!customer && (
-            <p className="text-[11px] text-slate-400 mt-1">
-              ไม่พบ? <a href="/customers" target="_blank" className="text-indigo-500 underline underline-offset-2">เพิ่มผู้ป่วยใหม่</a>
+            <p className="text-[11px] text-[var(--color-text-faint)] mt-1">
+              ไม่พบ? <a href="/customers" target="_blank" className="text-[var(--color-accent-text)] underline underline-offset-2">เพิ่มผู้ป่วยใหม่</a>
             </p>
           )}
         </Field>
       </div>
       {customer?.allergies && (
-        <div className="col-span-2 flex items-center gap-2 bg-red-50 border border-red-100 rounded-xl px-3.5 py-2.5">
-          <span className="text-red-500 text-base shrink-0">⚠</span>
-          <p className="text-xs text-red-700 font-medium">แพ้: {customer.allergies}</p>
+        <div className="col-span-2 flex items-center gap-2 bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5">
+          <span className="text-[var(--color-danger)] text-base shrink-0">⚠</span>
+          <p className="text-xs text-[var(--color-danger)] font-medium">แพ้: {customer.allergies}</p>
           {customer.chronic_diseases && (
-            <p className="text-xs text-amber-600 ml-2">· {customer.chronic_diseases}</p>
+            <p className="text-xs text-[var(--color-warning)] ml-2">· {customer.chronic_diseases}</p>
           )}
         </div>
       )}
 
       {/* ── สินค้า / บริการ ── */}
-      <div className="col-span-2 pt-1 pb-1 border-b border-slate-100">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">รายการขาย</p>
+      <div className="col-span-2 pt-1 pb-1 border-b border-[var(--color-border-soft)]">
+        <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide">รายการขาย</p>
       </div>
 
       <Field label="สินค้า" required>
@@ -205,15 +205,15 @@ function OrderForm({
 
       {/* Total preview */}
       <div className="flex flex-col justify-end pb-1">
-        <p className="text-xs text-slate-400 mb-1">ยอดรวม</p>
-        <p className={`text-xl font-bold ${totalPreview >= 0 ? 'text-slate-900' : 'text-red-500'}`}>
+        <p className="text-xs text-[var(--color-text-faint)] mb-1">ยอดรวม</p>
+        <p className={`text-xl font-bold ${totalPreview >= 0 ? 'text-[var(--color-text)]' : 'text-[var(--color-danger)]'}`}>
           ฿{totalPreview.toLocaleString()}
         </p>
       </div>
 
       {/* ── การชำระเงิน ── */}
-      <div className="col-span-2 pt-2 border-t border-slate-100">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">การชำระเงิน</p>
+      <div className="col-span-2 pt-2 border-t border-[var(--color-border-soft)]">
+        <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-1">การชำระเงิน</p>
       </div>
 
       <Field label="ช่องทางชำระ" required>
@@ -249,8 +249,8 @@ function OrderForm({
       )}
 
       {/* ── Attribution ── */}
-      <div className="col-span-2 pt-2 border-t border-slate-100">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">ที่มา (ไม่บังคับ)</p>
+      <div className="col-span-2 pt-2 border-t border-[var(--color-border-soft)]">
+        <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-1">ที่มา (ไม่บังคับ)</p>
       </div>
 
       <Field label="Lead ที่นำมาซื้อ" hint="เลือกถ้า order นี้มาจาก lead ที่ติดตามไว้">
@@ -276,8 +276,8 @@ function OrderForm({
       </Field>
 
       {/* ── รายละเอียดอื่น ── */}
-      <div className="col-span-2 pt-2 border-t border-slate-100">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">รายละเอียด</p>
+      <div className="col-span-2 pt-2 border-t border-[var(--color-border-soft)]">
+        <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-1">รายละเอียด</p>
       </div>
 
       <Field label="วันที่ขาย">
@@ -579,8 +579,8 @@ export default function Orders() {
       {/* ── Header ── */}
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-slate-900">Orders</h1>
-          <p className="text-sm text-slate-400 mt-0.5">บันทึกรายการขาย — {orders.length} รายการ</p>
+          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Orders</h1>
+          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">บันทึกรายการขาย — {orders.length} รายการ</p>
         </div>
         {activeTab === 'list' && canInsert && (
           <button
@@ -593,13 +593,13 @@ export default function Orders() {
       </div>
 
       {/* ── Tabs ── */}
-      <div className="flex gap-1 border-b border-slate-100">
+      <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
         {(['list', 'settings'] as const).map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
               activeTab === tab
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]'
+                : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
             }`}>
             {tab === 'list' ? 'รายการ Order' : 'ตั้งค่า'}
           </button>
@@ -615,25 +615,25 @@ export default function Orders() {
       {activeTab === 'list' && (<>
 
         {loadError && (
-          <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600 flex items-center gap-3">
+          <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
             <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
-            <button onClick={load} className="text-red-600 underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
+            <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
           </div>
         )}
 
         {/* ── KPI cards ── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           {[
-            { label: 'รายได้วันนี้',   value: `฿${todayRevenue.toLocaleString()}`,   meta: TODAY,                            color: 'bg-indigo-500' },
-            { label: 'รายได้เดือนนี้', value: `฿${monthRevenue.toLocaleString()}`,   meta: `${orders.filter(o=>(o.order_date||'').startsWith(thisMonth)).length} orders`, color: 'bg-emerald-500' },
-            { label: 'รับเงินแล้ว',    value: `฿${paidThisMonth.toLocaleString()}`,  meta: 'เดือนนี้ · ชำระแล้ว',           color: 'bg-blue-500' },
-            { label: 'รอรับเงิน',      value: `฿${pendingAmount.toLocaleString()}`,   meta: `${(countByStatus.pending||0)+(countByStatus.partial||0)} orders`, color: 'bg-amber-500' },
+            { label: 'รายได้วันนี้',   value: `฿${todayRevenue.toLocaleString()}`,   meta: TODAY,                            color: 'bg-[var(--color-accent-soft)]' },
+            { label: 'รายได้เดือนนี้', value: `฿${monthRevenue.toLocaleString()}`,   meta: `${orders.filter(o=>(o.order_date||'').startsWith(thisMonth)).length} orders`, color: 'bg-[var(--color-success)]' },
+            { label: 'รับเงินแล้ว',    value: `฿${paidThisMonth.toLocaleString()}`,  meta: 'เดือนนี้ · ชำระแล้ว',           color: 'bg-[var(--color-info)]' },
+            { label: 'รอรับเงิน',      value: `฿${pendingAmount.toLocaleString()}`,   meta: `${(countByStatus.pending||0)+(countByStatus.partial||0)} orders`, color: 'bg-[var(--color-warning)]' },
           ].map(({ label, value, meta, color }) => (
-            <div key={label} className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm relative overflow-hidden">
+            <div key={label} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
               <div className={`absolute top-0 left-0 right-0 h-0.5 ${color}`} />
-              <p className="text-xs text-slate-400 mb-2.5 mt-1">{label}</p>
-              <p className="text-2xl font-semibold text-slate-900 leading-none">{value}</p>
-              <p className="text-xs text-slate-400 mt-2">{meta}</p>
+              <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">{label}</p>
+              <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{value}</p>
+              <p className="text-xs text-[var(--color-text-faint)] mt-2">{meta}</p>
             </div>
           ))}
         </div>
@@ -642,8 +642,8 @@ export default function Orders() {
         <div className="flex gap-2 flex-wrap items-center">
           <button onClick={() => setFilterPayStatus('all')}
             className={filterPayStatus === 'all'
-              ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-indigo-600 text-white border-indigo-600 transition-colors'
-              : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-white border-slate-200 text-slate-500 hover:bg-slate-50 transition-colors'}>
+              ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
+              : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] transition-colors'}>
             ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{orders.length}</span>
           </button>
           {PAYMENT_STATUSES.map(s => (
@@ -651,7 +651,7 @@ export default function Orders() {
               className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                 filterPayStatus === s
                   ? (orderPaymentStatusStyle[s] || '') + ' border-current/20'
-                  : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                  : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)]'
               }`}>
               {paymentStatusLabel[s]} <span className="ml-1 tabular-nums opacity-60">{countByStatus[s] || 0}</span>
             </button>
@@ -662,29 +662,29 @@ export default function Orders() {
         <div className="flex gap-2 flex-wrap items-center">
           <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาบริการ, สินค้า, เจ้าหน้าที่, ใบเสร็จ..." />
           <select value={filterProduct} onChange={e => setFilterProduct(e.target.value)}
-            className="border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700">
+            className="border border-[var(--color-border)] rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]">
             <option value="all">ทุกสินค้า</option>
             {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
           </select>
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-slate-400 whitespace-nowrap">จาก</span>
+            <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">จาก</span>
             <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)}
-              className="border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700" />
-            <span className="text-xs text-slate-400">ถึง</span>
+              className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]" />
+            <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
             <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)}
-              className="border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700" />
+              className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]" />
             {(filterDateFrom || filterDateTo) && (
               <button onClick={() => { setFilterDateFrom(''); setFilterDateTo('') }}
-                className="text-xs text-slate-400 hover:text-red-500 transition-colors px-1.5 py-1 rounded-lg hover:bg-red-50">✕</button>
+                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] transition-colors px-1.5 py-1 rounded-lg hover:bg-[var(--color-danger-soft)]">✕</button>
             )}
           </div>
         </div>
 
         {/* ── Desktop table ── */}
         <div className={tableWrapCls}>
-          <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-            <span className="text-sm text-slate-400 tabular-nums">{filtered.length} รายการ</span>
-            <span className="text-sm font-semibold text-slate-700">
+          <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between">
+            <span className="text-sm text-[var(--color-text-faint)] tabular-nums">{filtered.length} รายการ</span>
+            <span className="text-sm font-semibold text-[var(--color-text)]">
               รวม ฿{filtered.reduce((s, o) => s + Number(o.total_amount ?? 0), 0).toLocaleString()}
             </span>
           </div>
@@ -693,7 +693,7 @@ export default function Orders() {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-slate-50/60 border-b border-slate-100">
+                <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
                   <th className={thCls}>วันที่</th>
                   <th className={thCls}>ผู้ป่วย</th>
                   <th className={thCls}>สินค้า</th>
@@ -709,7 +709,7 @@ export default function Orders() {
                   <th className={thCls}></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100/60">
+              <tbody className="divide-y divide-[var(--color-border-soft)]/60">
                 {loading ? (
                   <TableSkeleton cols={12} />
                 ) : filtered.length === 0 ? (
@@ -720,16 +720,16 @@ export default function Orders() {
                   const paid      = Number(o.amount_paid ?? 0)
                   const remaining = Math.max(0, total - paid)
                   return (
-                    <tr key={o.id} className="hover:bg-slate-50/60 transition-colors">
+                    <tr key={o.id} className="hover:bg-[var(--color-canvas)]/60 transition-colors">
                       {/* วันที่ */}
                       <td className={`${tdCls} whitespace-nowrap`}>
-                        <span className="text-sm text-slate-700">
+                        <span className="text-sm text-[var(--color-text)]">
                           {o.order_date
                             ? new Date(o.order_date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' })
                             : '—'}
                         </span>
                         {o.receipt_number && (
-                          <p className="text-[10px] text-slate-400 mt-0.5 font-mono">{o.receipt_number}</p>
+                          <p className="text-[10px] text-[var(--color-text-faint)] mt-0.5 font-mono">{o.receipt_number}</p>
                         )}
                       </td>
                       {/* ผู้ป่วย */}
@@ -737,52 +737,52 @@ export default function Orders() {
                         {(() => {
                           const cid = (o as any).customer_id
                           const c = cid ? customerMap.get(cid) : null
-                          if (!c) return <span className="text-slate-200 text-xs">—</span>
+                          if (!c) return <span className="text-[var(--color-border)] text-xs">—</span>
                           return (
                             <div className="min-w-[100px]">
-                              {c.hn && <p className="text-[10px] font-mono text-indigo-500 font-semibold leading-none mb-0.5">HN {c.hn}</p>}
-                              <p className="text-sm font-medium text-slate-800 leading-snug">{c.first_name} {c.last_name}</p>
-                              {c.phone && <p className="text-xs text-slate-400">{c.phone}</p>}
-                              {c.allergies && <p className="text-[10px] text-red-500 font-medium">⚠ {c.allergies}</p>}
+                              {c.hn && <p className="text-[10px] font-mono text-[var(--color-accent-text)] font-semibold leading-none mb-0.5">HN {c.hn}</p>}
+                              <p className="text-sm font-medium text-[var(--color-text)] leading-snug">{c.first_name} {c.last_name}</p>
+                              {c.phone && <p className="text-xs text-[var(--color-text-faint)]">{c.phone}</p>}
+                              {c.allergies && <p className="text-[10px] text-[var(--color-danger)] font-medium">⚠ {c.allergies}</p>}
                             </div>
                           )
                         })()}
                       </td>
                       {/* สินค้า */}
                       <td className={tdCls}>
-                        <span className="font-mono text-xs font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">{o.product_id}</span>
-                        {product && <p className="text-xs text-slate-400 mt-0.5 truncate max-w-[100px]">{product.name}</p>}
+                        <span className="font-mono text-xs font-medium bg-[var(--color-surface)] text-[var(--color-text-muted)] px-2 py-0.5 rounded-md">{o.product_id}</span>
+                        {product && <p className="text-xs text-[var(--color-text-faint)] mt-0.5 truncate max-w-[100px]">{product.name}</p>}
                       </td>
                       {/* บริการ */}
                       <td className={`${tdCls} max-w-[180px]`}>
-                        <span className="text-sm font-medium text-slate-800 truncate block">{o.service_name}</span>
-                        {o.lead_id && <p className="text-[10px] text-indigo-400 mt-0.5">↳ Lead #{o.lead_id}</p>}
+                        <span className="text-sm font-medium text-[var(--color-text)] truncate block">{o.service_name}</span>
+                        {o.lead_id && <p className="text-[10px] text-[var(--color-accent)] mt-0.5">↳ Lead #{o.lead_id}</p>}
                       </td>
                       {/* ราคา × จำนวน */}
-                      <td className={`${tdRightCls} text-sm text-slate-600 whitespace-nowrap`}>
+                      <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)] whitespace-nowrap`}>
                         ฿{Number(o.unit_price ?? 0).toLocaleString()}
-                        {Number(o.quantity) > 1 && <span className="text-slate-400"> × {o.quantity}</span>}
+                        {Number(o.quantity) > 1 && <span className="text-[var(--color-text-faint)]"> × {o.quantity}</span>}
                       </td>
                       {/* ส่วนลด */}
                       <td className={`${tdRightCls} text-sm`}>
                         {Number(o.discount) > 0
-                          ? <span className="text-red-400">-฿{Number(o.discount).toLocaleString()}</span>
-                          : <span className="text-slate-200">—</span>}
+                          ? <span className="text-[var(--color-danger)]">-฿{Number(o.discount).toLocaleString()}</span>
+                          : <span className="text-[var(--color-border)]">—</span>}
                       </td>
                       {/* ยอดรวม */}
-                      <td className={`${tdRightCls} text-sm font-semibold text-slate-900`}>
+                      <td className={`${tdRightCls} text-sm font-semibold text-[var(--color-text)]`}>
                         ฿{total.toLocaleString()}
                       </td>
                       {/* ชำระแล้ว */}
                       <td className={tdRightCls}>
-                        <span className="text-sm text-emerald-600 font-medium">฿{paid.toLocaleString()}</span>
+                        <span className="text-sm text-[var(--color-success)] font-medium">฿{paid.toLocaleString()}</span>
                         {remaining > 0 && (
-                          <p className="text-[10px] text-amber-500 mt-0.5">ค้าง ฿{remaining.toLocaleString()}</p>
+                          <p className="text-[10px] text-[var(--color-warning)] mt-0.5">ค้าง ฿{remaining.toLocaleString()}</p>
                         )}
                       </td>
                       {/* ช่องทาง */}
                       <td className={tdCls}>
-                        <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
+                        <span className="text-xs bg-[var(--color-surface)] text-[var(--color-text-muted)] px-2 py-0.5 rounded-md">
                           {orderPaymentMethodLabel[o.payment_method] || o.payment_method}
                         </span>
                       </td>
@@ -797,14 +797,14 @@ export default function Orders() {
                         />
                       </td>
                       {/* เจ้าหน้าที่ */}
-                      <td className={`${tdCls} text-sm text-slate-500 whitespace-nowrap`}>
-                        {o.staff_name || <span className="text-slate-200">—</span>}
+                      <td className={`${tdCls} text-sm text-[var(--color-text-muted)] whitespace-nowrap`}>
+                        {o.staff_name || <span className="text-[var(--color-border)]">—</span>}
                       </td>
                       {/* หมายเหตุ */}
                       <td className={`${tdCls} max-w-[140px]`}>
                         {o.notes
-                          ? <span className="text-xs text-slate-400 truncate block">{o.notes}</span>
-                          : <span className="text-slate-200 text-sm">—</span>}
+                          ? <span className="text-xs text-[var(--color-text-faint)] truncate block">{o.notes}</span>
+                          : <span className="text-[var(--color-border)] text-sm">—</span>}
                       </td>
                       {/* Actions */}
                       <td className={`${tdCls} whitespace-nowrap`}>
@@ -819,7 +819,7 @@ export default function Orders() {
                               <IconTrash />
                             </button>
                           )}
-                          {!canUpdate && !canDelete && <span className="text-xs text-slate-300">—</span>}
+                          {!canUpdate && !canDelete && <span className="text-xs text-[var(--color-text-faint)]">—</span>}
                         </div>
                       </td>
                     </tr>
@@ -828,9 +828,9 @@ export default function Orders() {
               </tbody>
             </table>
             {visibleCount < filtered.length && (
-              <div className="px-4 py-4 border-t border-slate-100 text-center">
+              <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
                 <button onClick={() => setVisibleCount(v => v + 15)}
-                  className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                  className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
                   ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
                 </button>
               </div>
@@ -838,41 +838,41 @@ export default function Orders() {
           </div>
 
           {/* ── Mobile cards ── */}
-          <div className="md:hidden divide-y divide-slate-100">
+          <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
             {loading ? (
-              <div className="p-6 text-center text-sm text-slate-400">กำลังโหลด...</div>
+              <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
             ) : filtered.length === 0 ? (
-              <div className="p-6 text-center text-sm text-slate-400">ยังไม่มี Order</div>
+              <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ยังไม่มี Order</div>
             ) : filtered.slice(0, visibleCount).map(o => {
               const product = productMap.get(o.product_id)
               const total   = Number(o.total_amount ?? 0)
               const paid    = Number(o.amount_paid  ?? 0)
               const remaining = Math.max(0, total - paid)
-              const cls = orderPaymentStatusStyle[o.payment_status] || 'bg-slate-100 text-slate-500'
+              const cls = orderPaymentStatusStyle[o.payment_status] || 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'
               return (
                 <div key={o.id} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{o.product_id}</span>
+                        <span className="font-mono text-xs text-[var(--color-text-faint)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded">{o.product_id}</span>
                         <span className={`text-xs px-2 py-0.5 rounded-md font-medium ${cls}`}>
                           {paymentStatusLabel[o.payment_status]}
                         </span>
                       </div>
-                      <p className="text-sm font-medium text-slate-900 mt-1">{o.service_name}</p>
-                      <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-slate-400">
+                      <p className="text-sm font-medium text-[var(--color-text)] mt-1">{o.service_name}</p>
+                      <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-[var(--color-text-faint)]">
                         <span>{o.order_date ? new Date(o.order_date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' }) : '—'}</span>
-                        <span className="bg-slate-50 text-slate-500 px-1.5 py-0.5 rounded">
+                        <span className="bg-[var(--color-canvas)] text-[var(--color-text-muted)] px-1.5 py-0.5 rounded">
                           {orderPaymentMethodLabel[o.payment_method]}
                         </span>
                         {o.staff_name && <span>{o.staff_name}</span>}
-                        {product?.name && <span className="text-slate-300">{product.name}</span>}
+                        {product?.name && <span className="text-[var(--color-text-faint)]">{product.name}</span>}
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1 shrink-0">
-                      <span className="text-base font-bold text-slate-900">฿{total.toLocaleString()}</span>
+                      <span className="text-base font-bold text-[var(--color-text)]">฿{total.toLocaleString()}</span>
                       {remaining > 0 && (
-                        <span className="text-[11px] text-amber-600">ค้าง ฿{remaining.toLocaleString()}</span>
+                        <span className="text-[11px] text-[var(--color-warning)]">ค้าง ฿{remaining.toLocaleString()}</span>
                       )}
                     </div>
                   </div>
@@ -897,7 +897,7 @@ export default function Orders() {
             {visibleCount < filtered.length && (
               <div className="p-4 text-center">
                 <button onClick={() => setVisibleCount(v => v + 15)}
-                  className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                  className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
                   ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
                 </button>
               </div>
@@ -922,13 +922,13 @@ export default function Orders() {
             profileOptions={profileOptions} servicePresets={servicePresets}
             customer={addCustomer} setCustomer={setAddCustomer}
           />
-          {addError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+          {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
           <div className="flex gap-2 mt-6">
             <button onClick={saveAdd} disabled={saving}
-              className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+              className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
               {saving ? 'กำลังบันทึก...' : 'บันทึก Order'}
             </button>
-            <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors">ยกเลิก</button>
+            <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
           </div>
         </Modal>
 
@@ -939,13 +939,13 @@ export default function Orders() {
             profileOptions={profileOptions} servicePresets={servicePresets}
             customer={editCustomer} setCustomer={setEditCustomer}
           />
-          {editError && <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+          {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
           <div className="flex gap-2 mt-6">
             <button onClick={saveEdit} disabled={savingEdit}
-              className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors">
+              className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
               {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
             </button>
-            <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors">ยกเลิก</button>
+            <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
           </div>
         </Modal>
 

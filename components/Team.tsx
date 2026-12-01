@@ -26,9 +26,9 @@ const approvalLabel: Record<string, string> = {
 
 const APPROVAL_DISPLAY_OPTIONS = ['รออนุมัติ', 'อนุมัติแล้ว', 'ปฏิเสธ']
 const approvalDisplayStyle: Record<string, string> = {
-  'รออนุมัติ':  'bg-amber-50 text-amber-700',
-  'อนุมัติแล้ว': 'bg-emerald-50 text-emerald-700',
-  'ปฏิเสธ':    'bg-red-50 text-red-600',
+  'รออนุมัติ':  'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',
+  'อนุมัติแล้ว': 'bg-[var(--color-success-soft)] text-[var(--color-success)]',
+  'ปฏิเสธ':    'bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
 }
 const thaiToApproval: Record<string, string> = {
   'รออนุมัติ':  'pending',
@@ -226,49 +226,49 @@ export default function Team() {
 
       {/* Header */}
       <div>
-        <h1 className="text-lg md:text-xl font-semibold text-slate-900">จัดการสมาชิก</h1>
-        <p className="text-sm text-slate-400 mt-0.5">อนุมัติ ปฏิเสธ และกำหนดบทบาทของผู้ใช้ในระบบ</p>
+        <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">จัดการสมาชิก</h1>
+        <p className="text-sm text-[var(--color-text-faint)] mt-0.5">อนุมัติ ปฏิเสธ และกำหนดบทบาทของผู้ใช้ในระบบ</p>
       </div>
 
       {/* ── Summary cards ─────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
         {[
-          { key: 'pending',  label: 'รออนุมัติ',   count: pendingCount,  color: 'text-amber-600',   ring: 'border-amber-300 ring-amber-100' },
-          { key: 'approved', label: 'อนุมัติแล้ว', count: approvedCount, color: 'text-emerald-600', ring: 'border-emerald-300 ring-emerald-100' },
-          { key: 'rejected', label: 'ปฏิเสธ',      count: rejectedCount, color: 'text-red-500',     ring: 'border-red-300 ring-red-100' },
+          { key: 'pending',  label: 'รออนุมัติ',   count: pendingCount,  color: 'text-[var(--color-warning)]',   ring: 'border-[var(--color-warning)] ring-[var(--color-warning-soft)]' },
+          { key: 'approved', label: 'อนุมัติแล้ว', count: approvedCount, color: 'text-[var(--color-success)]', ring: 'border-[var(--color-success)] ring-[var(--color-success-soft)]' },
+          { key: 'rejected', label: 'ปฏิเสธ',      count: rejectedCount, color: 'text-[var(--color-danger)]',     ring: 'border-[var(--color-danger)] ring-[var(--color-danger-soft)]' },
         ].map(({ key, label, count, color, ring }) => (
           <button key={key} onClick={() => setFilter(filter === key ? 'all' : key)}
-            className={`bg-white rounded-2xl border p-5 text-left transition-all shadow-sm ${filter === key ? `${ring} ring-2` : 'border-slate-100 hover:border-slate-200'}`}
+            className={`bg-[var(--color-surface-raised)] rounded-2xl border p-5 text-left transition-all active:scale-[0.96] transition-[transform,background-color,box-shadow] shadow-[var(--shadow-sm)] ${filter === key ? `${ring} ring-2` : 'border-[var(--color-border-soft)] hover:border-[var(--color-border)]'}`}
           >
-            <p className="text-xs text-slate-400 mb-3">{label}</p>
+            <p className="text-xs text-[var(--color-text-faint)] mb-3">{label}</p>
             <p className={`text-2xl font-semibold leading-none tabular-nums ${color}`}>{count}</p>
-            <p className="text-xs text-slate-400 mt-2">คน</p>
+            <p className="text-xs text-[var(--color-text-faint)] mt-2">คน</p>
           </button>
         ))}
       </div>
 
       {error && (
-        <p className="text-sm bg-red-50 text-red-600 border border-red-100 rounded-lg px-3.5 py-2.5">{error}</p>
+        <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger)]/20 rounded-lg px-3.5 py-2.5">{error}</p>
       )}
 
       {/* Suspend confirmation banner */}
       {confirmSuspend && (() => {
         const p = profiles.find(x => x.id === confirmSuspend)
         return (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
-            <p className="text-sm text-amber-800">
+          <div className="bg-[var(--color-warning-soft)] border border-[var(--color-warning)]/30 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+            <p className="text-sm text-[var(--color-text)]">
               ยืนยันระงับสิทธิ์ <strong>{p?.name}</strong>? ผู้ใช้จะเข้าระบบไม่ได้จนกว่า admin จะอนุมัติใหม่
             </p>
             <div className="flex gap-2 shrink-0">
               <button
                 onClick={() => applyApproval(confirmSuspend, 'rejected')}
-                className="text-xs bg-red-500 text-white px-3 py-1.5 rounded-lg hover:bg-red-600 transition-colors font-medium"
+                className="text-xs bg-[var(--color-danger)] text-white px-3 py-1.5 rounded-lg hover:bg-[var(--color-danger)]/90 active:scale-[0.96] transition-[transform,background-color] font-medium"
               >
                 ระงับ
               </button>
               <button
                 onClick={() => setConfirmSuspend(null)}
-                className="text-xs text-slate-500 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                className="text-xs text-[var(--color-text-muted)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-border-soft)] active:scale-[0.96] transition-[transform,background-color]"
               >
                 ยกเลิก
               </button>
@@ -279,26 +279,26 @@ export default function Team() {
 
       {/* ── Table ─────────────────────────────────────────────── */}
       <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2 flex-1 flex-wrap">
             <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาชื่อหรืออีเมล..." />
             <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-xs text-slate-400 whitespace-nowrap">จาก</span>
+              <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">จาก</span>
               <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-                className="border border-slate-200 rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700 w-32" />
-              <span className="text-xs text-slate-400">ถึง</span>
+                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
+              <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
               <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-                className="border border-slate-200 rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-700 w-32" />
+                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
               {(dateFrom || dateTo) && (
                 <button onClick={() => { setDateFrom(''); setDateTo('') }}
-                  className="text-xs text-slate-400 hover:text-red-500 transition-colors px-1.5 py-1 rounded-lg hover:bg-red-50">✕</button>
+                  className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] active:scale-[0.96] transition-[transform,color] px-1.5 py-1 rounded-lg hover:bg-[var(--color-danger-soft)]">✕</button>
               )}
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs text-slate-400 tabular-nums">{filtered.length} คน</span>
+            <span className="text-xs text-[var(--color-text-faint)] tabular-nums">{filtered.length} คน</span>
             {filter !== 'all' && (
-              <button onClick={() => setFilter('all')} className="text-xs text-slate-400 hover:text-slate-900 transition-colors">
+              <button onClick={() => setFilter('all')} className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] active:scale-[0.96] transition-[transform,color]">
                 ดูทั้งหมด
               </button>
             )}
@@ -307,13 +307,13 @@ export default function Team() {
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-slate-50/60 border-b border-slate-100">
+              <tr className="bg-[var(--color-surface)]/60 border-b border-[var(--color-border-soft)]">
                 {['ชื่อ', 'อีเมล', 'บทบาท', 'สิทธิ์ Brand', 'สถานะ', 'วันที่สมัคร', ''].map(h => (
                   <th key={h} className={thCls}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100/60">
+            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
               {loading ? (
                 <TableSkeleton cols={7} />
               ) : filtered.length === 0 ? (
@@ -322,12 +322,12 @@ export default function Team() {
                 const isSelf = p.id === me.id
                 const displayApproval = approvalLabel[p.approval_status] || p.approval_status
                 return (
-                  <tr key={p.id} className="hover:bg-slate-50/60 transition-colors">
+                  <tr key={p.id} className="hover:bg-[var(--color-surface)]/60 transition-colors">
                     {/* Name + avatar */}
                     <td className={tdCls}>
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs shrink-0"
-                          style={{ background: 'linear-gradient(135deg, #e0e7ff, #ede9fe)', color: '#4f46e5' }}>
+                          style={{ background: 'linear-gradient(135deg, var(--color-accent-soft), var(--color-accent-soft))', color: 'var(--color-accent-text)' }}>
                           {p.name?.[0]?.toUpperCase()}
                         </div>
                         {editingName === p.id ? (
@@ -341,14 +341,14 @@ export default function Team() {
                             }}
                             onBlur={() => saveName(p.id)}
                             disabled={savingName}
-                            className="font-semibold text-slate-900 text-sm border-b border-indigo-400 focus:outline-none bg-transparent w-36 disabled:opacity-50"
+                            className="font-semibold text-[var(--color-text)] text-sm border-b border-[var(--color-accent)] focus:outline-none bg-transparent w-36 disabled:opacity-50"
                           />
                         ) : (
                           <button
                             type="button"
                             onClick={() => startEditName(p)}
                             title="คลิกเพื่อแก้ไขชื่อ"
-                            className="group flex items-center gap-1 font-semibold text-slate-900 hover:text-indigo-600 transition-colors text-left"
+                            className="group flex items-center gap-1 font-semibold text-[var(--color-text)] hover:text-[var(--color-accent-text)] active:scale-[0.96] transition-[transform,color] text-left"
                           >
                             {p.name}
                             <svg className="opacity-0 group-hover:opacity-40 transition-opacity shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -358,19 +358,19 @@ export default function Team() {
                           </button>
                         )}
                         {isSelf && (
-                          <span className="text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">คุณ</span>
+                          <span className="text-[10px] text-[var(--color-text-faint)] bg-[var(--color-border-soft)] px-1.5 py-0.5 rounded">คุณ</span>
                         )}
                       </div>
                     </td>
                     {/* Email */}
-                    <td className={`${tdCls} text-sm text-slate-400`}>{p.email}</td>
+                    <td className={`${tdCls} text-sm text-[var(--color-text-faint)]`}>{p.email}</td>
                     {/* Role */}
                     <td className={tdCls}>
                       <div className="relative inline-flex">
                         <select value={p.role} onChange={e => changeRole(p.id, e.target.value)}
                           disabled={isSelf}
-                          className={`appearance-none cursor-pointer text-xs font-medium pl-2 pr-6 py-1 rounded-lg border border-current/20 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${roleStyle[p.role] || 'bg-slate-100 text-slate-500'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                          {ROLES.map(r => <option key={r} value={r} className="bg-white text-slate-700">{r}</option>)}
+                          className={`appearance-none cursor-pointer text-xs font-medium pl-2 pr-6 py-1 rounded-lg border border-current/20 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] ${roleStyle[p.role] || 'bg-[var(--color-border-soft)] text-[var(--color-text-muted)]'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                          {ROLES.map(r => <option key={r} value={r} className="bg-[var(--color-surface-raised)] text-[var(--color-text)]">{r}</option>)}
                         </select>
                         {!isSelf && (
                           <svg className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 opacity-60" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -383,20 +383,20 @@ export default function Team() {
                     <td className={tdCls}>
                       {p.role === 'editor' ? (
                         <button type="button" onClick={() => openBrandAccess(p.id, p.brand_access || [])}
-                          className="flex items-center gap-1.5">
+                          className="flex items-center gap-1.5 active:scale-[0.96] transition-transform">
                           {(p.brand_access || []).length === 0 ? (
-                            <span className="text-xs text-red-400 bg-red-50 border border-red-100 px-2 py-1 rounded-lg font-medium hover:bg-red-100 transition-colors">
+                            <span className="text-xs text-[var(--color-danger)] bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 px-2 py-1 rounded-lg font-medium hover:bg-[var(--color-danger)]/20 transition-colors">
                               ไม่มีสิทธิ์ — ตั้งค่า
                             </span>
                           ) : (
-                            <span className="text-xs text-teal-700 bg-teal-50 border border-teal-100 px-2 py-1 rounded-lg font-medium hover:bg-teal-100 transition-colors">
+                            <span className="text-xs text-[var(--color-success)] bg-[var(--color-success-soft)] border border-[var(--color-success)]/20 px-2 py-1 rounded-lg font-medium hover:bg-[var(--color-success)]/20 transition-colors">
                               {(p.brand_access || []).length} brand
                               <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="inline ml-1 opacity-60"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                             </span>
                           )}
                         </button>
                       ) : (
-                        <span className="text-xs text-slate-300">—</span>
+                        <span className="text-xs text-[var(--color-border)]">—</span>
                       )}
                     </td>
                     {/* Approval status */}
@@ -405,7 +405,7 @@ export default function Team() {
                         styleMap={approvalDisplayStyle} disabled={isSelf}
                         onChange={v => changeApproval(p.id, v)} />
                     </td>
-                    <td className={`${tdCls} text-sm text-slate-400 whitespace-nowrap`}>
+                    <td className={`${tdCls} text-sm text-[var(--color-text-faint)] whitespace-nowrap`}>
                       {p.created_at
                         ? new Date(p.created_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })
                         : '—'}
@@ -417,7 +417,7 @@ export default function Team() {
                           <IconTrash />
                         </button>
                       ) : (
-                        <span className="text-xs text-slate-300">—</span>
+                        <span className="text-xs text-[var(--color-border)]">—</span>
                       )}
                     </td>
                   </tr>
@@ -426,9 +426,9 @@ export default function Team() {
             </tbody>
           </table>
           {visibleCount < filtered.length && (
-            <div className="px-4 py-4 border-t border-slate-100 text-center">
+            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
               <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent)] active:scale-[0.96] transition-[transform,color]">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} คน)
               </button>
             </div>
@@ -436,11 +436,11 @@ export default function Team() {
         </div>
 
         {/* Mobile card list */}
-        <div className="md:hidden divide-y divide-slate-100">
+        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
           {loading ? (
-            <div className="p-6 text-center text-sm text-slate-400">กำลังโหลด...</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
           ) : filtered.length === 0 ? (
-            <div className="p-6 text-center text-sm text-slate-400">ไม่พบสมาชิก</div>
+            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ไม่พบสมาชิก</div>
           ) : filtered.slice(0, visibleCount).map(p => {
             const isSelf = p.id === me.id
             const displayApproval = approvalLabel[p.approval_status] || p.approval_status
@@ -449,7 +449,7 @@ export default function Team() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className="w-9 h-9 rounded-full flex items-center justify-center font-semibold text-sm shrink-0"
-                      style={{ background: 'linear-gradient(135deg, #e0e7ff, #ede9fe)', color: '#4f46e5' }}>
+                      style={{ background: 'linear-gradient(135deg, var(--color-accent-soft), var(--color-accent-soft))', color: 'var(--color-accent-text)' }}>
                       {p.name?.[0]?.toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -465,14 +465,14 @@ export default function Team() {
                             }}
                             onBlur={() => saveName(p.id)}
                             disabled={savingName}
-                            className="font-semibold text-slate-900 text-sm border-b border-indigo-400 focus:outline-none bg-transparent w-36 disabled:opacity-50"
+                            className="font-semibold text-[var(--color-text)] text-sm border-b border-[var(--color-accent)] focus:outline-none bg-transparent w-36 disabled:opacity-50"
                           />
                         ) : (
                           <button
                             type="button"
                             onClick={() => startEditName(p)}
                             title="คลิกเพื่อแก้ไขชื่อ"
-                            className="group flex items-center gap-1 font-semibold text-slate-900 text-sm hover:text-indigo-600 transition-colors text-left"
+                            className="group flex items-center gap-1 font-semibold text-[var(--color-text)] text-sm hover:text-[var(--color-accent-text)] active:scale-[0.96] transition-[transform,color] text-left"
                           >
                             {p.name}
                             <svg className="opacity-0 group-hover:opacity-40 transition-opacity shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -481,17 +481,17 @@ export default function Team() {
                             </svg>
                           </button>
                         )}
-                        {isSelf && <span className="text-[10px] bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full font-medium">คุณ</span>}
+                        {isSelf && <span className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-1.5 py-0.5 rounded-full font-medium">คุณ</span>}
                       </div>
-                      <p className="text-xs text-slate-400 truncate">{p.email}</p>
+                      <p className="text-xs text-[var(--color-text-faint)] truncate">{p.email}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className={`text-xs px-2 py-1 rounded-lg font-medium ${approvalStatusStyle[p.approval_status] || 'bg-slate-100 text-slate-500'}`}>
+                    <span className={`text-xs px-2 py-1 rounded-lg font-medium ${approvalStatusStyle[p.approval_status] || 'bg-[var(--color-border-soft)] text-[var(--color-text-muted)]'}`}>
                       {displayApproval}
                     </span>
                     {canDelete && !isSelf && (
-                      <button onClick={() => setConfirmDelete(p.id)} className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                      <button onClick={() => setConfirmDelete(p.id)} className="p-1.5 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] active:scale-[0.96] transition-[transform,color,background-color] rounded-lg">
                         <IconTrash />
                       </button>
                     )}
@@ -501,8 +501,8 @@ export default function Team() {
                   <div className="relative inline-flex">
                     <select value={p.role} onChange={e => changeRole(p.id, e.target.value)}
                       disabled={isSelf}
-                      className={`appearance-none cursor-pointer text-xs font-medium pl-2 pr-6 py-1 rounded-lg border border-current/20 focus:outline-none ${roleStyle[p.role] || 'bg-slate-100 text-slate-500'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                      {ROLES.map(r => <option key={r} value={r} className="bg-white text-slate-700">{r}</option>)}
+                      className={`appearance-none cursor-pointer text-xs font-medium pl-2 pr-6 py-1 rounded-lg border border-current/20 focus:outline-none ${roleStyle[p.role] || 'bg-[var(--color-border-soft)] text-[var(--color-text-muted)]'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                      {ROLES.map(r => <option key={r} value={r} className="bg-[var(--color-surface-raised)] text-[var(--color-text)]">{r}</option>)}
                     </select>
                     {!isSelf && (
                       <svg className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 opacity-60" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -520,7 +520,7 @@ export default function Team() {
                     }} />
                   {p.role === 'editor' && (
                     <button type="button" onClick={() => openBrandAccess(p.id, p.brand_access || [])}
-                      className={`text-xs px-2 py-1 rounded-lg font-medium transition-colors ${(p.brand_access || []).length === 0 ? 'text-red-400 bg-red-50 border border-red-100' : 'text-teal-700 bg-teal-50 border border-teal-100'}`}>
+                      className={`text-xs px-2 py-1 rounded-lg font-medium active:scale-[0.96] transition-[transform,background-color] ${(p.brand_access || []).length === 0 ? 'text-[var(--color-danger)] bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20' : 'text-[var(--color-success)] bg-[var(--color-success-soft)] border border-[var(--color-success)]/20'}`}>
                       {(p.brand_access || []).length === 0 ? 'ไม่มีสิทธิ์ Brand' : `${(p.brand_access || []).length} brand`}
                     </button>
                   )}
@@ -531,7 +531,7 @@ export default function Team() {
           {visibleCount < filtered.length && (
             <div className="p-4 text-center">
               <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent)] active:scale-[0.96] transition-[transform,color]">
                 ดูเพิ่มเติม ({filtered.length - visibleCount} คน)
               </button>
             </div>
@@ -557,17 +557,17 @@ export default function Team() {
         const target = profiles.find(p => p.id === editingBrandAccess)
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}>
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div className="bg-[var(--color-surface-raised)] rounded-2xl shadow-[var(--shadow-lg)] w-full max-w-md overflow-hidden">
               {/* Header */}
-              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+              <div className="px-6 py-5 border-b border-[var(--color-border-soft)] flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">กำหนดสิทธิ์ Brand</h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    <span className="font-medium text-slate-600">{target?.name}</span>
+                  <h2 className="text-sm font-semibold text-[var(--color-text)]">กำหนดสิทธิ์ Brand</h2>
+                  <p className="text-xs text-[var(--color-text-faint)] mt-0.5">
+                    <span className="font-medium text-[var(--color-text-muted)]">{target?.name}</span>
                     {' — editor เห็นเฉพาะ product/content ของ brand ที่เลือก'}
                   </p>
                 </div>
-                <button onClick={() => setEditingBrandAccess(null)} className="text-slate-300 hover:text-slate-600 transition-colors p-1">
+                <button onClick={() => setEditingBrandAccess(null)} className="text-[var(--color-border)] hover:text-[var(--color-text-muted)] active:scale-[0.96] transition-[transform,color] p-1">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                   </svg>
@@ -577,7 +577,7 @@ export default function Team() {
               {/* Brand checklist */}
               <div className="px-6 py-4 space-y-2">
                 {allBrands.length === 0 ? (
-                  <p className="text-sm text-slate-400 text-center py-4">ยังไม่มีข้อมูล Brand ในระบบ</p>
+                  <p className="text-sm text-[var(--color-text-faint)] text-center py-4">ยังไม่มีข้อมูล Brand ในระบบ</p>
                 ) : allBrands.map(brand => {
                   const checked = brandAccessDraft.includes(brand)
                   return (
@@ -585,19 +585,19 @@ export default function Team() {
                       key={brand}
                       className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors
                         ${checked
-                          ? 'bg-teal-50 border-teal-200 text-teal-800'
-                          : 'bg-white border-slate-100 text-slate-700 hover:bg-slate-50'
+                          ? 'bg-[var(--color-success-soft)] border-[var(--color-success)]/30 text-[var(--color-success)]'
+                          : 'bg-[var(--color-surface-raised)] border-[var(--color-border-soft)] text-[var(--color-text)] hover:bg-[var(--color-surface)]'
                         }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleBrand(brand)}
-                        className="w-4 h-4 rounded accent-teal-600 shrink-0"
+                        className="w-4 h-4 rounded shrink-0"
                       />
                       <span className="text-sm font-medium flex-1">{brand}</span>
                       {checked && (
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-teal-600 shrink-0">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-[var(--color-success)] shrink-0">
                           <polyline points="20 6 9 17 4 12"/>
                         </svg>
                       )}
@@ -609,15 +609,15 @@ export default function Team() {
               {/* Summary */}
               <div className="px-6 pb-2">
                 {brandAccessDraft.length === 0 ? (
-                  <div className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-100 rounded-xl">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-red-500 shrink-0">
+                  <div className="flex items-center gap-2 px-3 py-2.5 bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-xl">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-[var(--color-danger)] shrink-0">
                       <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
-                    <p className="text-xs text-red-600">ไม่เลือก Brand ใดเลย — editor จะมองไม่เห็นข้อมูลใดๆ</p>
+                    <p className="text-xs text-[var(--color-danger)]">ไม่เลือก Brand ใดเลย — editor จะมองไม่เห็นข้อมูลใดๆ</p>
                   </div>
                 ) : (
-                  <div className="px-3 py-2.5 bg-teal-50 border border-teal-100 rounded-xl">
-                    <p className="text-xs text-teal-700">
+                  <div className="px-3 py-2.5 bg-[var(--color-success-soft)] border border-[var(--color-success)]/20 rounded-xl">
+                    <p className="text-xs text-[var(--color-success)]">
                       เข้าถึงได้: <span className="font-semibold">{brandAccessDraft.join(', ')}</span>
                     </p>
                   </div>
@@ -629,13 +629,13 @@ export default function Team() {
                 <button
                   onClick={saveBrandAccess}
                   disabled={savingBrandAccess}
-                  className="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-indigo-500 transition-colors"
+                  className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] active:scale-[0.96] transition-[transform,background-color]"
                 >
                   {savingBrandAccess ? 'กำลังบันทึก...' : 'บันทึกสิทธิ์'}
                 </button>
                 <button
                   onClick={() => setEditingBrandAccess(null)}
-                  className="px-5 py-2.5 text-sm text-slate-500 rounded-xl hover:bg-slate-100 transition-colors"
+                  className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-border-soft)] active:scale-[0.96] transition-[transform,background-color]"
                 >
                   ยกเลิก
                 </button>

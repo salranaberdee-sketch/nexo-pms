@@ -77,13 +77,13 @@ function Section({ icon, title, description, children }: {
 }) {
   return (
     <div className={tableWrapCls}>
-      <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+      <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center gap-3">
+        <div className="w-8 h-8 rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center shrink-0">
           {icon}
         </div>
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-          {description && <p className="text-xs text-slate-400 mt-0.5">{description}</p>}
+          <h2 className="text-sm font-semibold text-[var(--color-text)]">{title}</h2>
+          {description && <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{description}</p>}
         </div>
       </div>
       <div className="p-5">{children}</div>
@@ -97,10 +97,10 @@ function FieldRow({ label, description, children }: {
   label: string; description?: string | React.ReactNode; children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col md:flex-row md:gap-6 py-4 border-b border-slate-100 last:border-0 items-start gap-2">
+    <div className="flex flex-col md:flex-row md:gap-6 py-4 border-b border-[var(--color-border-soft)] last:border-0 items-start gap-2">
       <div className="md:w-48 md:shrink-0 w-full">
-        <p className="text-sm font-medium text-slate-700">{label}</p>
-        {description && <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{description}</p>}
+        <p className="text-sm font-medium text-[var(--color-text)]">{label}</p>
+        {description && <p className="text-xs text-[var(--color-text-faint)] mt-0.5 leading-relaxed">{description}</p>}
       </div>
       <div className="flex-1 w-full">{children}</div>
     </div>
@@ -212,7 +212,7 @@ export default function EmailSettings() {
       <div className="p-6 flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <div className="text-4xl mb-3">🔒</div>
-          <p className="text-sm text-slate-500">เฉพาะ admin เท่านั้นที่เข้าถึงหน้านี้ได้</p>
+          <p className="text-sm text-[var(--color-text-muted)]">เฉพาะ admin เท่านั้นที่เข้าถึงหน้านี้ได้</p>
         </div>
       </div>
     )
@@ -222,17 +222,17 @@ export default function EmailSettings() {
     <div className="space-y-5 max-w-3xl">
 
       {loadError && (
-        <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600 flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดการตั้งค่าไม่สำเร็จ: {loadError}</span>
-          <button onClick={load} className="text-red-600 underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
+          <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
       )}
 
       {loading ? (
         <div className={tableWrapCls}>
-          <div className="h-14 bg-slate-50 border-b border-slate-100 animate-pulse" />
+          <div className="h-14 bg-[var(--color-canvas)] border-b border-[var(--color-border-soft)] animate-pulse" />
           <div className="p-5 space-y-4">
-            {[...Array(3)].map((_, j) => <div key={j} className="h-10 bg-slate-100 rounded-xl animate-pulse" />)}
+            {[...Array(3)].map((_, j) => <div key={j} className="h-10 bg-[var(--color-surface)] rounded-xl animate-pulse" />)}
           </div>
         </div>
       ) : (
@@ -243,27 +243,27 @@ export default function EmailSettings() {
             description="ตั้งค่า Resend API สำหรับส่ง Report อัตโนมัติ"
           >
             {/* Guide banner */}
-            <div className="mb-5 bg-indigo-50 border border-indigo-100 rounded-2xl p-4 text-sm text-indigo-800 space-y-2">
+            <div className="mb-5 bg-[var(--color-accent-soft)] border border-[var(--color-accent-soft)] rounded-2xl p-4 text-sm text-[var(--color-accent-text)] space-y-2">
               <p className="font-semibold flex items-center gap-1.5">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
                 </svg>
                 วิธีตั้งค่า Resend (ฟรี 3,000 emails/เดือน)
               </p>
-              <ol className="space-y-1 pl-5 list-decimal text-xs text-indigo-700">
+              <ol className="space-y-1 pl-5 list-decimal text-xs text-[var(--color-accent-text)]">
                 <li>
                   สมัครที่{' '}
                   <a href="https://resend.com" target="_blank" rel="noopener noreferrer"
-                    className="underline underline-offset-2 font-medium hover:text-indigo-900 inline-flex items-center gap-0.5">
+                    className="underline underline-offset-2 font-medium hover:text-[var(--color-accent-text)] inline-flex items-center gap-0.5">
                     resend.com <IconExternalLink />
                   </a>
                 </li>
                 <li>ไปที่ <strong>API Keys</strong> → <strong>Create API Key</strong> → Permission: Full access</li>
-                <li>Copy key (ขึ้นต้นด้วย <code className="bg-indigo-100 px-1 rounded">re_</code>) มาวางในช่อง Resend API Key ด้านล่าง</li>
+                <li>Copy key (ขึ้นต้นด้วย <code className="bg-[var(--color-accent-soft)] px-1 rounded">re_</code>) มาวางในช่อง Resend API Key ด้านล่าง</li>
                 <li>กด <strong>บันทึก</strong> แล้วทดสอบส่งได้เลย</li>
               </ol>
-              <p className="text-xs text-indigo-600 pt-1 border-t border-indigo-100">
-                ⚡ ทดสอบได้ทันทีโดยใช้ <code className="bg-indigo-100 px-1 rounded">From: reports@resend.dev</code> (default) — ไม่ต้อง verify domain
+              <p className="text-xs text-[var(--color-accent-text)] pt-1 border-t border-[var(--color-accent-soft)]">
+                ⚡ ทดสอบได้ทันทีโดยใช้ <code className="bg-[var(--color-accent-soft)] px-1 rounded">From: reports@resend.dev</code> (default) — ไม่ต้อง verify domain
               </p>
             </div>
 
@@ -279,17 +279,17 @@ export default function EmailSettings() {
                 <button
                   type="button"
                   onClick={() => setShowApiKey(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-faint)] hover:text-[var(--color-text)] transition-colors"
                   title={showApiKey ? 'ซ่อน' : 'แสดง'}
                 >
                   {showApiKey ? <IconEyeOff /> : <IconEye />}
                 </button>
               </div>
               {val('resend_api_key') && !val('resend_api_key').startsWith('re_') && (
-                <p className="text-xs text-amber-600 mt-1.5">⚠️ API Key ควรขึ้นต้นด้วย <code>re_</code></p>
+                <p className="text-xs text-[var(--color-warning)] mt-1.5">⚠️ API Key ควรขึ้นต้นด้วย <code>re_</code></p>
               )}
               {val('resend_api_key').startsWith('re_') && (
-                <p className="text-xs text-emerald-600 mt-1.5 flex items-center gap-1"><IconCheck /> รูปแบบถูกต้อง</p>
+                <p className="text-xs text-[var(--color-success)] mt-1.5 flex items-center gap-1"><IconCheck /> รูปแบบถูกต้อง</p>
               )}
             </FieldRow>
 
@@ -306,7 +306,7 @@ export default function EmailSettings() {
               label="Email ผู้ส่ง"
               description={
                 <>
-                  <span>ใช้ <code className="bg-slate-100 px-1 rounded text-[11px]">reports@resend.dev</code> สำหรับทดสอบ</span>
+                  <span>ใช้ <code className="bg-[var(--color-surface)] px-1 rounded text-[11px]">reports@resend.dev</code> สำหรับทดสอบ</span>
                   <br />
                   <span>ถ้ามี domain ให้ verify ที่ Resend แล้วเปลี่ยนมาใช้ของตัวเอง</span>
                 </>
@@ -352,12 +352,12 @@ export default function EmailSettings() {
               {testResult && (
                 <div className={`mt-2.5 flex items-start gap-2 text-sm px-3.5 py-2.5 rounded-xl border ${
                   testResult.ok
-                    ? 'bg-emerald-50 border-emerald-100 text-emerald-800'
-                    : 'bg-red-50 border-red-100 text-red-700'
+                    ? 'bg-[var(--color-success-soft)] border-[var(--color-success-soft)] text-[var(--color-success)]'
+                    : 'bg-[var(--color-danger-soft)] border-[var(--color-danger-soft)] text-[var(--color-danger)]'
                 }`}>
                   {testResult.ok
-                    ? <span className="text-emerald-500 mt-0.5 shrink-0"><IconCheck /></span>
-                    : <span className="text-red-500 mt-0.5 shrink-0">✕</span>}
+                    ? <span className="text-[var(--color-success)] mt-0.5 shrink-0"><IconCheck /></span>
+                    : <span className="text-[var(--color-danger)] mt-0.5 shrink-0">✕</span>}
                   <div>
                     <p className="font-medium">{testResult.ok ? 'ส่งสำเร็จ!' : 'เกิดข้อผิดพลาด'}</p>
                     <p className="text-xs mt-0.5 opacity-80">{testResult.msg}</p>
@@ -375,7 +375,7 @@ export default function EmailSettings() {
       {/* Sticky save bar */}
       {isDirty && !loading && (
         <div className="sticky bottom-6 flex justify-end">
-          <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-lg">
+          <div className="flex items-center gap-2 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-2xl px-4 py-2.5 shadow-lg">
             <button onClick={discard} className={btnSecondary}>ยกเลิก</button>
             <button onClick={saveAll} disabled={saving} className={btnPrimary}>
               <IconSave />

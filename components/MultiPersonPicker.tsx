@@ -52,13 +52,13 @@ export default function MultiPersonPicker({
             return (
               <span
                 key={id}
-                className="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-medium px-2.5 py-1 rounded-lg"
+                className="inline-flex items-center gap-1.5 bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] border border-[var(--color-accent-ring)] text-xs font-medium px-2.5 py-1 rounded-lg"
               >
                 {name}
                 <button
                   type="button"
                   onClick={() => remove(i)}
-                  className="text-indigo-400 hover:text-indigo-700 transition-colors leading-none"
+                  className="text-[var(--color-accent-text)]/60 hover:text-[var(--color-accent-text)] transition-[color,transform] active:scale-[0.96] leading-none"
                   title={`ลบ ${name}`}
                 >
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -76,7 +76,7 @@ export default function MultiPersonPicker({
         <select
           value=""
           onChange={e => { if (e.target.value) add(e.target.value) }}
-          className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-500"
+          className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text-muted)]"
         >
           <option value="">{placeholder}</option>
           {available.map(p => (
@@ -86,7 +86,7 @@ export default function MultiPersonPicker({
       )}
 
       {selectedIds.length === 0 && available.length === 0 && (
-        <p className="text-xs text-slate-400">ไม่มีรายชื่อที่เพิ่มได้อีก</p>
+        <p className="text-xs text-[var(--color-text-faint)]">ไม่มีรายชื่อที่เพิ่มได้อีก</p>
       )}
     </div>
   )
