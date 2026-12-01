@@ -10,6 +10,7 @@ import SearchInput from './SearchInput'
 import { TableSkeleton, EmptyState, todayStr } from './TableState'
 import StatusSelect from './StatusSelect'
 import InlinePersonPicker, { type ProfileOption } from './InlinePersonPicker'
+import InlineMultiPersonPicker from './InlineMultiPersonPicker'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
 import ContentAssets, { type ContentAsset } from './ContentAssets'
@@ -435,6 +436,18 @@ export default function Contents() {
     }
   }
 
+  // ── Inline update extra assignees ─────────────────────────
+  async function updateExtraAssignees(id: number, extra_assignee_ids: string[], extra_assignees: string[]) {
+    const { error } = await supabase.from('contents').update({
+      extra_assignee_ids,
+      extra_assignees,
+    }).eq('id', id)
+    if (error) { showToast(error.message, 'error'); return }
+    setContents(prev => prev.map(c =>
+      c.id === id ? { ...c, extra_assignee_ids, extra_assignees } as any : c,
+    ))
+  }
+
   // ── Inline approve — only callable by the content's approver or extra_approvers ──
   async function approveContent(c: any) {
     const today = new Date().toISOString().split('T')[0]
@@ -693,19 +706,16 @@ export default function Contents() {
                       </td>
                       <td className={`${tdCls} whitespace-nowrap`}>
                         <div className="flex flex-col gap-1">
-                          <InlinePersonPicker value={c.assigned_to_id || ''} display={c.assigned_to || ''}
-                            profiles={profileOptions} disabled={!canUpdate}
-                            onChange={(id, name) => updateAssignee(c.id, id, name)} />
-                          {/* Extra assignees — read-only chips */}
-                          {((c as any).extra_assignees || []).length > 0 && (
-                            <div className="flex flex-wrap gap-1">
-                              {((c as any).extra_assignees as string[]).map((name: string, i: number) => (
-                                <span key={i} className="text-[10px] bg-indigo-50 text-indigo-600 border border-indigo-100 px-1.5 py-0.5 rounded-md font-medium">
-                                  +{name}
-                                </span>
-                              ))}
-                            </div>
-                          )}
+                          <InlineMultiPersonPicker
+                            primaryId={c.assigned_to_id || ''}
+                            primaryName={c.assigned_to || ''}
+                            selectedIds={(c as any).extra_assignee_ids || []}
+                            selectedNames={(c as any).extra_assignees || []}
+                            profiles={profileOptions}
+                            disabled={!canUpdate}
+                            onChange={(ids, names) => updateExtraAssignees(c.id, ids, names)}
+                            placeholder="มอบหมาย"
+                          />
                         </div>
                       </td>
                       <td className={`${tdCls} text-xs text-slate-500`}>
