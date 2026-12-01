@@ -8,6 +8,22 @@ import { Eye, EyeOff, Mail, Lock, User, ArrowRight, CheckCircle } from 'lucide-r
 // ─── Types ────────────────────────────────────────────────────────────────────
 type BrandState = { name: string; tagline: string; logo: string }
 
+// ── BrandMark — module-level component (fix #6: was re-created on every render)
+function BrandMark({ brand, size = 'md' }: { brand: BrandState; size?: 'md' | 'lg' }) {
+  const cls = size === 'lg' ? 'size-16 text-xl' : 'size-11 text-lg'
+  return (
+    <div
+      className={`${cls} rounded-[var(--radius-lg)] flex items-center justify-center mx-auto font-bold text-white font-ibm overflow-hidden`}
+      style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
+    >
+      {brand.logo
+        ? <img src={brand.logo} alt={brand.name} className="w-full h-full object-contain" />
+        : brand.name[0]?.toUpperCase() || 'N'
+      }
+    </div>
+  )
+}
+
 const TEST_ACCOUNTS = [
   {
     label: 'Admin',
@@ -54,11 +70,13 @@ export default function LoginPage() {
   const router = useRouter()
   const supabase = createClient()
 
+  const [mounted, setMounted]       = useState(false)  // suppress SSR mismatch
   const [mode, setMode]             = useState<Mode>('login')
   const [email, setEmail]           = useState('admin@nexo.dev')
   const [password, setPassword]     = useState('nexo1234')
   const [name, setName]             = useState('')
   const [error, setError]           = useState('')
+  const [successMsg, setSuccessMsg] = useState('')
   const [loading, setLoading]       = useState(false)
   const [checking, setChecking]     = useState(true)
   const [showPassword, setShowPassword] = useState(false)
@@ -70,6 +88,7 @@ export default function LoginPage() {
 
   // Load brand settings from app_settings (no auth required — public read)
   useEffect(() => {
+    setMounted(true)
     async function loadBrand() {
       const { data } = await supabase
         .from('app_settings')
@@ -112,6 +131,7 @@ export default function LoginPage() {
   function switchMode(next: Mode) {
     setMode(next)
     setError('')
+    setSuccessMsg('')
     if (next === 'login') setPassword('nexo1234')
     else setPassword('')
   }
@@ -168,6 +188,7 @@ export default function LoginPage() {
     if (!email) { setError('กรุณากรอกอีเมล'); return }
     setLoading(true)
     setError('')
+    setSuccessMsg('')
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/login`,
     })
@@ -175,23 +196,19 @@ export default function LoginPage() {
     if (error) {
       setError(error.message)
     } else {
-      setError('__success__ส่งลิงก์รีเซ็ตรหัสผ่านไปที่อีเมลของคุณแล้ว กรุณาตรวจสอบกล่องจดหมาย')
+      // fix #2: use successMsg instead of encoding into error string
+      setSuccessMsg('ส่งลิงก์รีเซ็ตรหัสผ่านไปที่อีเมลของคุณแล้ว กรุณาตรวจสอบกล่องจดหมาย')
     }
   }
 
   // ── Loading ───────────────────────────────────────────────────
+  // Before client mounts, return null to avoid SSR/client className mismatch
+  if (!mounted) return null
+
   if (checking) return (
     <div className="min-h-dvh flex items-center justify-center bg-[var(--color-canvas)]">
       <div className="flex flex-col items-center gap-4">
-        <div
-          className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center font-bold text-white text-lg font-ibm overflow-hidden"
-          style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
-        >
-          {brand.logo
-            ? <img src={brand.logo} alt="logo" className="w-full h-full object-contain" />
-            : 'N'
-          }
-        </div>
+        <BrandMark brand={brand} />
         <div
           className="size-5 border-2 border-t-transparent rounded-full animate-spin"
           style={{ borderColor: 'var(--color-accent)', borderTopColor: 'transparent' }}
@@ -200,21 +217,7 @@ export default function LoginPage() {
     </div>
   )
 
-  // Reusable brand mark — logo if set, else letter N
-  function BrandMark({ size = 'md' }: { size?: 'md' | 'lg' }) {
-    const cls = size === 'lg' ? 'size-16 text-xl' : 'size-11 text-lg'
-    return (
-      <div
-        className={`${cls} rounded-[var(--radius-lg)] flex items-center justify-center mx-auto font-bold text-white font-ibm overflow-hidden`}
-        style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
-      >
-        {brand.logo
-          ? <img src={brand.logo} alt={brand.name} className="w-full h-full object-contain" />
-          : brand.name[0]?.toUpperCase() || 'N'
-        }
-      </div>
-    )
-  }
+  // Reusable brand mark — now a module-level component above, BrandMark({ brand, size })
 
   // ── Registered success ────────────────────────────────────────
   if (mode === 'registered') {
@@ -239,10 +242,19 @@ export default function LoginPage() {
             </ol>
           </div>
           <button
-            onClick={() => {
-              void supabase.auth.signInWithPassword({ email, password }).then(() => {
+            onClick={async () => {
+              // fix #5: handle email confirmation enabled — show error instead of silent fail
+              const { error } = await supabase.auth.signInWithPassword({ email, password })
+              if (error) {
+                if (error.message.toLowerCase().includes('email') || error.message.toLowerCase().includes('confirm')) {
+                  setMode('login')
+                  setError('กรุณายืนยันอีเมลของคุณก่อนเข้าสู่ระบบ')
+                } else {
+                  router.replace('/pending')
+                }
+              } else {
                 router.replace('/pending')
-              }).catch(() => router.replace('/login'))
+              }
             }}
             className="w-full text-white py-3 rounded-[var(--radius-md)] text-[13px] font-semibold flex items-center justify-center gap-2 mb-3 active:scale-[0.97] transition-[transform,opacity] duration-150"
             style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 2px 12px var(--color-accent-ring)' }}
@@ -263,22 +275,22 @@ export default function LoginPage() {
 
   // ── Forgot password ───────────────────────────────────────────
   if (mode === 'forgot') {
-    const isSent = error.startsWith('__success__')
     return (
       <div className="min-h-dvh flex items-center justify-center px-4 bg-[var(--color-canvas)]">
         <div className="w-full max-w-sm animate-[fade-up_300ms_var(--ease-out)_both]">
           {/* Brand mark */}
           <div className="text-center mb-10">
-            <BrandMark />
+            <BrandMark brand={brand} />
             <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm mt-5">รีเซ็ตรหัสผ่าน</h1>
             <p className="text-[13px] text-[var(--color-text-muted)] mt-1.5">ระบุอีเมลที่ใช้สมัคร เราจะส่งลิงก์ให้</p>
           </div>
 
-          {isSent ? (
+          {successMsg ? (
+            // fix #2: render successMsg state directly — no string prefix hack
             <div className="bg-[var(--color-success-soft)] border border-[var(--color-success-soft)] rounded-[var(--radius-lg)] px-5 py-6 text-center">
               <CheckCircle className="text-[var(--color-success)] mx-auto mb-3" size={26} strokeWidth={1.5} />
               <p className="text-[13px] font-semibold text-[var(--color-success)] mb-1">ส่งลิงก์แล้ว!</p>
-              <p className="text-xs text-[var(--color-success)]">{error.replace('__success__', '')}</p>
+              <p className="text-xs text-[var(--color-success)]">{successMsg}</p>
             </div>
           ) : (
             <form onSubmit={handleForgot} className="space-y-5">
@@ -293,7 +305,7 @@ export default function LoginPage() {
                   />
                 </div>
               </div>
-              {error && !error.startsWith('__success__') && (
+              {error && (
                 <p className="text-[12px] text-[var(--color-danger)] bg-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5">{error}</p>
               )}
               <button
@@ -330,10 +342,10 @@ export default function LoginPage() {
     <div className="min-h-dvh flex items-center justify-center bg-[var(--color-canvas)] px-5 py-10">
         <div className="w-full max-w-[380px] animate-[fade-up_300ms_var(--ease-out)_both]">
 
-          {/* Brand mark */}
+          {/* Brand mark — fix #3: was <h1>, changed to <p> to avoid duplicate h1 */}
           <div className="text-center mb-10">
-            <BrandMark />
-            <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm mt-4">{brand.name}</h1>
+            <BrandMark brand={brand} />
+            <p className="text-xl font-semibold text-[var(--color-text)] font-ibm mt-4">{brand.name}</p>
           </div>
 
           {/* Heading */}
@@ -403,8 +415,8 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Form — fix #3: key forces re-mount + fade-up animation on mode switch */}
+          <form key={mode} onSubmit={handleSubmit} className="space-y-4 animate-[fade-up_200ms_var(--ease-out)_both]">
             {/* Name — register only */}
             {isRegister && (
               <div className="space-y-1.5">
@@ -450,7 +462,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[var(--color-text-faint)] hover:text-[var(--color-accent)] active:scale-[0.90] transition-[color,transform] duration-150"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[var(--color-text-faint)] hover:text-[var(--color-accent)] active:scale-95 transition-[color,transform] duration-150"
                 >
                   {showPassword ? <EyeOff size={14} strokeWidth={1.5} /> : <Eye size={14} strokeWidth={1.5} />}
                 </button>
@@ -460,23 +472,13 @@ export default function LoginPage() {
               )}
             </div>
 
-            {/* Register note */}
-            {isRegister && (
-              <div className="bg-[var(--color-info-soft)] rounded-[var(--radius-md)] px-3.5 py-3 text-[12px] text-[var(--color-info)]">
-                <p className="font-semibold font-ibm mb-0.5">หมายเหตุ</p>
-                <p className="leading-relaxed">หลังสมัครสำเร็จ บัญชีจะอยู่ในสถานะ "รอการอนุมัติ"</p>
-              </div>
-            )}
+            {/* fix #4: removed duplicate register note — info already shown on registered screen */}
 
             {/* Error */}
             {error && (
-              <div className={`rounded-[var(--radius-md)] px-3.5 py-3 text-[12px] flex items-start gap-2 ${
-                error.startsWith('__success__')
-                  ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
-                  : 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'
-              }`}>
-                <span className="shrink-0 font-bold mt-px">{error.startsWith('__success__') ? '✓' : '!'}</span>
-                <span className="leading-relaxed">{error.startsWith('__success__') ? error.replace('__success__', '') : error}</span>
+              <div className="bg-[var(--color-danger-soft)] text-[var(--color-danger)] rounded-[var(--radius-md)] px-3.5 py-3 text-[12px] flex items-start gap-2">
+                <span className="shrink-0 font-bold mt-px">!</span>
+                <span className="leading-relaxed">{error}</span>
               </div>
             )}
 
