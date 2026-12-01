@@ -1,51 +1,218 @@
 @import "tailwindcss";
 
+  /* ─── Custom easing curves (Emil Kowalski) ─────────────────────────────────── */
 :root {
+  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);  /* subtle bounce for playful elements */
+
+  /* ─── Typography ───────────────────────────────────────────────────────── */
   --font-sarabun: 'Sarabun', sans-serif;
 
-  /* Warm, friendly color system */
-  --color-canvas: #f8f9fb;
-  --color-surface: #ffffff;
-  --color-border: #eef0f5;
-  --color-border-soft: #f5f6f9;
+  /* ─── Minimal-cute palette — warm rose + soft neutral ─────────────────── */
+  /* Canvas & surfaces */
+  --color-canvas:       oklch(97.5% 0.006 15);    /* warm off-white, hint of rose */
+  --color-surface:      oklch(99.5% 0.003 15);    /* near-white */
+  --color-surface-raised: oklch(100% 0 0);        /* pure white for elevated cards */
 
-  /* Accent — indigo primary */
-  --color-accent: #6366f1;
-  --color-accent-soft: #eef2ff;
-  --color-accent-text: #4f46e5;
+  /* Borders */
+  --color-border:       oklch(91% 0.008 15);      /* warm light border */
+  --color-border-soft:  oklch(95% 0.005 15);      /* barely-there separator */
+
+  /* Text */
+  --color-text:         oklch(22% 0.012 260);     /* warm near-black */
+  --color-text-muted:   oklch(55% 0.015 260);     /* mid-tone secondary */
+  --color-text-faint:   oklch(72% 0.010 260);     /* labels, placeholders */
+
+  /* Accent — dusty rose-pink (primary brand) */
+  --color-accent:       oklch(62% 0.18 10);       /* rose-pink */
+  --color-accent-hover: oklch(58% 0.19 10);       /* slightly deeper on hover */
+  --color-accent-soft:  oklch(96% 0.04 10);       /* tinted bg for active states */
+  --color-accent-text:  oklch(52% 0.18 10);       /* text on white bg */
+  --color-accent-ring:  oklch(62% 0.18 10 / 0.3); /* focus ring */
+
+  /* Semantic status palette — softer, coordinated */
+  --color-success:      oklch(60% 0.14 160);
+  --color-success-soft: oklch(96% 0.04 160);
+  --color-warning:      oklch(72% 0.15 60);
+  --color-warning-soft: oklch(97% 0.04 60);
+  --color-info:         oklch(60% 0.14 240);
+  --color-info-soft:    oklch(96% 0.04 240);
+  --color-danger:       oklch(58% 0.20 25);
+  --color-danger-soft:  oklch(97% 0.05 25);
+
+  /* Shadow system */
+  --shadow-xs: 0 1px 2px oklch(0% 0 0 / 0.04);
+  --shadow-sm: 0 1px 3px oklch(0% 0 0 / 0.06), 0 1px 2px oklch(0% 0 0 / 0.04);
+  --shadow-md: 0 4px 8px oklch(0% 0 0 / 0.06), 0 2px 4px oklch(0% 0 0 / 0.04);
+  --shadow-lg: 0 8px 24px oklch(0% 0 0 / 0.08), 0 2px 6px oklch(0% 0 0 / 0.04);
 }
 
+/* ─── Base ─────────────────────────────────────────────────────────────────── */
 * {
   box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   font-family: var(--font-sarabun), sans-serif;
   background-color: var(--color-canvas);
+  color: var(--color-text);
 }
 
-/* Smooth scrollbar for friendlier feel */
+/* ─── Tailwind theme tokens ────────────────────────────────────────────────── */
+@theme {
+  --color-canvas:         oklch(97.5% 0.006 15);
+  --color-surface:        oklch(99.5% 0.003 15);
+  --color-border:         oklch(91% 0.008 15);
+  --color-border-soft:    oklch(95% 0.005 15);
+  --color-accent:         oklch(62% 0.18 10);
+  --color-accent-soft:    oklch(96% 0.04 10);
+  --color-accent-text:    oklch(52% 0.18 10);
+
+  /* Stagger keyframe animation tokens */
+  --animate-fade-up: fade-up 280ms var(--ease-out) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+/* ─── Stagger utility classes ──────────────────────────────────────────────── */
+/* Apply .stagger-item to list children — stagger via CSS nth-child */
+.stagger-item {
+  opacity: 0;
+  animation: fade-up 280ms var(--ease-out) both;
+}
+.stagger-item:nth-child(1)  { animation-delay:   0ms; }
+.stagger-item:nth-child(2)  { animation-delay:  40ms; }
+.stagger-item:nth-child(3)  { animation-delay:  70ms; }
+.stagger-item:nth-child(4)  { animation-delay:  95ms; }
+.stagger-item:nth-child(5)  { animation-delay: 115ms; }
+.stagger-item:nth-child(6)  { animation-delay: 130ms; }
+.stagger-item:nth-child(7)  { animation-delay: 142ms; }
+.stagger-item:nth-child(8)  { animation-delay: 152ms; }
+.stagger-item:nth-child(9)  { animation-delay: 160ms; }
+.stagger-item:nth-child(10) { animation-delay: 166ms; }
+.stagger-item:nth-child(n+11) { animation-delay: 170ms; }
+
+/* KPI / summary cards stagger */
+.stagger-card {
+  opacity: 0;
+  animation: fade-up 320ms var(--ease-out) both;
+}
+.stagger-card:nth-child(1) { animation-delay:   0ms; }
+.stagger-card:nth-child(2) { animation-delay:  60ms; }
+.stagger-card:nth-child(3) { animation-delay: 110ms; }
+.stagger-card:nth-child(4) { animation-delay: 150ms; }
+.stagger-card:nth-child(n+5) { animation-delay: 180ms; }
+
+/* Sidebar nav items stagger on mount */
+.nav-stagger {
+  opacity: 0;
+  animation: slide-in-right 220ms var(--ease-out) both;
+}
+.nav-stagger:nth-child(1) { animation-delay:  30ms; }
+.nav-stagger:nth-child(2) { animation-delay:  65ms; }
+.nav-stagger:nth-child(3) { animation-delay:  95ms; }
+.nav-stagger:nth-child(4) { animation-delay: 120ms; }
+.nav-stagger:nth-child(5) { animation-delay: 140ms; }
+.nav-stagger:nth-child(n+6) { animation-delay: 155ms; }
+
+/* Page content entrance */
+.page-enter {
+  animation: fade-up 300ms var(--ease-out) both;
+}
+
+/* Modal / panel scale-in */
+.modal-enter {
+  animation: scale-in 220ms var(--ease-out) both;
+}
+
+/* ─── Reduced motion — keep opacity, strip movement ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .stagger-item,
+  .stagger-card,
+  .nav-stagger,
+  .page-enter,
+  .modal-enter {
+    animation: fade-in 160ms ease both;
+  }
+}
+
+/* ─── Interactive element press feedback ───────────────────────────────────── */
+/* Buttons, links, pills — scale on press */
+@media (hover: hover) and (pointer: fine) {
+  .press-scale:hover {
+    transform: scale(1.015);
+  }
+}
+.press-scale:active {
+  transform: scale(0.96);
+  transition: transform 100ms var(--ease-out);
+}
+
+/* ─── Scrollbar ────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d5e0;
-  border-radius: 8px;
+  background: oklch(85% 0.010 15);
+  border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b0b6c8;
+  background: oklch(75% 0.015 15);
 }
 
-/* Table — clean dividers, no double borders */
+/* ─── Table ────────────────────────────────────────────────────────────────── */
 table {
   border-collapse: collapse;
 }
 
-/* Page content area smooth transition */
+/* ─── Page content area transition (sidebar collapse) ─────────────────────── */
 main {
-  transition: padding-left 0.2s ease-in-out;
+  transition: padding-left 0.2s var(--ease-out);
 }

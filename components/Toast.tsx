@@ -19,7 +19,6 @@ export function showToast(message: string, type: ToastType = 'success') {
   _listeners.forEach(fn => fn(toast))
 }
 
-// Drop-in portal — place once inside AppLayout above <main>.
 export function ToastContainer() {
   const [toasts, setToasts] = useState<ToastMessage[]>([])
 
@@ -42,11 +41,18 @@ export function ToastContainer() {
       {toasts.map(t => (
         <div
           key={t.id}
-          className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium
-            pointer-events-auto animate-in slide-in-from-bottom-2 fade-in duration-200
-            ${t.type === 'success' ? 'bg-emerald-600 text-white'
-              : t.type === 'error' ? 'bg-red-600 text-white'
-              : 'bg-white text-slate-900 border border-slate-100'}`}
+          className="flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-medium pointer-events-auto"
+          style={{
+            animation: 'toastIn 0.28s cubic-bezier(0.23,1,0.32,1) both',
+            boxShadow: '0 8px 24px oklch(0% 0 0 / 0.12), 0 2px 6px oklch(0% 0 0 / 0.06)',
+            background: t.type === 'success'
+              ? 'var(--color-success)'
+              : t.type === 'error'
+              ? 'var(--color-danger)'
+              : 'var(--color-surface-raised)',
+            color: t.type === 'info' ? 'var(--color-text)' : 'white',
+            border: t.type === 'info' ? '1px solid var(--color-border-soft)' : 'none',
+          }}
         >
           {t.type === 'success' && (
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -61,6 +67,19 @@ export function ToastContainer() {
           {t.message}
         </div>
       ))}
+
+      <style>{`
+        @keyframes toastIn {
+          from { opacity: 0; transform: translateY(8px) scale(0.97); }
+          to   { opacity: 1; transform: translateY(0)   scale(1);    }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          @keyframes toastIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+          }
+        }
+      `}</style>
     </div>
   )
 }

@@ -1,69 +1,102 @@
 /**
- * Shared UI class constants — keeps styling consistent across all components.
- * Import what you need: import { inputCls, selectCls, ... } from '@/lib/cx'
+ * Shared UI class constants — single source of truth for all components.
+ * Palette: warm off-white canvas + dusty rose accent (minimal-cute).
+ * Motion: press scale (active:scale-[0.96]) on interactive elements.
  */
 
 // ── Form inputs ─────────────────────────────────────────────────────────────
 export const inputCls =
-  'w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-400 bg-white'
+  'w-full border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm ' +
+  'focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:border-[var(--color-accent)] ' +
+  'placeholder:text-[var(--color-text-faint)] bg-white ' +
+  'transition-shadow duration-150'
 
 export const selectCls =
-  'w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white'
+  'w-full border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm ' +
+  'focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:border-[var(--color-accent)] ' +
+  'bg-white transition-shadow duration-150'
 
 export const textareaCls =
-  'w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-400 bg-white resize-none'
+  'w-full border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm ' +
+  'focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:border-[var(--color-accent)] ' +
+  'placeholder:text-[var(--color-text-faint)] bg-white resize-none ' +
+  'transition-shadow duration-150'
 
 // ── Table ────────────────────────────────────────────────────────────────────
-/** Default table header cell */
+/** Default table header cell — quiet, not shouting */
 export const thCls =
-  'text-left px-4 py-3 text-[11px] font-semibold text-slate-400 whitespace-nowrap uppercase tracking-wide'
+  'text-left px-4 py-3 text-[11px] font-medium text-[var(--color-text-faint)] whitespace-nowrap'
 
-/** Right-aligned table header cell (numbers, amounts) */
+/** Right-aligned table header cell */
 export const thRightCls =
-  'text-right px-4 py-3 text-[11px] font-semibold text-slate-400 whitespace-nowrap uppercase tracking-wide'
+  'text-right px-4 py-3 text-[11px] font-medium text-[var(--color-text-faint)] whitespace-nowrap'
 
 /** Default table data cell */
-export const tdCls = 'px-4 py-3.5'
+export const tdCls = 'px-4 py-3'
 
 /** Right-aligned table data cell */
-export const tdRightCls = 'px-4 py-3.5 text-right tabular-nums'
+export const tdRightCls = 'px-4 py-3 text-right tabular-nums'
 
-// ── Summary cards ────────────────────────────────────────────────────────────
+// ── Summary / KPI cards ──────────────────────────────────────────────────────
 export const cardCls =
-  'bg-white rounded-2xl border border-slate-100 p-5 shadow-sm'
+  'bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 ' +
+  'shadow-[var(--shadow-sm)]'
 
 // ── Buttons ──────────────────────────────────────────────────────────────────
-/** Primary action button */
+/** Primary action — rose accent, press scale */
 export const btnPrimary =
-  'flex items-center gap-2 bg-indigo-600 text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-indigo-500 active:bg-indigo-700 transition-colors shadow-sm'
+  'inline-flex items-center gap-2 ' +
+  'bg-[var(--color-accent)] text-white px-4 py-2.5 rounded-xl text-sm font-medium ' +
+  'hover:bg-[var(--color-accent-hover)] active:scale-[0.96] ' +
+  'transition-[transform,background-color,box-shadow] duration-150 ' +
+  'shadow-[var(--shadow-xs)] ' +
+  'select-none'
 
-/** Secondary / ghost button — min-h-[36px] on mobile for comfortable tap target */
+/** Secondary / ghost button */
 export const btnSecondary =
-  'flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded-lg transition-colors'
+  'inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium ' +
+  'text-[var(--color-text-muted)] bg-white border border-[var(--color-border)] ' +
+  'hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] ' +
+  'active:scale-[0.96] rounded-lg ' +
+  'transition-[transform,background-color,border-color] duration-150 ' +
+  'select-none'
 
-/** Destructive ghost button — min-h-[36px] on mobile for comfortable tap target */
+/** Destructive ghost button */
 export const btnDanger =
-  'flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium text-slate-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-transparent rounded-lg transition-colors'
+  'inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium ' +
+  'text-[var(--color-text-faint)] border border-transparent ' +
+  'hover:bg-[var(--color-danger-soft)] hover:text-[var(--color-danger)] hover:border-[var(--color-danger-soft)] ' +
+  'active:scale-[0.96] rounded-lg ' +
+  'transition-[transform,background-color,color,border-color] duration-150 ' +
+  'select-none'
 
 // ── Filter pill ──────────────────────────────────────────────────────────────
 export const pillActive =
-  'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors border bg-indigo-600 text-white border-indigo-600'
+  'px-3.5 py-1.5 rounded-lg text-sm font-medium ' +
+  'bg-[var(--color-accent)] text-white border border-[var(--color-accent)] ' +
+  'active:scale-[0.96] transition-[transform,background-color] duration-150 ' +
+  'select-none'
 
 export const pillInactive =
-  'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors border bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'
+  'px-3.5 py-1.5 rounded-lg text-sm font-medium ' +
+  'bg-white border border-[var(--color-border)] text-[var(--color-text-muted)] ' +
+  'hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] ' +
+  'active:scale-[0.96] transition-[transform,background-color,border-color] duration-150 ' +
+  'select-none'
 
 // ── Table container ──────────────────────────────────────────────────────────
 export const tableWrapCls =
-  'bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm'
+  'bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] ' +
+  'overflow-hidden shadow-[var(--shadow-sm)]'
 
 // ── Page section header ──────────────────────────────────────────────────────
 export const sectionLabelCls =
-  'text-[11px] font-semibold text-slate-400 uppercase tracking-widest'
+  'text-[11px] font-medium text-[var(--color-text-faint)] uppercase tracking-wide'
 
 // ── Mobile-safe page padding ──────────────────────────────────────────────────
-/** Use instead of p-6 for top-level page wrapper */
 export const pagePadCls = 'p-4 md:p-6 space-y-4 md:space-y-5'
 
-// ── Mobile card — used as row replacement on small screens ────────────────────
+// ── Mobile card ───────────────────────────────────────────────────────────────
 export const mobileCardCls =
-  'bg-white rounded-2xl border border-slate-100 p-4 shadow-sm'
+  'bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-4 ' +
+  'shadow-[var(--shadow-sm)]'
