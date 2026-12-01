@@ -119,7 +119,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
     if (error || !data) { router.replace('/pending'); return }
     if (data.approval_status !== 'approved') { router.replace('/pending'); return }
-
     setProfile(data as Profile)
     setLoading(false)
 
@@ -150,7 +149,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event: AuthChangeEvent, session: Session | null) => {
-        if (event === 'SIGNED_OUT' || !session?.user) { router.replace('/login'); return }
+        if (event === 'SIGNED_OUT' || !session?.user) {
+          // Reset the guard so the next login attempt in this tab can run init()
+          initializing.current = false
+          router.replace('/login')
+          return
+        }
         if (event === 'TOKEN_REFRESHED') { initializing.current = false; init(session.user) }
       },
     )

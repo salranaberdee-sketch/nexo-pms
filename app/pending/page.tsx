@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase'
+import { createClient, resetClient } from '@/lib/supabase'
 
 // Pending approval page — shown when a logged-in user has not yet been approved.
 // Polls every 15s and redirects automatically once approved.
@@ -53,6 +53,7 @@ export default function PendingPage() {
 
   async function signOut() {
     setSigningOut(true)
+    resetClient()
     await supabase.auth.signOut()
     router.replace('/login')
   }

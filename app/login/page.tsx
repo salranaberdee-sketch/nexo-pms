@@ -103,6 +103,8 @@ export default function LoginPage() {
       .select('approval_status')
       .eq('id', data.user.id)
       .single()
+    // Reset loading before navigate — prevents spinner stuck if navigation is slow
+    setLoading(false)
     if (profile?.approval_status === 'approved') {
       router.replace('/dashboard')
     } else {
