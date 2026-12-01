@@ -285,70 +285,11 @@ export default function LoginPage() {
   const handleSubmit = isRegister ? handleRegister : handleLogin
 
   return (
-    <div className="min-h-dvh flex bg-[var(--color-canvas)]">
-
-      {/* ── Left panel — decorative (desktop only) ── */}
-      <div
-        className="hidden lg:flex flex-col justify-between w-[420px] shrink-0 p-10 relative overflow-hidden"
-        style={{ background: 'var(--color-text)' }}
-      >
-        {/* Subtle texture overlay — faint grid */}
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(0deg,transparent,transparent 39px,white 39px,white 40px),' +
-              'repeating-linear-gradient(90deg,transparent,transparent 39px,white 39px,white 40px)',
-          }}
-        />
-
-        {/* Top: logo + brand */}
-        <div className="relative z-10">
-          <div
-            className="size-10 rounded-[var(--radius-md)] flex items-center justify-center font-bold text-white text-base font-ibm mb-6"
-            style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
-          >
-            N
-          </div>
-          <h2 className="text-2xl font-semibold text-white font-ibm leading-tight">
-            Nexo PMS
-          </h2>
-          <p className="text-[13px] text-white/50 mt-2 leading-relaxed">
-            จัดการสินค้า, Content, Ads<br />และยอดขาย ในที่เดียว
-          </p>
-        </div>
-
-        {/* Middle: feature list */}
-        <div className="relative z-10 space-y-4">
-          {[
-            { icon: '📦', label: 'Products', desc: 'ติดตามสถานะสินค้าทุกชิ้น' },
-            { icon: '📝', label: 'Content', desc: 'Pipeline ตั้งแต่ผลิตถึงโพสต์' },
-            { icon: '📊', label: 'Ads & Sales', desc: 'วัดผล ROI และยอดขายจริง' },
-          ].map(({ icon, label, desc }) => (
-            <div key={label} className="flex items-center gap-3">
-              <div className="size-9 rounded-[var(--radius-md)] bg-white/8 flex items-center justify-center text-base shrink-0">
-                {icon}
-              </div>
-              <div>
-                <p className="text-[13px] font-semibold text-white/90 font-ibm leading-none">{label}</p>
-                <p className="text-[11px] text-white/40 mt-0.5">{desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom: caption */}
-        <p className="relative z-10 text-[11px] text-white/25">
-          © 2025 Nexo PMS — Internal tool
-        </p>
-      </div>
-
-      {/* ── Right panel — form ── */}
-      <div className="flex-1 flex items-center justify-center px-5 py-10">
+    <div className="min-h-dvh flex items-center justify-center bg-[var(--color-canvas)] px-5 py-10">
         <div className="w-full max-w-[380px] animate-[fade-up_300ms_var(--ease-out)_both]">
 
-          {/* Mobile brand mark */}
-          <div className="lg:hidden text-center mb-10">
+          {/* Brand mark */}
+          <div className="text-center mb-10">
             <div
               className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center mx-auto mb-4 font-bold text-white text-lg font-ibm"
               style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
@@ -358,8 +299,8 @@ export default function LoginPage() {
             <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm">Nexo PMS</h1>
           </div>
 
-          {/* Desktop heading */}
-          <div className="hidden lg:block mb-8">
+          {/* Heading */}
+          <div className="mb-8">
             <h1 className="text-[22px] font-semibold text-[var(--color-text)] font-ibm leading-tight">
               {isRegister ? 'สร้างบัญชีใหม่' : 'ยินดีต้อนรับ'}
             </h1>
@@ -531,7 +472,6 @@ export default function LoginPage() {
             )}
           </form>
         </div>
-      </div>
     </div>
   )
 }
