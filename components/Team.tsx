@@ -226,8 +226,9 @@ export default function Team() {
 
       {/* Header */}
       <div>
-        <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">จัดการสมาชิก</h1>
-        <p className="text-sm text-[var(--color-text-faint)] mt-0.5">อนุมัติ ปฏิเสธ และกำหนดบทบาทของผู้ใช้ในระบบ</p>
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">จัดการ</p>
+        <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">ทีม</h1>
+        <p className="text-xs text-[var(--color-text-faint)] mt-1">อนุมัติ ปฏิเสธ และกำหนดบทบาทของผู้ใช้</p>
       </div>
 
       {/* ── Summary cards ─────────────────────────────────────── */}

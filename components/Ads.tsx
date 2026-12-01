@@ -293,28 +293,30 @@ export default function Ads() {
   return (
     <div className="p-4 md:p-6 space-y-4 md:space-y-5">
 
-      {/* ── Page header ───────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-2">
+      {/* ── Page header ── */}
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Ads</h1>
-          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ติดตามแคมเปญโฆษณาและ ROI</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">การตลาด</p>
+          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Ads</h1>
         </div>
         {activeTab === 'list' && canInsert && (
-          <button onClick={() => { setAddForm({ ...EMPTY_ADD_FORM }); setAddError(''); setShowAdd(true) }}
-            className={btnPrimary}>
-            <IconPlus />เพิ่มแคมเปญ
-          </button>
+          <div className="shrink-0 mt-0.5">
+            <button onClick={() => { setAddForm({ ...EMPTY_ADD_FORM }); setAddError(''); setShowAdd(true) }}
+              className={btnPrimary}>
+              <IconPlus />เพิ่มแคมเปญ
+            </button>
+          </div>
         )}
       </div>
 
       {/* ── Tabs ───────────────────────────────────────────── */}
       <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
         <button onClick={() => setActiveTab('list')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'list' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
+          className={`px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-[color,border-color] duration-150 ${activeTab === 'list' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           รายการแคมเปญ
         </button>
         <button onClick={() => setActiveTab('settings')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === 'settings' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
+          className={`px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-[color,border-color] duration-150 ${activeTab === 'settings' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           ตั้งค่า
         </button>
       </div>

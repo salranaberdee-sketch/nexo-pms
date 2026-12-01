@@ -582,11 +582,12 @@ export default function MyTasks() {
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">งานของฉัน</h1>
-          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">{me.name} · {me.role}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">งานของฉัน</p>
+          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">งานของฉัน</h1>
+          <p className="text-xs text-[var(--color-text-faint)] mt-1">{me.name} · {me.role}</p>
         </div>
         <button onClick={load}
-          className="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-xl hover:bg-[var(--color-surface)] transition-colors shrink-0">
+          className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] border border-[var(--color-border)] transition-colors shrink-0 mt-0.5">
           <RefreshIcon />
           รีเฟรช
         </button>

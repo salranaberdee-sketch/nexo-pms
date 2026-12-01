@@ -577,18 +577,21 @@ export default function Orders() {
     <div className={pagePadCls}>
 
       {/* ── Header ── */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Orders</h1>
-          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">บันทึกรายการขาย — {orders.length} รายการ</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">ยอดขาย</p>
+          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Orders</h1>
+          <p className="text-xs text-[var(--color-text-faint)] mt-1">{orders.length} รายการ</p>
         </div>
         {activeTab === 'list' && canInsert && (
-          <button
-            onClick={() => { setAddForm({ ...EMPTY_FORM, order_date: TODAY }); setAddError(''); setShowAdd(true) }}
-            className={btnPrimary}
-          >
-            <IconPlus />เพิ่ม Order
-          </button>
+          <div className="shrink-0 mt-0.5">
+            <button
+              onClick={() => { setAddForm({ ...EMPTY_FORM, order_date: TODAY }); setAddError(''); setShowAdd(true) }}
+              className={btnPrimary}
+            >
+              <IconPlus />เพิ่ม Order
+            </button>
+          </div>
         )}
       </div>
 
@@ -596,7 +599,7 @@ export default function Orders() {
       <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
         {(['list', 'settings'] as const).map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
+            className={`px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-[color,border-color] duration-150 ${
               activeTab === tab
                 ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]'
                 : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'

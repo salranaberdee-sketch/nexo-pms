@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, CheckCircle } from 'lucide-react'
 
+// ─── Types ────────────────────────────────────────────────────────────────────
+type BrandState = { name: string; tagline: string; logo: string }
+
 const TEST_ACCOUNTS = [
   {
     label: 'Admin',
@@ -59,6 +62,31 @@ export default function LoginPage() {
   const [loading, setLoading]       = useState(false)
   const [checking, setChecking]     = useState(true)
   const [showPassword, setShowPassword] = useState(false)
+  const [brand, setBrand]           = useState<BrandState>({
+    name: 'Nexo PMS',
+    tagline: 'Product Management System',
+    logo: '',
+  })
+
+  // Load brand settings from app_settings (no auth required — public read)
+  useEffect(() => {
+    async function loadBrand() {
+      const { data } = await supabase
+        .from('app_settings')
+        .select('key, value')
+        .in('key', ['company_name', 'company_tagline', 'company_logo'])
+      if (data) {
+        const map: Record<string, string> = {}
+        for (const row of data) map[row.key] = row.value ?? ''
+        setBrand({
+          name:    map.company_name    || 'Nexo PMS',
+          tagline: map.company_tagline || 'Product Management System',
+          logo:    map.company_logo    || '',
+        })
+      }
+    }
+    loadBrand()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     async function check() {
@@ -156,10 +184,13 @@ export default function LoginPage() {
     <div className="min-h-dvh flex items-center justify-center bg-[var(--color-canvas)]">
       <div className="flex flex-col items-center gap-4">
         <div
-          className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center font-bold text-white text-lg font-ibm"
+          className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center font-bold text-white text-lg font-ibm overflow-hidden"
           style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
         >
-          N
+          {brand.logo
+            ? <img src={brand.logo} alt="logo" className="w-full h-full object-contain" />
+            : 'N'
+          }
         </div>
         <div
           className="size-5 border-2 border-t-transparent rounded-full animate-spin"
@@ -168,6 +199,22 @@ export default function LoginPage() {
       </div>
     </div>
   )
+
+  // Reusable brand mark — logo if set, else letter N
+  function BrandMark({ size = 'md' }: { size?: 'md' | 'lg' }) {
+    const cls = size === 'lg' ? 'size-16 text-xl' : 'size-11 text-lg'
+    return (
+      <div
+        className={`${cls} rounded-[var(--radius-lg)] flex items-center justify-center mx-auto font-bold text-white font-ibm overflow-hidden`}
+        style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
+      >
+        {brand.logo
+          ? <img src={brand.logo} alt={brand.name} className="w-full h-full object-contain" />
+          : brand.name[0]?.toUpperCase() || 'N'
+        }
+      </div>
+    )
+  }
 
   // ── Registered success ────────────────────────────────────────
   if (mode === 'registered') {
@@ -222,13 +269,8 @@ export default function LoginPage() {
         <div className="w-full max-w-sm animate-[fade-up_300ms_var(--ease-out)_both]">
           {/* Brand mark */}
           <div className="text-center mb-10">
-            <div
-              className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center mx-auto mb-5 font-bold text-white text-lg font-ibm"
-              style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
-            >
-              N
-            </div>
-            <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm">รีเซ็ตรหัสผ่าน</h1>
+            <BrandMark />
+            <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm mt-5">รีเซ็ตรหัสผ่าน</h1>
             <p className="text-[13px] text-[var(--color-text-muted)] mt-1.5">ระบุอีเมลที่ใช้สมัคร เราจะส่งลิงก์ให้</p>
           </div>
 
@@ -290,13 +332,8 @@ export default function LoginPage() {
 
           {/* Brand mark */}
           <div className="text-center mb-10">
-            <div
-              className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center mx-auto mb-4 font-bold text-white text-lg font-ibm"
-              style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
-            >
-              N
-            </div>
-            <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm">Nexo PMS</h1>
+            <BrandMark />
+            <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm mt-4">{brand.name}</h1>
           </div>
 
           {/* Heading */}

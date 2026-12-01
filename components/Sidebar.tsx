@@ -26,7 +26,7 @@ export default function Sidebar({
   const pathname  = usePathname()
   const supabase  = createClient()
   const isAdmin   = useIsAdmin()
-  const { companyName, companyTagline } = useSettings()
+  const { companyName, companyTagline, companyLogo } = useSettings()
 
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -122,10 +122,13 @@ export default function Sidebar({
           collapsed ? 'px-3 py-[14px] justify-center' : 'px-4 py-[14px] justify-between'
         }`}>
           <Link href="/dashboard" className="flex items-center gap-3 min-w-0 group/logo">
-            {/* Logo mark — accent square with letter */}
-            <div className="size-8 rounded-[var(--radius-md)] bg-[var(--color-accent)] flex items-center justify-center shrink-0 transition-[transform,box-shadow] duration-150 group-hover/logo:scale-[1.05] group-active/logo:scale-[0.93]"
+            {/* Logo mark — shows uploaded logo or fallback letter */}
+            <div className="size-8 rounded-[var(--radius-md)] bg-[var(--color-accent)] flex items-center justify-center shrink-0 overflow-hidden transition-[transform,box-shadow] duration-150 group-hover/logo:scale-[1.05] group-active/logo:scale-[0.93]"
               style={{ boxShadow: '0 2px 8px var(--color-accent-ring)' }}>
-              <span className="text-white font-bold text-sm leading-none select-none font-ibm">N</span>
+              {companyLogo
+                ? <img src={companyLogo} alt="logo" className="w-full h-full object-contain" />
+                : <span className="text-white font-bold text-sm leading-none select-none font-ibm">N</span>
+              }
             </div>
             {!collapsed && (
               <div className="min-w-0 overflow-hidden">

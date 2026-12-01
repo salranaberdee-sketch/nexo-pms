@@ -747,14 +747,11 @@ export default function Report() {
       {/* ── Page Header ── */}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)] flex items-center gap-2">
-            <IconBarChart2 />
-            Report
-          </h1>
-          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ภาพรวมข้อมูลเชิงลึก · Export · ตั้งเวลาส่ง Email</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">รายงาน</p>
+          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Report</h1>
         </div>
         {activeTab === 'report' && (
-          <div className="flex gap-2 shrink-0 flex-wrap">
+          <div className="flex gap-2 shrink-0 flex-wrap mt-0.5">
             <button onClick={() => setShowExportPanel(v => !v)} className={btnSecondary}>
               <IconDownload />
               Export / ส่ง Email

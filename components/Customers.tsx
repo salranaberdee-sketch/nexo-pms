@@ -362,15 +362,18 @@ export default function Customers() {
     <div className={pagePadCls}>
 
       {/* Header */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">ลูกค้า / ผู้ป่วย</h1>
-          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ทะเบียนผู้ป่วย — {customers.length} ราย</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">ยอดขาย</p>
+          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">ลูกค้า</h1>
+          <p className="text-xs text-[var(--color-text-faint)] mt-1">{customers.length} ราย</p>
         </div>
         {canInsert && (
-          <button onClick={() => { setAddForm({ ...EMPTY_FORM }); setAddError(''); setShowAdd(true) }} className={btnPrimary}>
-            <IconPlus />เพิ่มผู้ป่วย
-          </button>
+          <div className="shrink-0 mt-0.5">
+            <button onClick={() => { setAddForm({ ...EMPTY_FORM }); setAddError(''); setShowAdd(true) }} className={btnPrimary}>
+              <IconPlus />เพิ่มผู้ป่วย
+            </button>
+          </div>
         )}
       </div>
 

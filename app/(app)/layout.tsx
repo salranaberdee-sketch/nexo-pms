@@ -50,7 +50,7 @@ function BottomNav({ myTaskCount, pendingCount }: {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--color-surface-raised)] border-t border-[var(--color-border-soft)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--color-surface-raised)] border-t border-[var(--color-border)]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="flex">
@@ -65,25 +65,25 @@ function BottomNav({ myTaskCount, pendingCount }: {
               key={path}
               href={path}
               prefetch={true}
-              className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 relative
-                active:scale-[0.92] transition-[transform,color] duration-150
+              className={`flex-1 flex flex-col items-center justify-center py-2.5 gap-0.5 relative
+                active:scale-[0.90] transition-[transform,color] duration-150
                 ${active ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-text-faint)]'}`}
             >
+              {/* Active top bar */}
+              {active && (
+                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2px] bg-[var(--color-accent)] rounded-b-full" />
+              )}
               <span className="relative">
-                <Icon size={22} />
+                <Icon size={20} />
                 {badge > 0 && (
                   <span className="absolute -top-1.5 -right-1.5 size-3.5 bg-[var(--color-accent)] text-white text-[8px] font-bold rounded-full flex items-center justify-center tabular-nums">
                     {badge > 9 ? '9+' : badge}
                   </span>
                 )}
               </span>
-              <span className={`text-[10px] font-medium leading-none ${active ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-text-faint)]'}`}>
+              <span className={`text-[9px] font-semibold leading-none font-ibm tracking-wide ${active ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-text-faint)]'}`}>
                 {label}
               </span>
-              {/* Active indicator dot */}
-              {active && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-[var(--color-accent)] rounded-b-full" />
-              )}
             </Link>
           )
         })}

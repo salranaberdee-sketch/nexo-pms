@@ -514,17 +514,19 @@ export default function Contents() {
   return (
     <div className="p-4 md:p-6 space-y-4 md:space-y-5">
 
-      {/* ── Page header ───────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-2">
+      {/* ── Page header ── */}
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Content</h1>
-          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ติดตามสถานะการผลิต Content ทุกชิ้น</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">Content</p>
+          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Content Pipeline</h1>
         </div>
         {activeTab === 'list' && canInsert && (
-          <button onClick={() => { setAddForm({ ...EMPTY_ADD_FORM }); setAddError(''); setShowAdd(true) }}
-            className={btnPrimary}>
-            <IconPlus />เพิ่ม Content
-          </button>
+          <div className="shrink-0 mt-0.5">
+            <button onClick={() => { setAddForm({ ...EMPTY_ADD_FORM }); setAddError(''); setShowAdd(true) }}
+              className={btnPrimary}>
+              <IconPlus />เพิ่ม Content
+            </button>
+          </div>
         )}
       </div>
 
@@ -532,7 +534,7 @@ export default function Contents() {
       <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
         <button
           onClick={() => setActiveTab('list')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
+          className={`px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-[color,border-color] duration-150 ${
             activeTab === 'list'
               ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]'
               : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
@@ -542,7 +544,7 @@ export default function Contents() {
         </button>
         <button
           onClick={() => setActiveTab('types')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
+          className={`px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-[color,border-color] duration-150 ${
             activeTab === 'types'
               ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]'
               : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'

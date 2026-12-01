@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useProfile } from '@/lib/profile-context'
 import { showToast } from './Toast'
 import { inputCls, btnPrimary, btnSecondary, tableWrapCls } from '@/lib/cx'
 import { usePwa } from '@/lib/use-pwa'
 import { THEMES, applyTheme, DEFAULT_THEME_KEY } from '@/lib/theme'
+import { useSettings } from '@/lib/app-settings'
 
 type Setting = { key: string; value: string; description: string; updated_at: string }
 type SettingsMap = Record<string, string>
@@ -18,6 +19,143 @@ function IconBuilding() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
     </svg>
+  )
+}
+
+// ─── Logo Upload Section ──────────────────────────────────────────────────────
+
+function IconImage() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+      <circle cx="8.5" cy="8.5" r="1.5"/>
+      <polyline points="21 15 16 10 5 21"/>
+    </svg>
+  )
+}
+
+function LogoUploadSection({ currentLogoUrl, onLogoChange }: {
+  currentLogoUrl: string
+  onLogoChange: (url: string) => Promise<void>
+}) {
+  const supabase = createClient()
+  const fileRef  = useRef<HTMLInputElement>(null)
+  const [preview,   setPreview]   = useState(currentLogoUrl)
+  const [uploading, setUploading] = useState(false)
+  const [removing,  setRemoving]  = useState(false)
+
+  useEffect(() => { setPreview(currentLogoUrl) }, [currentLogoUrl])
+
+  async function handleFile(file: File) {
+    if (!file.type.startsWith('image/')) {
+      showToast('กรุณาเลือกไฟล์ภาพ (PNG, JPG, SVG)', 'error')
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showToast('ไฟล์ต้องไม่เกิน 2 MB', 'error')
+      return
+    }
+    setUploading(true)
+    const ext  = file.name.split('.').pop()?.toLowerCase() ?? 'png'
+    const path = `company-logo/logo.${ext}`
+
+    // Remove old file first (ignore error if not exist)
+    await supabase.storage.from('avatars').remove([path])
+
+    const { error: uploadError } = await supabase.storage
+      .from('avatars')
+      .upload(path, file, { upsert: true, contentType: file.type })
+
+    if (uploadError) {
+      showToast(uploadError.message, 'error')
+      setUploading(false)
+      return
+    }
+
+    const { data } = supabase.storage.from('avatars').getPublicUrl(path)
+    // Add cache-busting so browsers reload the new image
+    const url = `${data.publicUrl}?t=${Date.now()}`
+    setPreview(url)
+    await onLogoChange(url)
+    setUploading(false)
+    showToast('อัปโหลดโลโก้สำเร็จ')
+  }
+
+  async function handleRemove() {
+    setRemoving(true)
+    await onLogoChange('')
+    setPreview('')
+    setRemoving(false)
+    showToast('ลบโลโก้แล้ว — ระบบจะแสดงตัวอักษรแทน')
+  }
+
+  function onDrop(e: React.DragEvent) {
+    e.preventDefault()
+    const file = e.dataTransfer.files[0]
+    if (file) void handleFile(file)
+  }
+
+  return (
+    <FieldRow
+      label="โลโก้บริษัท"
+      description="PNG, JPG หรือ SVG — ขนาดแนะนำ 128×128px ขึ้นไป ไม่เกิน 2 MB"
+    >
+      <div className="flex items-start gap-4 flex-wrap">
+        {/* Preview */}
+        <div
+          className="size-14 rounded-[var(--radius-md)] border-2 border-dashed border-[var(--color-border)] flex items-center justify-center shrink-0 overflow-hidden bg-[var(--color-canvas)] transition-colors duration-150"
+          style={{ borderColor: preview ? 'var(--color-accent)' : undefined }}
+        >
+          {preview ? (
+            <img src={preview} alt="logo" className="w-full h-full object-contain" />
+          ) : (
+            <span className="text-xl font-bold text-[var(--color-accent)] font-ibm select-none">N</span>
+          )}
+        </div>
+
+        {/* Drop zone + actions */}
+        <div className="flex-1 min-w-[180px]">
+          <div
+            onDrop={onDrop}
+            onDragOver={e => e.preventDefault()}
+            onClick={() => fileRef.current?.click()}
+            className="cursor-pointer border border-dashed border-[var(--color-border)] rounded-[var(--radius-md)] px-4 py-3 text-center hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] transition-[border-color,background-color] duration-150 mb-2"
+          >
+            <p className="text-xs font-medium text-[var(--color-text-muted)]">
+              {uploading ? 'กำลังอัปโหลด…' : 'คลิกเพื่อเลือกไฟล์ หรือลากมาวาง'}
+            </p>
+            <p className="text-[11px] text-[var(--color-text-faint)] mt-0.5">PNG · JPG · SVG · max 2 MB</p>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={e => { const f = e.target.files?.[0]; if (f) void handleFile(f) }}
+          />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className={`${btnPrimary} py-1.5 text-xs disabled:opacity-60`}
+            >
+              {uploading ? 'อัปโหลด…' : 'เลือกรูป'}
+            </button>
+            {preview && (
+              <button
+                type="button"
+                onClick={handleRemove}
+                disabled={removing}
+                className={`${btnSecondary} py-1.5 text-xs text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] disabled:opacity-60`}
+              >
+                {removing ? 'ลบ…' : 'ลบโลโก้'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </FieldRow>
   )
 }
 function IconCalendar() {
@@ -159,7 +297,7 @@ function ThemeSection({ currentKey, onSave }: { currentKey: string; onSave: (key
 
       {/* Preview strip */}
       <div className="flex items-center gap-2 p-3 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-canvas)] mb-4">
-        <div className="size-6 rounded-lg flex items-center justify-center shrink-0 bg-[var(--color-accent)] shadow-[0_2px_6px_var(--color-accent-ring)]">
+        <div className="size-6 rounded-lg flex items-center justify-center shrink-0 bg-[var(--color-accent)] overflow-hidden shadow-[0_2px_6px_var(--color-accent-ring)]">
           <span className="text-white text-[10px] font-bold select-none">N</span>
         </div>
         <span className="text-xs font-medium text-[var(--color-text)]">ตัวอย่างสีหลัก</span>
@@ -381,6 +519,7 @@ function InstallSection() {
 export default function Settings() {
   const me = useProfile()
   const supabase = createClient()
+  const { reload: reloadAppSettings } = useSettings()
 
   const [settings, setSettings]   = useState<SettingsMap>({})
   const [draft, setDraft]         = useState<SettingsMap>({})
@@ -420,7 +559,17 @@ export default function Settings() {
     showToast('บันทึกธีมแล้ว — มีผลกับทุกคนทันที')
   }
 
-  async function saveAll() {
+  async function saveLogo(url: string) {
+    if (!me) return
+    const { error } = await supabase
+      .from('app_settings')
+      .upsert({ key: 'company_logo', value: url, updated_by: me.id }, { onConflict: 'key' })
+    if (error) { showToast(error.message, 'error'); throw error }
+    setSettings(prev => ({ ...prev, company_logo: url }))
+    setDraft(prev => ({ ...prev, company_logo: url }))
+    // Reload app-settings context so Sidebar + login page update immediately
+    await reloadAppSettings()
+  }  async function saveAll() {
     if (dirtyKeys.size === 0) return
     setSaving(true)
     const results = await Promise.all(
@@ -459,14 +608,14 @@ export default function Settings() {
       {/* Header */}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">ตั้งค่าระบบ</h1>
-          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">กำหนดข้อมูลบริษัทและค่าเริ่มต้นทั่วระบบ</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">จัดการ</p>
+          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">ตั้งค่าระบบ</h1>
         </div>
         {isDirty && (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-2xl px-4 py-2.5 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-[var(--radius-lg)] px-4 py-2.5 shadow-[var(--shadow-sm)]">
             <span className="text-xs text-[var(--color-warning)] font-medium">มีการเปลี่ยนแปลงที่ยังไม่บันทึก</span>
             <button onClick={discard}
-              className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-surface)] transition-colors">
+              className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-2.5 py-1.5 rounded-[var(--radius-sm)] hover:bg-[var(--color-surface)] transition-colors">
               ยกเลิก
             </button>
             <button onClick={saveAll} disabled={saving} className={btnPrimary + ' py-1.5'}>
@@ -503,6 +652,10 @@ export default function Settings() {
 
           {/* ── ข้อมูลบริษัท ─────────────────────────────────────── */}
           <Section icon={<IconBuilding />} title="ข้อมูลบริษัท / ทีม" description="ชื่อที่แสดงใน Sidebar">
+            <LogoUploadSection
+              currentLogoUrl={settings.company_logo ?? ''}
+              onLogoChange={saveLogo}
+            />
             <FieldRow label="ชื่อบริษัท / ทีม" description="แสดงใน Sidebar แทน 'Nexo PMS'">
               <input value={val('company_name')} onChange={e => set('company_name', e.target.value)}
                 placeholder="เช่น Nexo Team" className={inputCls} />

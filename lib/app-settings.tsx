@@ -25,6 +25,7 @@ export type AppSettingsValue = {
   // Convenience getters with fallback defaults
   companyName:     string
   companyTagline:  string
+  companyLogo:     string   // URL from Supabase Storage, empty = use default letter mark
   channels:        string[]  // content_channels split by comma
   defaultChannel:  string
   objectives:      string[]  // content_objectives split by comma
@@ -89,6 +90,7 @@ export function useAppSettings(): AppSettingsValue {
     reload,
     companyName:     settings.company_name     ?? 'Nexo PMS',
     companyTagline:  settings.company_tagline   ?? 'Product Management System',
+    companyLogo:     settings.company_logo      ?? '',
     channels:        channelList.length > 0
                        ? channelList
                        : ['Facebook', 'Line', 'TikTok', 'YouTube', 'Instagram', 'X', 'Website'],

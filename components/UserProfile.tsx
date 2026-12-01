@@ -141,7 +141,7 @@ function TabBar({ tabs, active, onChange }: {
     <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
       {tabs.map(t => (
         <button key={t.key} onClick={() => onChange(t.key)}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
+          className={`px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-[color,border-color] duration-150 ${
             active === t.key
               ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]'
               : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'

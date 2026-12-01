@@ -59,13 +59,18 @@ export default function PendingPage() {
   }
 
   if (loading) return (
-    <div className="min-h-dvh flex items-center justify-center" style={{ backgroundColor: 'var(--color-canvas)' }}>
-      <div className="text-center">
+    <div className="min-h-dvh flex items-center justify-center bg-[var(--color-canvas)]">
+      <div className="flex flex-col items-center gap-4">
         <div
-          className="w-9 h-9 border-[3px] border-t-transparent rounded-full animate-spin mx-auto mb-3"
+          className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center font-bold text-white text-lg font-ibm"
+          style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
+        >
+          N
+        </div>
+        <div
+          className="size-5 border-2 border-t-transparent rounded-full animate-spin"
           style={{ borderColor: 'var(--color-accent)', borderTopColor: 'transparent' }}
         />
-        <p className="text-sm" style={{ color: 'var(--color-text-faint)' }}>กำลังโหลด...</p>
       </div>
     </div>
   )
@@ -76,106 +81,78 @@ export default function PendingPage() {
     : ''
 
   return (
-    <div className="min-h-dvh flex items-center justify-center px-4" style={{ backgroundColor: 'var(--color-canvas)' }}>
-      <div className="max-w-md w-full mx-auto">
+    <div className="min-h-dvh flex items-center justify-center px-4 bg-[var(--color-canvas)]">
+      <div className="max-w-sm w-full mx-auto animate-[fade-up_300ms_var(--ease-out)_both]">
 
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4"
-            style={{ background: 'var(--color-accent)' }}>
-            <span className="text-white font-bold text-lg tracking-tight">N</span>
+          <div
+            className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center mx-auto mb-4 font-bold text-white text-lg font-ibm"
+            style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 4px 16px var(--color-accent-ring)' }}
+          >
+            N
           </div>
-          <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Nexo PMS</p>
+          <p className="text-sm font-semibold text-[var(--color-text)] font-ibm">Nexo PMS</p>
         </div>
 
-        <div
-          className="rounded-2xl border p-8"
-          style={{
-            backgroundColor: 'var(--color-surface-raised)',
-            borderColor: 'var(--color-border)',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-xl)] border border-[var(--color-border)] p-7 shadow-[var(--shadow-md)]">
           {isRejected ? (
-            /* ── Rejected state ──────────────────────────────── */
+            /* ── Rejected ── */
             <>
-              <div className="w-14 h-14 bg-[var(--color-danger-soft)] rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-danger)]">
+              <div className="size-14 bg-[var(--color-danger-soft)] rounded-full flex items-center justify-center mx-auto mb-5">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-danger)]">
                   <circle cx="12" cy="12" r="10" />
-                  <line x1="15" y1="9" x2="9" y2="15" />
-                  <line x1="9" y1="9" x2="15" y2="15" />
+                  <line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" />
                 </svg>
               </div>
-              <h1 className="text-lg font-semibold mb-2 text-center" style={{ color: 'var(--color-text)' }}>คำขอถูกปฏิเสธ</h1>
-              <p className="text-sm leading-relaxed text-center mb-1" style={{ color: 'var(--color-text-muted)' }}>
-                สวัสดี <span className="font-medium" style={{ color: 'var(--color-text)' }}>{profile?.name}</span>
+              <h1 className="text-[17px] font-semibold mb-2 text-center text-[var(--color-text)] font-ibm">คำขอถูกปฏิเสธ</h1>
+              <p className="text-[13px] leading-relaxed text-center text-[var(--color-text-muted)] mb-6">
+                สวัสดี <span className="font-semibold text-[var(--color-text)]">{profile?.name}</span>
+                <br />ผู้ดูแลระบบปฏิเสธคำขอเข้าใช้งานของคุณ
               </p>
-              <p className="text-sm leading-relaxed text-center mb-6" style={{ color: 'var(--color-text-muted)' }}>
-                ผู้ดูแลระบบปฏิเสธคำขอเข้าใช้งานของคุณ
-              </p>
-              <div
-                className="rounded-xl px-4 py-3.5 text-xs space-y-1.5 mb-6"
-                style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderWidth: '1px',
-                  borderStyle: 'solid',
-                  borderColor: 'var(--color-border-soft)',
-                  color: 'var(--color-text-muted)',
-                }}
-              >
-                <p className="font-semibold" style={{ color: 'var(--color-text)' }}>ตัวเลือกของคุณ</p>
-                <p>• ติดต่อผู้ดูแลระบบโดยตรงเพื่อขอสิทธิ์เพิ่มเติม</p>
-                <p>• สมัครด้วยอีเมลอื่นหากต้องการ</p>
+              <div className="bg-[var(--color-canvas)] rounded-[var(--radius-md)] px-4 py-3.5 text-xs space-y-1.5 mb-6 border border-[var(--color-border-soft)]">
+                <p className="font-semibold text-[var(--color-text)] font-ibm mb-1">ตัวเลือก</p>
+                <p className="text-[var(--color-text-muted)]">• ติดต่อผู้ดูแลระบบโดยตรงเพื่อขอสิทธิ์เพิ่มเติม</p>
+                <p className="text-[var(--color-text-muted)]">• สมัครด้วยอีเมลอื่นหากต้องการ</p>
               </div>
               <button
                 onClick={signOut}
                 disabled={signingOut}
-                className="w-full py-3 rounded-xl text-sm font-semibold transition-[transform,opacity,background-color] active:scale-[0.96] disabled:opacity-50"
-                style={{ backgroundColor: 'var(--color-text)', color: 'var(--color-canvas)' }}
+                className="w-full py-2.5 rounded-[var(--radius-md)] text-[13px] font-semibold transition-[transform,opacity] active:scale-[0.97] disabled:opacity-50 bg-[var(--color-text)] text-[var(--color-canvas)]"
               >
                 {signingOut ? 'กำลังออกจากระบบ...' : 'ออกจากระบบ / สมัครใหม่'}
               </button>
             </>
           ) : (
-            /* ── Pending state ───────────────────────────────── */
+            /* ── Pending ── */
             <>
-              <div className="w-14 h-14 bg-[var(--color-warning-soft)] rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-warning)]">
+              <div className="size-14 bg-[var(--color-warning-soft)] rounded-full flex items-center justify-center mx-auto mb-5">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-warning)]">
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
               </div>
-              <h1 className="text-lg font-semibold mb-2 text-center" style={{ color: 'var(--color-text)' }}>รอการอนุมัติ</h1>
-              <p className="text-sm leading-relaxed text-center mb-1" style={{ color: 'var(--color-text-muted)' }}>
-                สวัสดี <span className="font-medium" style={{ color: 'var(--color-text)' }}>{profile?.name}</span>
-              </p>
-              <p className="text-sm leading-relaxed text-center mb-6" style={{ color: 'var(--color-text-muted)' }}>
-                บัญชีของคุณกำลังรอผู้ดูแลระบบอนุมัติ<br />
-                หน้านี้จะเปลี่ยนไป Dashboard อัตโนมัติเมื่อได้รับการอนุมัติ
+              <h1 className="text-[17px] font-semibold mb-2 text-center text-[var(--color-text)] font-ibm">รอการอนุมัติ</h1>
+              <p className="text-[13px] leading-relaxed text-center text-[var(--color-text-muted)] mb-6">
+                สวัสดี <span className="font-semibold text-[var(--color-text)]">{profile?.name}</span>
+                <br />บัญชีของคุณกำลังรอผู้ดูแลระบบอนุมัติ
+                <br />หน้านี้จะเปลี่ยนไป Dashboard อัตโนมัติเมื่ออนุมัติ
               </p>
 
-              {/* Status indicator */}
-              <div className="bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-xl px-4 py-3 text-center mb-6">
+              {/* Polling indicator */}
+              <div className="bg-[var(--color-warning-soft)] rounded-[var(--radius-md)] px-4 py-3 text-center mb-5">
                 <div className="flex items-center justify-center gap-2 text-xs text-[var(--color-warning)]">
-                  <span className="w-1.5 h-1.5 bg-[var(--color-warning)] rounded-full animate-pulse" />
-                  <span>ตรวจสอบสถานะอัตโนมัติทุก 15 วินาที</span>
+                  <span className="size-1.5 bg-[var(--color-warning)] rounded-full animate-pulse" />
+                  ตรวจสอบสถานะอัตโนมัติทุก 15 วินาที
                 </div>
                 {checkedLabel && (
-                  <p className="text-[10px] text-[var(--color-warning)] mt-1">ตรวจสอบล่าสุด {checkedLabel}</p>
+                  <p className="text-[10px] text-[var(--color-warning)] mt-1 font-ibm">ตรวจสอบล่าสุด {checkedLabel}</p>
                 )}
               </div>
 
-              {/* Manual refresh */}
               <button
                 onClick={check}
-                className="w-full border py-2.5 rounded-xl text-sm font-medium transition-[transform,background-color,border-color,color] active:scale-[0.96] mb-3"
-                style={{
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text-muted)',
-                  backgroundColor: 'transparent',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
-                onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
+                className="w-full border border-[var(--color-border)] py-2.5 rounded-[var(--radius-md)] text-[13px] font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:text-[var(--color-text)] active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 mb-3"
               >
                 ตรวจสอบสถานะตอนนี้
               </button>
@@ -183,16 +160,12 @@ export default function PendingPage() {
           )}
         </div>
 
-        {/* Sign out link */}
         {!isRejected && (
           <div className="text-center mt-5">
             <button
               onClick={signOut}
               disabled={signingOut}
-              className="text-xs transition-colors disabled:opacity-50"
-              style={{ color: 'var(--color-text-faint)' }}
-              onMouseEnter={e => (e.currentTarget.style.color = 'var(--color-text)')}
-              onMouseLeave={e => (e.currentTarget.style.color = 'var(--color-text-faint)')}
+              className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] disabled:opacity-50 transition-colors duration-150"
             >
               {signingOut ? 'กำลังออกจากระบบ...' : 'ออกจากระบบ'}
             </button>
