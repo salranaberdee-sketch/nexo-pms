@@ -18,14 +18,23 @@ import type { Tables } from '@/src/types/database'
 
 const SALES_STATUS_OPTIONS = ['ยังไม่เปิดขาย', 'ยังไม่เริ่ม', 'กำลังขาย', 'ปิดเป้า']
 
+// Pick only the fields we SELECT so TypeScript narrows correctly
+// (closed_leads_count, lead_source are generated/computed columns on the DB)
 type Sale = Tables<'sales'>
+type SaleFetched = Pick<
+  Sale,
+  | 'id' | 'product_id' | 'period_start' | 'period_end'
+  | 'sales_target_amount' | 'sales_target_count'
+  | 'actual_sales' | 'actual_received' | 'status'
+  | 'created_at' | 'closed_leads_count' | 'lead_source'
+>
 type Product = Tables<'products'>
 
 const TODAY = todayStr()
 const TODAY_MS = new Date(TODAY).getTime()
 
 export default function Sales() {
-  const [sales, setSales]     = useState<Sale[]>([])
+  const [sales, setSales]     = useState<SaleFetched[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [orders, setOrders]   = useState<any[]>([])
   const [loading, setLoading] = useState(true)
@@ -42,7 +51,7 @@ export default function Sales() {
   })
 
   // Edit modal
-  const [editingRow, setEditingRow] = useState<Sale | null>(null)
+  const [editingRow, setEditingRow] = useState<SaleFetched | null>(null)
   const [savingEdit, setSavingEdit] = useState(false)
   const [editError, setEditError]   = useState('')
   const [editVal, setEditVal] = useState({
@@ -72,11 +81,12 @@ export default function Sales() {
     setLoadError('')
     const [s, p, ord] = await Promise.all([
       supabase.from('sales').select('id, product_id, period_start, period_end, sales_target_amount, sales_target_count, actual_sales, actual_received, status, created_at, closed_leads_count, lead_source').order('product_id'),
-      supabase.from('products').select('product_id, name, status, business_type, product_type, brand, owner, extra_owners'),
-      supabase.from('orders').select('id, sale_period_id, total_amount, payment_status'),
+      supabase.from('products').select('product_id, name, status, business_type, product_type, brand, owner, extra_owners, extra_owner_ids'),
+      // Only fetch orders that are linked to a sales period — avoids pulling the full table
+      supabase.from('orders').select('id, sale_period_id, total_amount, payment_status').not('sale_period_id', 'is', null),
     ])
     if (s.error) { setLoadError(s.error.message); setLoading(false); return }
-    setSales(s.data || [])
+    setSales((s.data ?? []) as SaleFetched[])
     setProducts(p.data || [])
     setOrders(ord.data || [])
     setLoading(false)
@@ -91,29 +101,29 @@ export default function Sales() {
       setAddError('วันสิ้นสุดต้องหลังวันเริ่มต้น')
       setSaving(false); return
     }
-    const { error: insErr } = await supabase.from('sales').insert([{
+    const { data: inserted, error: insErr } = await supabase.from('sales').insert([{
       product_id:          addForm.product_id,
       period_start:        addForm.period_start,
       period_end:          addForm.period_end,
       sales_target_amount: Number(addForm.sales_target_amount) || 0,
       sales_target_count:  Number(addForm.sales_target_count) || 0,
       status:              addForm.status,
-    }])
+    }]).select('id, product_id, period_start, period_end, sales_target_amount, sales_target_count, actual_sales, actual_received, status, created_at, closed_leads_count, lead_source').single()
+    setSaving(false)
     if (insErr) {
       setAddError(insErr.code === '23505'
         ? 'มีเป้ายอดขายของ Product นี้ในช่วงเวลานี้อยู่แล้ว'
         : insErr.message)
-      setSaving(false); return
+      return
     }
+    if (inserted) setSales(prev => [...prev, inserted as SaleFetched].sort((a, b) => a.product_id.localeCompare(b.product_id)))
     setShowAdd(false)
     setAddForm({ product_id: '', period_start: '', period_end: '', sales_target_amount: '', sales_target_count: '', status: 'ยังไม่เปิดขาย' })
-    await load()
-    setSaving(false)
     showToast('เพิ่มเป้ายอดขายแล้ว')
   }
 
   // ── Edit ─────────────────────────────────────────────────────
-  function openEdit(s: any) {
+  function openEdit(s: SaleFetched) {
     setEditingRow(s)
     setEditVal({
       product_id:          s.product_id,
@@ -123,7 +133,7 @@ export default function Sales() {
       sales_target_count:  String(s.sales_target_count ?? 0),
       actual_sales:        String(s.actual_sales ?? 0),
       actual_received:     String(s.actual_received ?? 0),
-      status:              s.status,
+      status:              s.status ?? 'ยังไม่เปิดขาย',
     })
     setEditError('')
   }
@@ -219,7 +229,14 @@ export default function Sales() {
   }, [allCategories, products, sales])
 
   const { daysLeft, periodEnd } = useMemo(() => {
-    const ends = sales.map(r => r.period_end).filter(Boolean).sort()
+    // Use category-filtered sales so the header label matches the summary cards below
+    const base = filterCategory === 'all'
+      ? sales
+      : sales.filter(s => {
+          const p = productMap.get(s.product_id)
+          return p?.business_type === filterCategory
+        })
+    const ends = base.map(r => r.period_end).filter(Boolean).sort() as string[]
     const futureEnds = ends.filter(e => e >= TODAY)
     const periodEndStr = futureEnds.length ? futureEnds[0] : (ends.length ? ends[ends.length - 1] : TODAY)
     const pe = new Date(periodEndStr)
@@ -227,10 +244,16 @@ export default function Sales() {
       daysLeft: Math.max(0, Math.round((pe.getTime() - TODAY_MS) / 86400000)),
       periodEnd: pe,
     }
-  }, [sales])
+  }, [sales, filterCategory, productMap])
 
-  const totalTarget = useMemo(() => sales.reduce((s, r) => s + Number(r.sales_target_amount), 0), [sales])
-  const totalActual = useMemo(() => sales.reduce((s, r) => s + Number(r.actual_sales), 0), [sales])
+  // Summary totals — scoped to the active category filter
+  const summarySales = useMemo(() => {
+    if (filterCategory === 'all') return sales
+    return sales.filter(s => productMap.get(s.product_id)?.business_type === filterCategory)
+  }, [sales, filterCategory, productMap])
+
+  const totalTarget = useMemo(() => summarySales.reduce((s, r) => s + Number(r.sales_target_amount), 0), [summarySales])
+  const totalActual = useMemo(() => summarySales.reduce((s, r) => s + Number(r.actual_sales), 0), [summarySales])
   const overallPct  = totalTarget > 0 ? Math.round((totalActual / totalTarget) * 100) : 0
   const gap         = Math.max(0, totalTarget - totalActual)
   const perDay      = daysLeft > 0 && gap > 0 ? Math.round(gap / daysLeft) : 0
@@ -492,7 +515,7 @@ export default function Sales() {
                       {product?.owner ? (
                         <div className="flex flex-wrap gap-1">
                           <span className="text-xs bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-2 py-0.5 rounded-md font-medium">{product.owner}</span>
-                          {((product as any).extra_owners || []).map((name: string, i: number) => (
+                          {((product.extra_owners) || []).map((name: string, i: number) => (
                             <span key={i} className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] border border-[var(--color-accent-soft)] px-1.5 py-0.5 rounded-md">+{name}</span>
                           ))}
                         </div>
@@ -523,8 +546,8 @@ export default function Sales() {
                         <span>฿{actual.toLocaleString()}</span>
                         {/* Lead source indicator */}
                         {(() => {
-                          const src = (s as any).lead_source
-                          const cnt = Number((s as any).closed_leads_count ?? 0)
+                          const src = s.lead_source
+                          const cnt = Number(s.closed_leads_count ?? 0)
                           if (src === 'leads' || src === 'mixed') return (
                             <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${src === 'leads' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]' : 'bg-violet-50 text-violet-600'}`}>
                               {cnt} lead{cnt !== 1 ? 's' : ''}
@@ -623,6 +646,8 @@ export default function Sales() {
             const pct     = target > 0 ? Math.round((actual / target) * 100) : 0
             const colPct  = actual > 0 ? Math.round((received / actual) * 100) : 0
             const barColor = pct >= 80 ? 'bg-[var(--color-success)]' : pct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
+            const rowDaysLeft = s.period_end ? Math.max(0, Math.round((new Date(s.period_end).getTime() - TODAY_MS) / 86400000)) : 0
+            const rowPerDay   = rowDaysLeft > 0 && rowGap > 0 ? Math.round(rowGap / rowDaysLeft) : 0
             return (
               <div key={s.id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
@@ -672,6 +697,16 @@ export default function Sales() {
                     <span>รับเงินจริง ฿{received.toLocaleString()}</span>
                     <span className={colPct >= 80 ? 'text-[var(--color-success)]' : colPct >= 50 ? 'text-[var(--color-warning)]' : 'text-[var(--color-danger)]'}>เก็บได้ {colPct}%</span>
                   </div>
+                )}
+                {/* ต้องขาย/วัน — actionable metric */}
+                {rowPerDay > 0 && (
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[var(--color-text-faint)]">ต้องขายเพิ่ม/วัน</span>
+                    <span className="font-medium text-[var(--color-warning)]">฿{rowPerDay.toLocaleString()}</span>
+                  </div>
+                )}
+                {rowGap === 0 && actual > 0 && rowPerDay === 0 && (
+                  <div className="text-xs text-[var(--color-success)] font-medium">ปิดเป้าแล้ว ✓</div>
                 )}
                 {/* Orders linked */}
                 {(() => {
@@ -747,10 +782,10 @@ export default function Sales() {
         {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveAdd} disabled={saving || !addForm.product_id || !addForm.period_start || !addForm.period_end}
-            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+            className={`flex-1 ${btnPrimary} justify-center disabled:opacity-40`}>
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
-          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
+          <button onClick={() => setShowAdd(false)} className={btnSecondary}>ยกเลิก</button>
         </div>
       </Modal>
 
@@ -794,10 +829,10 @@ export default function Sales() {
         {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveEdit} disabled={savingEdit || !editVal.product_id || !editVal.period_start || !editVal.period_end}
-            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+            className={`flex-1 ${btnPrimary} justify-center disabled:opacity-40`}>
             {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
           </button>
-          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
+          <button onClick={() => setEditingRow(null)} className={btnSecondary}>ยกเลิก</button>
         </div>
       </Modal>
       </>
