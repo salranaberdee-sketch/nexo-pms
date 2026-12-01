@@ -27,6 +27,8 @@ export interface PwaState {
   isOnline: boolean;
   /** New SW version is waiting — user should refresh */
   updateReady: boolean;
+  /** Version string of the pending SW update */
+  updateVersion: string;
   /** Trigger the native Chrome/Edge install prompt */
   promptInstall: () => Promise<"accepted" | "dismissed" | "unavailable">;
   /** Acknowledge the update and reload */
@@ -59,6 +61,8 @@ function detectStandalone(): boolean {
 
 /** localStorage key: timestamp until which install banner is suppressed */
 const DISMISS_KEY = "nexo-install-dismissed-until";
+/** sessionStorage key: SW version that was already dismissed this session */
+const UPDATE_DISMISSED_KEY = "nexo-update-dismissed-version";
 
 function isBannerSuppressed(): boolean {
   try {
@@ -72,6 +76,24 @@ function isBannerSuppressed(): boolean {
 function suppressBanner(days = 7) {
   try {
     localStorage.setItem(DISMISS_KEY, String(Date.now() + days * 86_400_000));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Returns true if this SW version was already dismissed in this browser session */
+function isUpdateDismissed(version: string): boolean {
+  try {
+    return sessionStorage.getItem(UPDATE_DISMISSED_KEY) === version;
+  } catch {
+    return false;
+  }
+}
+
+/** Mark this SW version as dismissed for the rest of this browser session */
+function markUpdateDismissed(version: string) {
+  try {
+    sessionStorage.setItem(UPDATE_DISMISSED_KEY, version);
   } catch {
     /* storage unavailable */
   }
@@ -100,10 +122,18 @@ export function usePwa(): PwaState & {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
+  const [updateVersion, setUpdateVersion] = useState<string>("");
 
   // SW message handler (memoised so it's stable across renders)
   const handleSwMessage = useCallback((e: MessageEvent) => {
-    if (e.data?.type === "SW_UPDATED") setUpdateReady(true);
+    if (e.data?.type === "SW_UPDATED") {
+      const version: string = e.data.version || "unknown";
+      // Don't re-show if the user already dismissed this exact version this session
+      if (!isUpdateDismissed(version)) {
+        setUpdateVersion(version);
+        setUpdateReady(true);
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -143,6 +173,8 @@ export function usePwa(): PwaState & {
                 newWorker.state === "installed" &&
                 navigator.serviceWorker.controller
               ) {
+                // version unknown at this point — SW will postMessage with the real version
+                // but set a fallback flag so the hook works even if postMessage doesn't fire
                 setUpdateReady(true);
               }
             });
@@ -219,7 +251,10 @@ export function usePwa(): PwaState & {
     window.location.reload();
   }, []);
 
-  const dismissUpdate = useCallback(() => setUpdateReady(false), []);
+  const dismissUpdate = useCallback(() => {
+    if (updateVersion) markUpdateDismissed(updateVersion);
+    setUpdateReady(false);
+  }, [updateVersion]);
 
   const dismissInstallBanner = useCallback(() => {
     setShowInstallBanner(false);
@@ -238,6 +273,7 @@ export function usePwa(): PwaState & {
     canInstall: deferredPrompt !== null,
     isOnline,
     updateReady,
+    updateVersion,
     showInstallBanner,
     promptInstall,
     applyUpdate,
