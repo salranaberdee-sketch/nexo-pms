@@ -9,19 +9,23 @@ export default function StatusSelect({
   styleMap,
   onChange,
   disabled = false,
+  labelMap,
 }: {
   value: string
   options: string[]
   styleMap: Record<string, string>
   onChange: (v: string) => void
   disabled?: boolean
+  /** Optional display labels — keys match option values, values are display text */
+  labelMap?: Record<string, string>
 }) {
   const cls = styleMap[value] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'
+  const displayLabel = (v: string) => labelMap?.[v] ?? v
 
   if (disabled) {
     return (
       <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium whitespace-nowrap ${cls}`}>
-        {value}
+        {displayLabel(value)}
       </span>
     )
   }
@@ -34,7 +38,7 @@ export default function StatusSelect({
         className={`cursor-pointer appearance-none rounded-lg text-xs font-medium pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] border border-current/20 ${cls}`}
       >
         {options.map(s => (
-          <option key={s} value={s} className="bg-[var(--color-surface-raised)] text-[var(--color-text)]">{s}</option>
+          <option key={s} value={s} className="bg-[var(--color-surface-raised)] text-[var(--color-text)]">{displayLabel(s)}</option>
         ))}
       </select>
       <svg

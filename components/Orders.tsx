@@ -792,6 +792,7 @@ export default function Orders() {
                           value={o.payment_status}
                           options={[...PAYMENT_STATUSES]}
                           styleMap={orderPaymentStatusStyle}
+                          labelMap={paymentStatusLabel}
                           disabled={!canUpdate}
                           onChange={v => updatePaymentStatus(o.id, v)}
                         />
@@ -878,7 +879,8 @@ export default function Orders() {
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusSelect value={o.payment_status} options={[...PAYMENT_STATUSES]}
-                      styleMap={orderPaymentStatusStyle} disabled={!canUpdate}
+                      styleMap={orderPaymentStatusStyle} labelMap={paymentStatusLabel}
+                      disabled={!canUpdate}
                       onChange={v => updatePaymentStatus(o.id, v)} />
                     {canUpdate && (
                       <button onClick={() => openEdit(o)} className={btnSecondary}>
