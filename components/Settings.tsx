@@ -46,25 +46,63 @@ function LogoUploadSection({ currentLogoUrl, onLogoChange }: {
 
   useEffect(() => { setPreview(currentLogoUrl) }, [currentLogoUrl])
 
+  // Resize raster images to max 256×256 before upload (SVG skipped — vector scales natively)
+  async function resizeImage(file: File, maxPx = 256): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+      const img = new Image()
+      const url = URL.createObjectURL(file)
+      img.onload = () => {
+        URL.revokeObjectURL(url)
+        const scale = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight))
+        const w = Math.round(img.naturalWidth  * scale)
+        const h = Math.round(img.naturalHeight * scale)
+        const canvas = document.createElement('canvas')
+        canvas.width  = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')!
+        ctx.drawImage(img, 0, 0, w, h)
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/png', 0.92)
+      }
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image load failed')) }
+      img.src = url
+    })
+  }
+
   async function handleFile(file: File) {
     if (!file.type.startsWith('image/')) {
       showToast('กรุณาเลือกไฟล์ภาพ (PNG, JPG, SVG)', 'error')
       return
     }
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('ไฟล์ต้องไม่เกิน 2 MB', 'error')
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('ไฟล์ต้องไม่เกิน 5 MB', 'error')
       return
     }
     setUploading(true)
-    const ext  = file.name.split('.').pop()?.toLowerCase() ?? 'png'
-    const path = `company-logo/logo.${ext}`
 
+    // SVG: upload as-is; raster: resize to max 256×256
+    let uploadBlob: Blob = file
+    let uploadMime = file.type
+    let ext = file.name.split('.').pop()?.toLowerCase() ?? 'png'
+
+    if (file.type !== 'image/svg+xml') {
+      try {
+        uploadBlob = await resizeImage(file)
+        uploadMime = 'image/png'
+        ext = 'png'
+      } catch {
+        showToast('ไม่สามารถ resize รูปได้ กรุณาลองใหม่', 'error')
+        setUploading(false)
+        return
+      }
+    }
+
+    const path = `company-logo/logo.${ext}`
     // Remove old file first (ignore error if not exist)
-    await supabase.storage.from('avatars').remove([path])
+    await supabase.storage.from('avatars').remove([`company-logo/logo.png`, `company-logo/logo.jpg`, `company-logo/logo.jpeg`, `company-logo/logo.svg`])
 
     const { error: uploadError } = await supabase.storage
       .from('avatars')
-      .upload(path, file, { upsert: true, contentType: file.type })
+      .upload(path, uploadBlob, { upsert: true, contentType: uploadMime })
 
     if (uploadError) {
       showToast(uploadError.message, 'error')
@@ -98,7 +136,7 @@ function LogoUploadSection({ currentLogoUrl, onLogoChange }: {
   return (
     <FieldRow
       label="โลโก้บริษัท"
-      description="PNG, JPG หรือ SVG — ขนาดแนะนำ 128×128px ขึ้นไป ไม่เกิน 2 MB"
+      description="PNG, JPG หรือ SVG — ระบบ resize อัตโนมัติเป็น 256×256px ก่อนอัปโหลด ไม่เกิน 5 MB"
     >
       <div className="flex items-start gap-4 flex-wrap">
         {/* Preview */}
@@ -124,7 +162,7 @@ function LogoUploadSection({ currentLogoUrl, onLogoChange }: {
             <p className="text-xs font-medium text-[var(--color-text-muted)]">
               {uploading ? 'กำลังอัปโหลด…' : 'คลิกเพื่อเลือกไฟล์ หรือลากมาวาง'}
             </p>
-            <p className="text-[11px] text-[var(--color-text-faint)] mt-0.5">PNG · JPG · SVG · max 2 MB</p>
+            <p className="text-[11px] text-[var(--color-text-faint)] mt-0.5">PNG · JPG · SVG · resize อัตโนมัติ · max 5 MB</p>
           </div>
           <input
             ref={fileRef}
