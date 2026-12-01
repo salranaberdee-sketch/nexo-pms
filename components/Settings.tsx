@@ -6,6 +6,7 @@ import { useIsAdmin, useProfile } from '@/lib/profile-context'
 import { showToast } from './Toast'
 import { inputCls, btnPrimary, btnSecondary, tableWrapCls } from '@/lib/cx'
 import { usePwa } from '@/lib/use-pwa'
+import { THEMES, applyTheme, DEFAULT_THEME_KEY } from '@/lib/theme'
 
 type Setting = { key: string; value: string; description: string; updated_at: string }
 type SettingsMap = Record<string, string>
@@ -80,6 +81,116 @@ function IconSmartphone() {
       <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
       <line x1="12" y1="18" x2="12.01" y2="18"/>
     </svg>
+  )
+}
+
+function IconPalette() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+      <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+      <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+      <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+    </svg>
+  )
+}
+
+// ─── Theme Section ────────────────────────────────────────────────────────────
+
+function ThemeSection({ currentKey, onSave }: { currentKey: string; onSave: (key: string) => Promise<void> }) {
+  const [selected, setSelected] = useState(currentKey)
+  const [saving, setSaving] = useState(false)
+
+  // Sync when parent changes (e.g. after DB reload)
+  useEffect(() => { setSelected(currentKey) }, [currentKey])
+
+  async function handleSave() {
+    if (selected === currentKey) return
+    setSaving(true)
+    await onSave(selected)
+    setSaving(false)
+  }
+
+  const isDirty = selected !== currentKey
+
+  return (
+    <Section
+      icon={<IconPalette />}
+      title="ธีมสี"
+      description="เปลี่ยนสีหลักทั้งระบบ — มีผลกับทุกคนทันที"
+    >
+      {/* Swatches grid */}
+      <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-4">
+        {THEMES.map(theme => {
+          const isActive = selected === theme.key
+          return (
+            <button
+              key={theme.key}
+              type="button"
+              onClick={() => {
+                setSelected(theme.key)
+                // Preview instantly — will revert if user discards
+                applyTheme(theme.key)
+              }}
+              className={`group flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all duration-150
+                active:scale-[0.94]
+                ${isActive
+                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] shadow-[var(--shadow-sm)]'
+                  : 'border-[var(--color-border-soft)] hover:border-[var(--color-border)] bg-[var(--color-surface-raised)]'
+                }`}
+              title={theme.label}
+            >
+              {/* Colour dot */}
+              <span
+                className="size-7 rounded-full shadow-[var(--shadow-xs)]"
+                style={{ background: theme.vars.accent }}
+              />
+              <span className={`text-[10px] font-medium leading-none ${isActive ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-text-faint)]'}`}>
+                {theme.emoji}
+              </span>
+              <span className={`text-[10px] leading-none ${isActive ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-text-faint)]'}`}>
+                {theme.label}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Preview strip */}
+      <div className="flex items-center gap-2 p-3 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-canvas)] mb-4">
+        <div className="size-6 rounded-lg flex items-center justify-center shrink-0 bg-[var(--color-accent)] shadow-[0_2px_6px_var(--color-accent-ring)]">
+          <span className="text-white text-[10px] font-bold select-none">N</span>
+        </div>
+        <span className="text-xs font-medium text-[var(--color-text)]">ตัวอย่างสีหลัก</span>
+        <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]">
+          Active
+        </span>
+        <button className="text-xs font-medium px-3 py-1.5 rounded-lg bg-[var(--color-accent)] text-white active:scale-[0.96] transition-transform duration-150">
+          ปุ่มหลัก
+        </button>
+      </div>
+
+      {/* Save button */}
+      {isDirty && (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className={btnPrimary + ' ' + (saving ? 'opacity-60' : '')}
+          >
+            {saving ? 'กำลังบันทึก...' : 'บันทึกธีมนี้'}
+          </button>
+          <button
+            onClick={() => { setSelected(currentKey); applyTheme(currentKey) }}
+            className={btnSecondary}
+          >
+            ยกเลิก
+          </button>
+          <span className="text-xs text-[var(--color-text-faint)]">มีผลกับทุกคนในระบบทันที</span>
+        </div>
+      )}
+    </Section>
   )
 }
 
@@ -298,6 +409,18 @@ export default function Settings() {
     setDirtyKeys(prev => new Set(prev).add(key))
   }
 
+  async function saveTheme(key: string) {
+    if (!me) return
+    const { error } = await supabase
+      .from('app_settings')
+      .upsert({ key: 'theme_key', value: key, updated_by: me.id }, { onConflict: 'key' })
+    if (error) { showToast(error.message, 'error'); return }
+    setSettings(prev => ({ ...prev, theme_key: key }))
+    setDraft(prev => ({ ...prev, theme_key: key }))
+    applyTheme(key)
+    showToast('บันทึกธีมแล้ว — มีผลกับทุกคนทันที')
+  }
+
   async function saveAll() {
     if (dirtyKeys.size === 0) return
     setSaving(true)
@@ -427,6 +550,12 @@ export default function Settings() {
               </select>
             </FieldRow>
           </Section>
+
+          {/* ── ธีมสี ─────────────────────────────────────────── */}
+          <ThemeSection
+            currentKey={settings.theme_key ?? DEFAULT_THEME_KEY}
+            onSave={saveTheme}
+          />
 
           {/* ── ติดตั้งแอป ───────────────────────────────────── */}
           <InstallSection />

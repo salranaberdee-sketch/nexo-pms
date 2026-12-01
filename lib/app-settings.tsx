@@ -11,6 +11,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
 import { parseCSV } from '@/lib/utils'
+import { applyTheme, getCachedThemeKey, DEFAULT_THEME_KEY } from '@/lib/theme'
 
 export type SettingsMap = Record<string, string>
 
@@ -33,6 +34,8 @@ export type AppSettingsValue = {
   salesPeriodDays: number
   // service presets parsed from "name|price,name|price,..." format
   servicePresets:  { name: string; price: number }[]
+  // theme
+  themeKey: string
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -40,11 +43,6 @@ export function useAppSettings(): AppSettingsValue {
   const [settings, setSettings] = useState<SettingsMap>({})
   const [loading, setLoading]   = useState(true)
 
-  // `reload` has stable identity ([] deps) because createClient() returns the
-  // module-level singleton — the reference never changes between renders.
-  // Previously `supabase` was listed as a dep, causing `reload` to get a new
-  // reference on every render (even though the underlying client was unchanged),
-  // which made the useEffect re-run on every render.
   const reload = useCallback(async () => {
     const supabase = createClient()
     const { data } = await supabase.from('app_settings').select('key, value')
@@ -52,11 +50,36 @@ export function useAppSettings(): AppSettingsValue {
       const map: SettingsMap = {}
       for (const row of data) map[row.key] = row.value ?? ''
       setSettings(map)
+      // Apply theme immediately when settings load
+      const key = map.theme_key ?? DEFAULT_THEME_KEY
+      applyTheme(key)
     }
     setLoading(false)
-  }, []) // stable — supabase singleton needs no dep
+  }, [])
 
-  useEffect(() => { reload() }, [reload])
+  useEffect(() => {
+    // Apply cached theme instantly before DB fetch (avoids flash)
+    applyTheme(getCachedThemeKey())
+    reload()
+  }, [reload])
+
+  // ── Realtime: re-apply theme when any other tab/user changes app_settings ──
+  useEffect(() => {
+    const supabase = createClient()
+    const channel = supabase
+      .channel('app_settings_theme')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'app_settings', filter: 'key=eq.theme_key' },
+        (payload: { new: { key: string; value: string } }) => {
+          const newKey = payload.new?.value ?? DEFAULT_THEME_KEY
+          applyTheme(newKey)
+          setSettings(prev => ({ ...prev, theme_key: newKey }))
+        },
+      )
+      .subscribe()
+    return () => { supabase.removeChannel(channel) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const channelList = parseCSV(settings.content_channels)
 
@@ -79,6 +102,7 @@ export function useAppSettings(): AppSettingsValue {
       const [name, price] = s.split('|')
       return { name: (name || s).trim(), price: parseFloat(price ?? '0') || 0 }
     }),
+    themeKey: settings.theme_key ?? DEFAULT_THEME_KEY,
   }
 }
 
