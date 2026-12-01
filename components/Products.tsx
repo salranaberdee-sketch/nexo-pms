@@ -5,10 +5,12 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useCan } from '@/lib/profile-context'
 import ProfilePicker from './ProfilePicker'
+import MultiPersonPicker from './MultiPersonPicker'
 import SearchInput from './SearchInput'
 import { TableSkeleton, EmptyState } from './TableState'
 import StatusSelect from './StatusSelect'
 import InlinePersonPicker, { type ProfileOption } from './InlinePersonPicker'
+import InlineMultiPersonPicker from './InlineMultiPersonPicker'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
 import CategoryManager, { useCategories } from './CategoryManager'
@@ -28,7 +30,7 @@ const PID_RE = /^[A-Z]+-[A-Z]+-\d+$/
 
 const EMPTY_FORM = {
   product_id: '', name: '', business_type: '', product_type: '',
-  brand: '', owner: '', owner_id: '', status: 'กำลังพัฒนา', notes: '', start_date: '',
+  brand: '', owner: '', owner_id: '', extra_owner_ids: [] as string[], extra_owners: [] as string[], status: 'กำลังพัฒนา', notes: '', start_date: '',
 }
 
 export default function Products() {
@@ -133,7 +135,7 @@ export default function Products() {
     const [p, pr] = await Promise.all([
       supabase
         .from('products')
-        .select('id, product_id, name, business_type, product_type, brand, owner, owner_id, status, notes, start_date, created_at')
+        .select('id, product_id, name, business_type, product_type, brand, owner, owner_id, extra_owner_ids, extra_owners, status, notes, start_date, created_at')
         .order('created_at', { ascending: false }),
       supabase.from('profiles').select('id, name, role, brand_access').eq('approval_status', 'approved').order('name'),
     ])
@@ -160,7 +162,10 @@ export default function Products() {
     setEditingId(p.id)
     setForm({ product_id: p.product_id || '', name: p.name || '', business_type: p.business_type || '',
       product_type: p.product_type || '', brand: p.brand || '', owner: p.owner || '',
-      owner_id: p.owner_id || '', status: p.status || 'กำลังพัฒนา', notes: p.notes || '',
+      owner_id: p.owner_id || '',
+      extra_owner_ids: (p as any).extra_owner_ids || [],
+      extra_owners:    (p as any).extra_owners    || [],
+      status: p.status || 'กำลังพัฒนา', notes: p.notes || '',
       start_date: p.start_date || '' })
     setError('')
     setFormFeatLabel('')
@@ -198,6 +203,8 @@ export default function Products() {
       const { error: updErr } = await supabase.from('products').update({
         name: form.name, business_type: form.business_type, product_type: form.product_type,
         brand: form.brand, owner: form.owner, owner_id: form.owner_id || null,
+        extra_owner_ids: form.extra_owner_ids,
+        extra_owners:    form.extra_owners,
         status: form.status, notes: form.notes, start_date: form.start_date || null,
       }).eq('id', editingId)
       if (updErr) { setError(updErr.message); setSaving(false); return }
@@ -205,6 +212,8 @@ export default function Products() {
       const { error: insErr } = await supabase.from('products').insert([{
         ...form,
         owner_id: form.owner_id || null,
+        extra_owner_ids: form.extra_owner_ids,
+        extra_owners:    form.extra_owners,
         start_date: form.start_date || null,
       }])
       if (insErr) { setError(insErr.message); setSaving(false); return }
@@ -273,6 +282,12 @@ export default function Products() {
     const { error: updErr } = await supabase.from('products').update({ owner_id: owner_id || null, owner }).eq('id', id)
     if (updErr) { showToast(updErr.message, 'error'); return }
     setProducts(prev => prev.map(p => p.id === id ? { ...p, owner_id, owner } : p))
+  }
+
+  async function updateExtraOwners(id: number, extra_owner_ids: string[], extra_owners: string[]) {
+    const { error } = await supabase.from('products').update({ extra_owner_ids, extra_owners } as any).eq('id', id)
+    if (error) { showToast(error.message, 'error'); return }
+    setProducts(prev => prev.map(p => p.id === id ? { ...p, extra_owner_ids, extra_owners } as any : p))
   }
 
   function copyId(pid: string) {
@@ -480,9 +495,16 @@ export default function Products() {
                   <td className={`${tdCls} text-sm text-slate-500`}>{p.product_type || '—'}</td>
                   <td className={`${tdCls} text-sm text-slate-500`}>{p.brand || '—'}</td>
                   <td className={tdCls}>
-                    <InlinePersonPicker value={p.owner_id || ''} display={p.owner || ''}
-                      profiles={profileOptions} disabled={!canUpdate}
-                      onChange={(id, name) => updateOwner(p.id, id, name)} />
+                    <InlineMultiPersonPicker
+                      primaryId={p.owner_id || ''}
+                      primaryName={p.owner || ''}
+                      selectedIds={(p as any).extra_owner_ids || []}
+                      selectedNames={(p as any).extra_owners || []}
+                      profiles={profileOptions}
+                      disabled={!canUpdate}
+                      onChange={(ids, names) => updateExtraOwners(p.id, ids, names)}
+                      placeholder="มอบหมาย"
+                    />
                   </td>
                   <td className={`${tdCls} text-xs text-slate-400 whitespace-nowrap`}>
                     {p.start_date
@@ -546,8 +568,19 @@ export default function Products() {
                     {p.brand && <span className="text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{p.brand}</span>}
                     {p.business_type && <span className="text-xs text-slate-400">{p.business_type}</span>}
                   </div>
-                  {p.owner && (
-                    <p className="text-xs text-slate-400 mt-1">ผู้รับผิดชอบ: {p.owner}</p>
+                  {(p.owner || ((p as any).extra_owners || []).length > 0) && (
+                    <div className="flex flex-wrap items-center gap-1 mt-1">
+                      {p.owner && (
+                        <span className="text-xs text-slate-500">
+                          <span className="text-slate-300">ผู้รับผิดชอบ: </span>{p.owner}
+                        </span>
+                      )}
+                      {((p as any).extra_owners || []).map((name: string, i: number) => (
+                        <span key={i} className="text-[10px] bg-indigo-50 text-indigo-600 border border-indigo-100 px-1.5 py-0.5 rounded-md font-medium">
+                          +{name}
+                        </span>
+                      ))}
+                    </div>
                   )}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
@@ -643,10 +676,22 @@ export default function Products() {
                   ))}
             </datalist>
           </Field>
-          <Field label="ผู้รับผิดชอบ">
+          <Field label="ผู้รับผิดชอบหลัก">
             <ProfilePicker value={form.owner_id} profiles={profileOptions}
               onChange={(id, name) => setForm({ ...form, owner_id: id, owner: name })} placeholder="เลือกผู้รับผิดชอบ" />
           </Field>
+          <div className="col-span-2">
+            <Field label="ผู้รับผิดชอบเพิ่มเติม" hint="เพิ่มได้หลายคน — ทุกคนเห็น Product นี้ใน Dashboard 'งานของฉัน'">
+              <MultiPersonPicker
+                selectedIds={form.extra_owner_ids}
+                selectedNames={form.extra_owners}
+                profiles={profileOptions}
+                excludeIds={form.owner_id ? [form.owner_id] : []}
+                onChange={(ids, names) => setForm({ ...form, extra_owner_ids: ids, extra_owners: names })}
+                placeholder="เพิ่มผู้รับผิดชอบ..."
+              />
+            </Field>
+          </div>
           <Field label="สถานะ">
             <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}
               className={selectCls}>

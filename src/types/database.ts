@@ -997,6 +997,8 @@ export type Database = {
           business_type: string | null
           created_at: string | null
           created_by: string | null
+          extra_owner_ids: string[]
+          extra_owners: string[]
           id: number
           name: string
           notes: string | null
@@ -1013,6 +1015,8 @@ export type Database = {
           business_type?: string | null
           created_at?: string | null
           created_by?: string | null
+          extra_owner_ids?: string[]
+          extra_owners?: string[]
           id?: number
           name: string
           notes?: string | null
@@ -1029,6 +1033,8 @@ export type Database = {
           business_type?: string | null
           created_at?: string | null
           created_by?: string | null
+          extra_owner_ids?: string[]
+          extra_owners?: string[]
           id?: number
           name?: string
           notes?: string | null

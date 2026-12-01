@@ -54,7 +54,7 @@ export default function Dashboard() {
     if (!silent) setRefreshing(true)
     setLoadError('')
     const [p, s, c, a, pr, roi, ld, ord] = await Promise.all([
-      supabase.from('products').select('id, product_id, name, brand, status, owner_id'),
+      supabase.from('products').select('id, product_id, name, brand, status, owner_id, extra_owner_ids'),
       supabase.from('sales').select('product_id, sales_target_amount, actual_sales, actual_received, status, period_start, period_end, closed_leads_count, closed_leads_amount, lead_source'),
       supabase.from('contents').select('id, product_id, seq, title, status, assigned_to_id, assigned_to, producer_id, approver_id, poster_id, deadline'),
       supabase.from('ads').select('id, campaign_name, product_id, month, budget_total, budget_allocated, budget_spent, budget_remaining, leads, clicks, reach, cpl, roas, managed_by_id, managed_by'),
@@ -126,7 +126,18 @@ export default function Dashboard() {
     }
     contents.forEach(c => { if (!c.assigned_to_id) return; const prof = profiles.find(p => p.id === c.assigned_to_id); ensure(c.assigned_to_id, c.assigned_to || prof?.name || '?', prof?.role || '').contents.push(c) })
     ads.forEach(a => { if (!a.managed_by_id) return; const prof = profiles.find(p => p.id === a.managed_by_id); ensure(a.managed_by_id, a.managed_by || prof?.name || '?', prof?.role || '').ads.push(a) })
-    products.forEach(p => { if (!p.owner_id) return; const prof = profiles.find(pr => pr.id === p.owner_id); ensure(p.owner_id, prof?.name || '?', prof?.role || '').products.push(p) })
+    products.forEach(p => {
+      // Primary owner
+      if (p.owner_id) {
+        const prof = profiles.find(pr => pr.id === p.owner_id)
+        ensure(p.owner_id, prof?.name || '?', prof?.role || '').products.push(p)
+      }
+      // Extra owners
+      ;((p as any).extra_owner_ids || []).forEach((eid: string) => {
+        const prof = profiles.find(pr => pr.id === eid)
+        if (prof) ensure(eid, prof.name, prof.role).products.push(p)
+      })
+    })
     return Array.from(map.values()).map(person => {
       const activeContents  = person.contents.filter(c => c.status !== 'โพสต์แล้ว')
       const overdueContents = activeContents.filter(c => c.deadline && c.deadline < TODAY)
@@ -146,7 +157,10 @@ export default function Dashboard() {
       c.poster_id      === profile.id
     )
     const myAds      = ads.filter(a => a.managed_by_id === profile.id)
-    const myProducts = products.filter(p => p.owner_id === profile.id)
+    const myProducts = products.filter(p =>
+      p.owner_id === profile.id ||
+      ((p as any).extra_owner_ids || []).includes(profile.id),
+    )
     return {
       myContents, myAds, myProducts,
       myDone:       myContents.filter(c => c.status === 'โพสต์แล้ว').length,

@@ -72,7 +72,7 @@ export default function Sales() {
     setLoadError('')
     const [s, p, ord] = await Promise.all([
       supabase.from('sales').select('id, product_id, period_start, period_end, sales_target_amount, sales_target_count, actual_sales, actual_received, status, created_at, closed_leads_count, lead_source').order('product_id'),
-      supabase.from('products').select('product_id, name, status, business_type, product_type, brand, owner'),
+      supabase.from('products').select('product_id, name, status, business_type, product_type, brand, owner, extra_owners'),
       supabase.from('orders').select('id, sale_period_id, total_amount, payment_status'),
     ])
     if (s.error) { setLoadError(s.error.message); setLoading(false); return }
@@ -489,9 +489,16 @@ export default function Sales() {
                       <span className="truncate block">{product?.name}</span>
                     </td>
                     <td className={tdCls}>
-                      {product?.owner
-                        ? <span className="text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md font-medium">{product.owner}</span>
-                        : <span className="text-slate-300 text-xs">—</span>}
+                      {product?.owner ? (
+                        <div className="flex flex-wrap gap-1">
+                          <span className="text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md font-medium">{product.owner}</span>
+                          {((product as any).extra_owners || []).map((name: string, i: number) => (
+                            <span key={i} className="text-[10px] bg-indigo-50 text-indigo-500 border border-indigo-100 px-1.5 py-0.5 rounded-md">+{name}</span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-slate-300 text-xs">—</span>
+                      )}
                     </td>
                     <td className={tdCls}>
                       {product?.business_type
