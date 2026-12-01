@@ -217,7 +217,7 @@ export function IconLogOut({ size = 14 }: IconProps) {
 export function IconToggle({ on }: { on: boolean }) {
   return (
     <svg width="32" height="20" viewBox="0 0 32 20">
-      <rect x="0" y="0" width="32" height="20" rx="10" fill={on ? '#6366f1' : '#e2e8f0'}/>
+      <rect x="0" y="0" width="32" height="20" rx="10" fill={on ? 'var(--color-accent)' : 'oklch(91% 0.008 15)'}/>
       <circle cx={on ? 22 : 10} cy="10" r="8" fill="white" style={{ transition: 'cx 0.2s' }}/>
     </svg>
   )

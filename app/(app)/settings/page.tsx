@@ -1,7 +1,7 @@
-import Settings from '@/components/Settings'
+import SettingsGuard from './settings-guard'
 
 export default function SettingsPage() {
-  return <Settings />
+  return <SettingsGuard />
 }
 
 export const instant = false

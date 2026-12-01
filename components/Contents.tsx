@@ -721,13 +721,13 @@ export default function Contents() {
                       <td className={`${tdCls} text-xs text-[var(--color-text-muted)]`}>
                         <div className="flex flex-col gap-1">
                           {c.approver
-                            ? <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded-md font-medium">{c.approver}</span>
+                            ? <span className="bg-[var(--color-purple-soft)] text-[var(--color-purple)] px-2 py-0.5 rounded-md font-medium">{c.approver}</span>
                             : <span className="text-[var(--color-text-faint)]">—</span>}
                           {/* Extra approvers */}
                           {((c as any).extra_approvers || []).length > 0 && (
                             <div className="flex flex-wrap gap-1">
                               {((c as any).extra_approvers as string[]).map((name: string, i: number) => (
-                                <span key={i} className="text-[10px] bg-purple-50 text-purple-500 border border-purple-100 px-1.5 py-0.5 rounded-md font-medium">
+                                <span key={i} className="text-[10px] bg-[var(--color-purple-soft)] text-[var(--color-purple)] border border-[var(--color-purple-soft)] px-1.5 py-0.5 rounded-md font-medium">
                                   +{name}
                                 </span>
                               ))}

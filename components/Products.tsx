@@ -7,7 +7,7 @@ import { useCan } from '@/lib/profile-context'
 import ProfilePicker from './ProfilePicker'
 import MultiPersonPicker from './MultiPersonPicker'
 import SearchInput from './SearchInput'
-import { TableSkeleton, EmptyState } from './TableState'
+import { TableSkeleton, EmptyState, EmptyStateBlock, CardSkeleton } from './TableState'
 import StatusSelect from './StatusSelect'
 import InlinePersonPicker, { type ProfileOption } from './InlinePersonPicker'
 import InlineMultiPersonPicker from './InlineMultiPersonPicker'
@@ -16,7 +16,7 @@ import Modal, { Field, ConfirmModal } from './Modal'
 import CategoryManager, { useCategories } from './CategoryManager'
 import { useSettings } from '@/lib/app-settings'
 import ProductSettingsPanel from './ProductSettingsPanel'
-import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, thCls, tdCls, tableWrapCls } from '@/lib/cx'
+import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, thCls, tdCls, tableWrapCls, pillActive, pillInactive } from '@/lib/cx'
 import { IconPlus, IconPencil, IconTrash, IconCopy } from '@/lib/icons'
 import { productStatusStyle as statusStyle } from '@/lib/status-styles'
 import type { Tables } from '@/src/types/database'
@@ -52,6 +52,9 @@ export default function Products() {
   const canInsert = useCan('insert', 'products')
   const canUpdate = useCan('update', 'products')
   const canDelete = useCan('delete', 'products')
+  // product_features has its own RLS (editor can insert/update, manager can delete)
+  const canEditFeatures   = useCan('update', 'product_features')
+  const canDeleteFeatures = useCan('delete', 'product_features')
   const supabase = createClient()
 
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null)
@@ -341,13 +344,13 @@ export default function Products() {
     <div className="p-4 md:p-6 space-y-4 md:space-y-5">
 
       {/* Page header */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Products</h1>
-          <p className="text-sm text-[var(--color-text-faint)] mt-0.5">จัดการ Product ID และข้อมูลสินค้า</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">สินค้า</p>
+          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Products</h1>
         </div>
         {activeTab === 'list' && canInsert && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mt-1">
             <button onClick={openAdd} className={btnPrimary}>
               <IconPlus />เพิ่มสินค้า
             </button>
@@ -358,11 +361,11 @@ export default function Products() {
       {/* ── Tabs ───────────────────────────────────────────── */}
       <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
         <button onClick={() => setActiveTab('list')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-[color,border-color] active:scale-[0.96] ${activeTab === 'list' ? 'border-[var(--color-accent)] text-[var(--color-accent)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
+          className={`px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-[color,border-color] active:scale-[0.96] ${activeTab === 'list' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           รายการสินค้า
         </button>
         <button onClick={() => setActiveTab('settings')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-[color,border-color] active:scale-[0.96] ${activeTab === 'settings' ? 'border-[var(--color-accent)] text-[var(--color-accent)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
+          className={`px-4 py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-[color,border-color] active:scale-[0.96] ${activeTab === 'settings' ? 'border-[var(--color-accent)] text-[var(--color-accent-text)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'}`}>
           ตั้งค่า
         </button>
       </div>
@@ -382,17 +385,14 @@ export default function Products() {
       {/* ── Status filter pills ───────────────────────────────── */}
       <div className="flex gap-2 flex-wrap">
         <button onClick={() => setFilterStatus('all')}
-          className={`active:scale-[0.96] transition-[transform,colors] ${filterStatus === 'all'
-            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-[var(--color-accent-text)] border-[var(--color-accent)]'
-            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:border-[var(--color-border-soft)]'}`}>
+          className={`${filterStatus === 'all' ? pillActive : pillInactive}`}>
           ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{products.length}</span>
         </button>
         {STATUS_OPTIONS.map(s => (
           <button key={s} onClick={() => setFilterStatus(filterStatus === s ? 'all' : s)}
-            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-[transform,colors] active:scale-[0.96]
-              ${filterStatus === s
-                ? (statusStyle[s] || '') + ' border-current/20'
-                : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:border-[var(--color-border-soft)]'}`}>
+            className={`${filterStatus === s
+              ? (statusStyle[s] || '') + ' px-3.5 py-1.5 rounded-lg text-sm font-medium border border-current/20 active:scale-[0.96] transition-[transform] duration-150 select-none'
+              : pillInactive}`}>
             {s} <span className="ml-1 tabular-nums opacity-60">{countByStatus[s] || 0}</span>
           </button>
         ))}
@@ -403,19 +403,24 @@ export default function Products() {
         <div className="flex gap-2 flex-wrap items-center">
           <span className="text-xs text-[var(--color-text-faint)] font-medium shrink-0">หมวดหมู่:</span>
           <button onClick={() => setFilterCategory('all')}
-            className={`px-3 py-1 rounded-lg text-xs font-medium border transition-[transform,colors] active:scale-[0.96]
-              ${filterCategory === 'all' ? 'bg-[var(--color-text)] text-[var(--color-canvas)] border-[var(--color-text)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:border-[var(--color-border-soft)]'}`}>
+            className={`px-3 py-1 text-xs ${filterCategory === 'all'
+              ? 'rounded-lg font-medium bg-[var(--color-text)] text-[var(--color-canvas)] border border-[var(--color-text)] active:scale-[0.96] transition-transform duration-150 select-none'
+              : 'rounded-lg font-medium bg-[var(--color-surface-raised)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] active:scale-[0.96] transition-[transform,background-color,border-color] duration-150 select-none'}`}>
             ทั้งหมด
           </button>
           {allBusinessTypes.map(bt => (
             <button key={bt} onClick={() => setFilterCategory(filterCategory === bt ? 'all' : bt)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium border transition-[transform,colors] active:scale-[0.96]
-                ${filterCategory === bt ? 'bg-[var(--color-text)] text-[var(--color-canvas)] border-[var(--color-text)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:border-[var(--color-border-soft)]'}`}>
+              className={`px-3 py-1 text-xs ${filterCategory === bt
+                ? 'rounded-lg font-medium bg-[var(--color-text)] text-[var(--color-canvas)] border border-[var(--color-text)] active:scale-[0.96] transition-transform duration-150 select-none'
+                : 'rounded-lg font-medium bg-[var(--color-surface-raised)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] active:scale-[0.96] transition-[transform,background-color,border-color] duration-150 select-none'}`}>
               {bt} <span className="ml-1 opacity-60 tabular-nums">{countByCategory[bt] || 0}</span>
             </button>
           ))}
           {filterCategory !== 'all' && (
-            <button onClick={() => setFilterCategory('all')} className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-2 py-1 rounded-lg hover:bg-[var(--color-surface)] transition-[transform,colors] active:scale-[0.96]">✕</button>
+            <button onClick={() => setFilterCategory('all')}
+              className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-2 py-1 rounded-lg hover:bg-[var(--color-surface)] transition-[transform,colors] active:scale-[0.96]">
+              ✕
+            </button>
           )}
         </div>
       )}
@@ -536,9 +541,9 @@ export default function Products() {
         {/* Mobile card list */}
         <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
           {loading ? (
-            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
+            <CardSkeleton rows={6} />
           ) : paginated.length === 0 ? (
-            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ยังไม่มีสินค้าที่ตรงเงื่อนไข</div>
+            <EmptyStateBlock message="ยังไม่มีสินค้าที่ตรงเงื่อนไข" />
           ) : paginated.map(p => (
             <div key={p.id} className="p-4 hover:bg-[var(--color-surface)] transition-colors">
               <div className="flex items-start justify-between gap-3">

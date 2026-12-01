@@ -119,16 +119,18 @@ export default function Sidebar({
       <>
         {/* ── Logo ── */}
         <div className={`border-b border-[var(--color-border-soft)] flex items-center ${
-          collapsed ? 'px-3 py-4 justify-center' : 'px-4 py-4 justify-between'
+          collapsed ? 'px-3 py-[14px] justify-center' : 'px-4 py-[14px] justify-between'
         }`}>
-          <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0 group/logo">
-            <div className="size-8 rounded-xl bg-[var(--color-accent)] flex items-center justify-center shrink-0 shadow-[0_2px_8px_var(--color-accent-ring)] transition-transform duration-150 group-hover/logo:scale-[1.04] group-active/logo:scale-[0.94]">
-              <span className="text-white font-bold text-sm leading-none select-none">N</span>
+          <Link href="/dashboard" className="flex items-center gap-3 min-w-0 group/logo">
+            {/* Logo mark — accent square with letter */}
+            <div className="size-8 rounded-[var(--radius-md)] bg-[var(--color-accent)] flex items-center justify-center shrink-0 transition-[transform,box-shadow] duration-150 group-hover/logo:scale-[1.05] group-active/logo:scale-[0.93]"
+              style={{ boxShadow: '0 2px 8px var(--color-accent-ring)' }}>
+              <span className="text-white font-bold text-sm leading-none select-none font-ibm">N</span>
             </div>
             {!collapsed && (
               <div className="min-w-0 overflow-hidden">
-                <p className="font-semibold text-[var(--color-text)] text-sm leading-none whitespace-nowrap">{companyName}</p>
-                <p className="text-[11px] text-[var(--color-text-faint)] mt-0.5 truncate">{companyTagline}</p>
+                <p className="font-semibold text-[var(--color-text)] text-[13px] leading-none whitespace-nowrap font-ibm">{companyName}</p>
+                <p className="text-[11px] text-[var(--color-text-faint)] mt-1 truncate leading-none">{companyTagline}</p>
               </div>
             )}
           </Link>
@@ -136,7 +138,7 @@ export default function Sidebar({
             <button
               onClick={() => setCollapsed(true)}
               title="ย่อ sidebar"
-              className="shrink-0 ml-2 size-6 rounded-lg flex items-center justify-center text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] active:scale-[0.88] transition-[transform,background-color,color] duration-150"
+              className="shrink-0 ml-1 size-6 rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] active:scale-[0.88] transition-[transform,background-color,color] duration-150"
             >
               <IconChevronLeft />
             </button>
@@ -147,25 +149,26 @@ export default function Sidebar({
           <button
             onClick={() => setCollapsed(false)}
             title="ขยาย sidebar"
-            className="mx-auto mt-3 mb-1 w-9 h-7 rounded-lg flex items-center justify-center text-[var(--color-text-faint)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] active:scale-[0.90] transition-[transform,background-color,color] duration-150"
+            className="mx-auto mt-3 mb-1 w-9 h-7 rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--color-text-faint)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] active:scale-[0.90] transition-[transform,background-color,color] duration-150"
           >
             <IconChevronRight />
           </button>
         )}
 
         {/* ── Nav ── */}
-        <nav className="flex-1 py-2 overflow-y-auto overflow-x-hidden px-2">
+        <nav className="flex-1 py-3 overflow-y-auto overflow-x-hidden px-2">
           {visibleGroups.map((group, gi) => (
-            <div key={gi} className={gi > 0 ? 'mt-1' : ''}>
+            <div key={gi} className={gi > 0 ? 'mt-0.5' : ''}>
+              {/* Group label — uppercase, tight tracking */}
               {!collapsed && group.label && (
-                <p className="px-3 pt-3 pb-1 text-[10px] font-medium tracking-wide text-[var(--color-text-faint)] select-none">
+                <p className="px-2.5 pt-4 pb-1.5 text-[10px] font-semibold tracking-widest text-[var(--color-text-faint)] select-none uppercase font-ibm">
                   {group.label}
                 </p>
               )}
               {collapsed && gi > 0 && (
-                <div className="my-1.5 mx-1 border-t border-[var(--color-border-soft)]" />
+                <div className="my-2 mx-2 border-t border-[var(--color-border-soft)]" />
               )}
-              <div className="space-y-0.5">
+              <div className="space-y-px">
                 {group.items.map(({ path, label, Icon }) => {
                   const active = pathname === path
                   const badge =
@@ -177,16 +180,17 @@ export default function Sidebar({
                       <Link
                         href={path}
                         prefetch={true}
-                        className={`flex items-center gap-2.5 rounded-xl text-sm font-medium active:scale-[0.97] transition-[transform,background-color,color,box-shadow] duration-150 ${
-                          collapsed ? 'px-2.5 py-2.5 justify-center' : 'px-3 py-2.5'
+                        className={`flex items-center gap-2.5 rounded-[var(--radius-md)] text-[13px] font-medium active:scale-[0.97] transition-[transform,background-color,color] duration-150 ${
+                          collapsed ? 'px-2.5 py-2.5 justify-center' : 'px-2.5 py-2'
                         } ${
                           active
-                            ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] shadow-[var(--shadow-xs)]'
+                            ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]'
                             : 'text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:text-[var(--color-text)]'
                         }`}
                       >
-                        <span className="shrink-0 relative">
-                          <Icon />
+                        {/* Icon — slightly smaller on active to give badge room */}
+                        <span className={`shrink-0 relative transition-[color] duration-150 ${active ? 'text-[var(--color-accent-text)]' : ''}`}>
+                          <Icon size={16} />
                           {collapsed && badge > 0 && (
                             <span className="absolute -top-1.5 -right-1.5 size-3.5 bg-[var(--color-accent)] text-white text-[8px] font-bold rounded-full flex items-center justify-center tabular-nums">
                               {badge > 9 ? '9+' : badge}
@@ -195,9 +199,9 @@ export default function Sidebar({
                         </span>
                         {!collapsed && (
                           <>
-                            <span className="truncate">{label}</span>
+                            <span className="truncate flex-1">{label}</span>
                             {badge > 0 && (
-                              <span className={`ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
+                              <span className={`ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums font-ibm ${
                                 path === '/team'
                                   ? 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]'
                                   : 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]'
@@ -209,10 +213,10 @@ export default function Sidebar({
                         )}
                       </Link>
 
-                      {/* Tooltip — only when collapsed */}
+                      {/* Tooltip — collapsed mode only */}
                       {collapsed && (
                         <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 opacity-0 group-hover/nav:opacity-100 transition-opacity duration-100">
-                          <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-[var(--shadow-md)]">
+                          <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]">
                             {label}
                             {badge > 0 && (
                               <span className="ml-1.5 bg-[var(--color-accent)] text-white text-[9px] font-bold px-1 py-0.5 rounded-full tabular-nums">
@@ -231,22 +235,27 @@ export default function Sidebar({
           ))}
         </nav>
 
-        {/* ── User ── */}
+        {/* ── User footer ── */}
         <div className="border-t border-[var(--color-border-soft)] py-3 px-2">
           {!collapsed ? (
             <Link
               href="/profile"
-              className={`flex items-center gap-2 rounded-xl px-2 py-2 mb-1 active:scale-[0.97] transition-[transform,background-color] duration-150 ${
+              className={`flex items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 py-2 mb-1 active:scale-[0.97] transition-[transform,background-color] duration-150 group/user ${
                 pathname === '/profile' ? 'bg-[var(--color-accent-soft)]' : 'hover:bg-[var(--color-canvas)]'
               }`}
             >
-              <div className="size-7 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] border border-[var(--color-border)]">
+              {/* Avatar circle */}
+              <div className={`size-7 rounded-full flex items-center justify-center font-semibold text-[11px] shrink-0 font-ibm ${
+                pathname === '/profile'
+                  ? 'bg-[var(--color-accent)] text-white'
+                  : 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]'
+              }`}>
                 {initials}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-[var(--color-text)] truncate">{profile?.name || user?.email}</p>
+                <p className="text-[13px] font-medium text-[var(--color-text)] truncate leading-none">{profile?.name || user?.email}</p>
                 {profile && (
-                  <span className={`inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium ${roleStyle[profile.role] || 'bg-[var(--color-border)] text-[var(--color-text-faint)]'}`}>
+                  <span className={`inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${roleStyle[profile.role] || 'bg-[var(--color-border)] text-[var(--color-text-faint)]'}`}>
                     {profile.role}
                   </span>
                 )}
@@ -256,14 +265,16 @@ export default function Sidebar({
             <div className="relative group/profile-tip mb-1 flex justify-center">
               <Link
                 href="/profile"
-                className={`size-7 rounded-full flex items-center justify-center font-semibold text-xs bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] border border-[var(--color-border)] active:scale-[0.90] transition-transform duration-150 ${
-                  pathname === '/profile' ? 'ring-2 ring-[var(--color-accent)] ring-offset-1' : ''
+                className={`size-7 rounded-full flex items-center justify-center font-semibold text-[11px] font-ibm transition-[transform,background-color,color] duration-150 active:scale-[0.90] ${
+                  pathname === '/profile'
+                    ? 'bg-[var(--color-accent)] text-white ring-2 ring-[var(--color-accent)] ring-offset-1'
+                    : 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]'
                 }`}
               >
                 {initials}
               </Link>
               <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 opacity-0 group-hover/profile-tip:opacity-100 transition-opacity duration-100">
-                <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-[var(--shadow-md)]">
+                <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]">
                   {profile?.name || 'โปรไฟล์ของฉัน'}
                 </div>
                 <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[var(--color-text)]" />
@@ -271,34 +282,35 @@ export default function Sidebar({
             </div>
           )}
 
+          {/* Logout */}
           {collapsed ? (
             <div className="relative group/logout">
               <button
                 onClick={() => supabase.auth.signOut()}
-                className="w-full flex justify-center p-2.5 rounded-xl text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] active:scale-[0.90] transition-[transform,background-color,color] duration-150"
+                className="w-full flex justify-center p-2 rounded-[var(--radius-md)] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] active:scale-[0.90] transition-[transform,background-color,color] duration-150"
                 title="ออกจากระบบ"
               >
-                <IconLogOut />
+                <IconLogOut size={15} />
               </button>
               <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 opacity-0 group-hover/logout:opacity-100 transition-opacity duration-100">
-                <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-lg whitespace-nowrap shadow-[var(--shadow-md)]">
+                <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]">
                   ออกจากระบบ
                 </div>
                 <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[var(--color-text)]" />
               </div>
             </div>
           ) : confirmLogout ? (
-            <div className="flex items-center gap-1.5 px-3 py-2">
-              <span className="text-[11px] text-[var(--color-danger)] flex-1">ออกจากระบบ?</span>
+            <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-[var(--radius-md)] bg-[var(--color-danger-soft)]">
+              <span className="text-[11px] text-[var(--color-danger)] flex-1 font-medium">ยืนยันออกจากระบบ?</span>
               <button
                 onClick={() => supabase.auth.signOut()}
-                className="text-[11px] bg-[var(--color-danger)] text-white px-2 py-0.5 rounded-md hover:opacity-90 active:scale-[0.95] transition-[transform,opacity] duration-150 font-medium"
+                className="text-[11px] bg-[var(--color-danger)] text-white px-2 py-0.5 rounded-[var(--radius-sm)] hover:opacity-90 active:scale-[0.95] transition-[transform,opacity] duration-150 font-medium"
               >
                 ยืนยัน
               </button>
               <button
                 onClick={() => setConfirmLogout(false)}
-                className="text-[11px] text-[var(--color-text-faint)] px-2 py-0.5 rounded-md hover:bg-[var(--color-canvas)] active:scale-[0.95] transition-[transform,background-color] duration-150"
+                className="text-[11px] text-[var(--color-danger)] px-2 py-0.5 rounded-[var(--radius-sm)] hover:bg-[var(--color-danger-soft)] active:scale-[0.95] transition-[transform,background-color] duration-150"
               >
                 ยกเลิก
               </button>
@@ -306,9 +318,9 @@ export default function Sidebar({
           ) : (
             <button
               onClick={() => setConfirmLogout(true)}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] active:scale-[0.97] transition-[transform,background-color,color] duration-150"
+              className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-md)] text-[13px] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] active:scale-[0.97] transition-[transform,background-color,color] duration-150"
             >
-              <IconLogOut />
+              <IconLogOut size={14} />
               ออกจากระบบ
             </button>
           )}
@@ -319,8 +331,8 @@ export default function Sidebar({
 
   return (
     <aside
-      className="relative hidden md:flex flex-col h-dvh shrink-0 bg-[var(--color-surface-raised)] border-r border-[var(--color-border-soft)] transition-[width] duration-200"
-      style={{ width: collapsed ? '64px' : '208px' }}
+      className="relative hidden md:flex flex-col h-dvh shrink-0 bg-[var(--color-surface-raised)] border-r border-[var(--color-border)] transition-[width] duration-200 ease-[var(--ease-out)]"
+      style={{ width: collapsed ? '60px' : '212px' }}
     >
       <NavContent />
     </aside>

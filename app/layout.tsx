@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Sarabun } from "next/font/google";
+import { Sarabun, IBM_Plex_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import InstallPrompt from "@/components/InstallPrompt";
 
@@ -7,6 +7,14 @@ const sarabun = Sarabun({
   subsets: ["thai", "latin"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-sarabun",
+});
+
+// UI heading / label font — designed for data-dense interfaces
+const ibmPlexSansThai = IBM_Plex_Sans_Thai({
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -49,7 +57,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="th">
-      <body className={`${sarabun.variable} font-sans antialiased`}>
+      <body className={`${sarabun.variable} ${ibmPlexSansThai.variable} font-sans antialiased`}>
         {children}
         <InstallPrompt />
       </body>

@@ -37,7 +37,7 @@ export function ToastContainer() {
   if (toasts.length === 0) return null
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none">
+    <div className="fixed bottom-20 right-4 md:bottom-5 md:right-5 z-50 flex flex-col gap-2 pointer-events-none">
       {toasts.map(t => (
         <div
           key={t.id}
@@ -67,19 +67,6 @@ export function ToastContainer() {
           {t.message}
         </div>
       ))}
-
-      <style>{`
-        @keyframes toastIn {
-          from { opacity: 0; transform: translateY(8px) scale(0.97); }
-          to   { opacity: 1; transform: translateY(0)   scale(1);    }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          @keyframes toastIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
-          }
-        }
-      `}</style>
     </div>
   )
 }

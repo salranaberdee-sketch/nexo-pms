@@ -617,7 +617,7 @@ export default function MyTasks() {
           <TabBtn active={activeTab === 'team'} onClick={() => setActiveTab('team')}>
             ภาพรวมทีม
             {teamUniqueActiveCount > 0 && (
-              <span className="ml-1.5 bg-purple-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+              <span className="ml-1.5 bg-[var(--color-accent)] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                 {teamUniqueActiveCount}
               </span>
             )}
@@ -656,7 +656,7 @@ export default function MyTasks() {
                 [
                   { key: 'new'        as GroupKey, label: 'งานใหม่ — รอรับทราบ',      accent: 'border-[var(--color-accent-soft)]' },
                   { key: 'approve'    as GroupKey, label: 'รอฉันอนุมัติ',              accent: 'border-[var(--color-warning-soft)]' },
-                  { key: 'post_today' as GroupKey, label: 'ต้องโพสต์วันนี้',           accent: 'border-orange-300 bg-orange-50/30' },
+                  { key: 'post_today' as GroupKey, label: 'ต้องโพสต์วันนี้',           accent: 'border-[var(--color-orange)] bg-[var(--color-orange-soft)]/30' },
                   { key: 'overdue'    as GroupKey, label: 'เกิน Deadline',              accent: 'border-[var(--color-danger-soft)]' },
                   { key: 'pending'    as GroupKey, label: 'กำลังดำเนินการ',            accent: 'border-[var(--color-border)]' },
                   { key: 'done'       as GroupKey, label: 'เสร็จแล้ว',                  accent: 'border-[var(--color-border-soft)] opacity-70' },
@@ -840,8 +840,8 @@ function TaskRow({
     producer: 'ผู้ผลิต', approver: 'ผู้อนุมัติ', assigned_to: 'ผู้รับผิดชอบ', poster: 'ผู้โพสต์',
   }
   const roleColor: Record<string, string> = {
-    producer: 'bg-[var(--color-info-soft)] text-[var(--color-info)]', approver: 'bg-purple-50 text-purple-700',
-    assigned_to: 'bg-teal-50 text-teal-700', poster: 'bg-orange-50 text-orange-700',
+    producer: 'bg-[var(--color-info-soft)] text-[var(--color-info)]', approver: 'bg-[var(--color-purple-soft)] text-[var(--color-purple)]',
+    assigned_to: 'bg-[var(--color-teal-soft)] text-[var(--color-teal)]', poster: 'bg-[var(--color-orange-soft)] text-[var(--color-orange)]',
   }
   const typeIcon: Record<string, string> = { GRAPHIC: '', VIDEO: '', COPY: '' }
 
@@ -1266,7 +1266,7 @@ function Chip({ label, value, color }: { label: string; value: number; color: st
     indigo: 'bg-[var(--color-accent-soft)] border-[var(--color-accent-soft)] text-[var(--color-accent-text)]',
     amber:  'bg-[var(--color-warning-soft)] border-[var(--color-warning-soft)] text-[var(--color-warning)]',
     red:    'bg-[var(--color-danger-soft)] border-[var(--color-danger-soft)] text-[var(--color-danger)]',
-    purple: 'bg-purple-50 border-purple-100 text-purple-700',
+    purple: 'bg-[var(--color-purple-soft)] border-[var(--color-purple-soft)] text-[var(--color-purple)]',
   }
   return (
     <div className={`rounded-xl border px-4 py-2.5 flex items-center gap-2 shadow-sm ${colors[color] || colors.slate}`}>

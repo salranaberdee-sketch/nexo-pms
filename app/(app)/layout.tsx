@@ -159,10 +159,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (loading || !user || !profile) return (
     <div className="min-h-dvh flex items-center justify-center bg-[var(--color-canvas)]">
-      <div className="text-center">
-        {/* Spinner — accent color, no indigo */}
-        <div className="size-9 border-[3px] border-[var(--color-accent)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-sm text-[var(--color-text-faint)]">กำลังโหลด...</p>
+      <div className="flex flex-col items-center gap-4">
+        {/* Logo mark */}
+        <div
+          className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center font-bold text-white text-lg font-ibm"
+          style={{
+            backgroundColor: 'var(--color-accent)',
+            boxShadow: '0 4px 16px var(--color-accent-ring)',
+          }}
+        >
+          N
+        </div>
+        {/* Spinner — accent color */}
+        <div
+          className="size-5 border-2 border-t-transparent rounded-full animate-spin"
+          style={{ borderColor: 'var(--color-accent)', borderTopColor: 'transparent' }}
+        />
       </div>
     </div>
   )
@@ -173,20 +185,37 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <ProfileProvider profile={profile}>
       <AppSettingsProvider>
         {/* ── Mobile top bar ── */}
-        <header className="md:hidden fixed top-0 left-0 right-0 z-30 h-12 bg-[var(--color-surface-raised)] border-b border-[var(--color-border-soft)] flex items-center px-4"
-          style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-          <div className="flex items-center gap-2 flex-1 min-w-0">
-            <div className="size-6 rounded-lg bg-[var(--color-accent)] flex items-center justify-center shrink-0 shadow-[0_1px_4px_var(--color-accent-ring)]">
-              <span className="text-white font-bold text-[10px]">N</span>
+        <header
+          className="md:hidden fixed top-0 left-0 right-0 z-30 h-13 bg-[var(--color-surface-raised)] border-b border-[var(--color-border)] flex items-center px-4 gap-3"
+          style={{ paddingTop: 'env(safe-area-inset-top)' }}
+        >
+          {/* Logo + page title */}
+          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+            <div
+              className="size-7 rounded-[var(--radius-md)] flex items-center justify-center shrink-0 font-bold text-white text-[11px] font-ibm"
+              style={{
+                backgroundColor: 'var(--color-accent)',
+                boxShadow: '0 1px 6px var(--color-accent-ring)',
+              }}
+            >
+              N
             </div>
-            <span className="text-sm font-semibold text-[var(--color-text)] truncate">{pageLabel}</span>
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-[var(--color-text)] truncate leading-none font-ibm">{pageLabel}</p>
+            </div>
           </div>
+          {/* Profile avatar — tap to go to /profile */}
+          <Link href="/profile" className="shrink-0">
+            <div className="size-7 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center font-semibold text-[11px] font-ibm border border-[var(--color-border-soft)]">
+              {(profile.name?.[0] || user.email?.[0] || '?').toUpperCase()}
+            </div>
+          </Link>
         </header>
 
         <div className="flex h-dvh overflow-hidden bg-[var(--color-canvas)]">
           <Sidebar user={user} profile={profile} onCollapse={setSidebarCollapsed} />
           {/* page-enter stagger — content fades up on route change */}
-          <main className="flex-1 overflow-y-auto min-w-0 pt-12 pb-16 md:pt-0 md:pb-0 page-enter">
+          <main className="flex-1 overflow-y-auto min-w-0 pt-13 pb-16 md:pt-0 md:pb-0 page-enter">
             {children}
           </main>
         </div>

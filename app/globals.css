@@ -1,37 +1,47 @@
 @import "tailwindcss";
 
-  /* ─── Custom easing curves (Emil Kowalski) ─────────────────────────────────── */
+/* ─── Custom easing curves ──────────────────────────────────────────────────── */
 :root {
   --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);  /* subtle bounce for playful elements */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* ─── Typography ───────────────────────────────────────────────────────── */
+  /* ─── Typography ─────────────────────────────────────────────────────────── */
   --font-sarabun: 'Sarabun', sans-serif;
+  --font-ibm:     'IBM Plex Sans Thai', 'Sarabun', sans-serif;
 
-  /* ─── Minimal-cute palette — warm rose + soft neutral ─────────────────── */
-  /* Canvas & surfaces */
-  --color-canvas:       oklch(97.5% 0.006 15);    /* warm off-white, hint of rose */
-  --color-surface:      oklch(99.5% 0.003 15);    /* near-white */
-  --color-surface-raised: oklch(100% 0 0);        /* pure white for elevated cards */
+  /* Type scale — px reference in comment */
+  --text-xs:   0.6875rem;   /* 11px — labels, captions */
+  --text-sm:   0.8125rem;   /* 13px — table rows, secondary */
+  --text-base: 0.9375rem;   /* 15px — body default */
+  --text-lg:   1.0625rem;   /* 17px — section headings */
+  --text-xl:   1.25rem;     /* 20px — page titles */
+  --text-2xl:  1.5rem;      /* 24px — KPI numbers */
+  --text-3xl:  1.875rem;    /* 30px — hero numbers */
 
-  /* Borders */
-  --color-border:       oklch(91% 0.008 15);      /* warm light border */
-  --color-border-soft:  oklch(95% 0.005 15);      /* barely-there separator */
+  /* Line-height — Thai needs generous leading */
+  --leading-tight:  1.3;
+  --leading-normal: 1.6;
+  --leading-loose:  1.8;
 
-  /* Text */
-  --color-text:         oklch(22% 0.012 260);     /* warm near-black */
-  --color-text-muted:   oklch(55% 0.015 260);     /* mid-tone secondary */
-  --color-text-faint:   oklch(72% 0.010 260);     /* labels, placeholders */
+  /* ─── Default palette (Rose theme — overridden by applyTheme()) ──────────── */
+  --color-canvas:         oklch(97.5% 0.006 15);
+  --color-surface:        oklch(99.5% 0.003 15);
+  --color-surface-raised: oklch(100% 0 0);
 
-  /* Accent — dusty rose-pink (primary brand) */
-  --color-accent:       oklch(62% 0.18 10);       /* rose-pink */
-  --color-accent-hover: oklch(58% 0.19 10);       /* slightly deeper on hover */
-  --color-accent-soft:  oklch(96% 0.04 10);       /* tinted bg for active states */
-  --color-accent-text:  oklch(52% 0.18 10);       /* text on white bg */
-  --color-accent-ring:  oklch(62% 0.18 10 / 0.3); /* focus ring */
+  --color-border:      oklch(91% 0.008 15);
+  --color-border-soft: oklch(95% 0.005 15);
 
-  /* Semantic status palette — softer, coordinated */
+  --color-text:       oklch(22% 0.012 260);
+  --color-text-muted: oklch(55% 0.015 260);
+  --color-text-faint: oklch(72% 0.010 260);
+
+  --color-accent:       oklch(62% 0.18 10);
+  --color-accent-hover: oklch(58% 0.19 10);
+  --color-accent-soft:  oklch(96% 0.04 10);
+  --color-accent-text:  oklch(52% 0.18 10);
+  --color-accent-ring:  oklch(62% 0.18 10 / 0.3);
+
   --color-success:      oklch(60% 0.14 160);
   --color-success-soft: oklch(96% 0.04 160);
   --color-warning:      oklch(72% 0.15 60);
@@ -41,14 +51,41 @@
   --color-danger:       oklch(58% 0.20 25);
   --color-danger-soft:  oklch(97% 0.05 25);
 
-  /* Shadow system */
+  --color-purple:      oklch(58% 0.20 295);
+  --color-purple-soft: oklch(96% 0.04 295);
+  --color-orange:      oklch(68% 0.18 45);
+  --color-orange-soft: oklch(97% 0.05 45);
+  --color-teal:        oklch(60% 0.14 185);
+  --color-teal-soft:   oklch(96% 0.04 185);
+
+  /* ─── Shadow system — 4 levels ───────────────────────────────────────────── */
+  /* xs: input focus rings / tiny buttons                                       */
+  /* sm: cards / table containers                                               */
+  /* md: dropdowns / popovers                                                   */
+  /* lg: modals / overlays                                                      */
   --shadow-xs: 0 1px 2px oklch(0% 0 0 / 0.04);
   --shadow-sm: 0 1px 3px oklch(0% 0 0 / 0.06), 0 1px 2px oklch(0% 0 0 / 0.04);
-  --shadow-md: 0 4px 8px oklch(0% 0 0 / 0.06), 0 2px 4px oklch(0% 0 0 / 0.04);
-  --shadow-lg: 0 8px 24px oklch(0% 0 0 / 0.08), 0 2px 6px oklch(0% 0 0 / 0.04);
+  --shadow-md: 0 4px 12px oklch(0% 0 0 / 0.08), 0 2px 4px oklch(0% 0 0 / 0.04);
+  --shadow-lg: 0 12px 32px oklch(0% 0 0 / 0.10), 0 2px 8px oklch(0% 0 0 / 0.05);
+
+  /* ─── Spacing scale — 4px base ───────────────────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* ─── Border radius scale ────────────────────────────────────────────────── */
+  --radius-sm:  0.375rem;   /*  6px — badges */
+  --radius-md:  0.625rem;   /* 10px — buttons, inputs */
+  --radius-lg:  0.875rem;   /* 14px — cards */
+  --radius-xl:  1.125rem;   /* 18px — modals */
+  --radius-2xl: 1.5rem;     /* 24px — large panels */
 }
 
-/* ─── Base ─────────────────────────────────────────────────────────────────── */
+/* ─── Base ───────────────────────────────────────────────────────────────────── */
 * {
   box-sizing: border-box;
 }
@@ -61,11 +98,21 @@ html {
 
 body {
   font-family: var(--font-sarabun), sans-serif;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
   background-color: var(--color-canvas);
   color: var(--color-text);
 }
 
-/* ─── Tailwind theme tokens ────────────────────────────────────────────────── */
+/* Heading / label elements use IBM Plex Sans Thai for stronger weight contrast */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-ibm), var(--font-sarabun), sans-serif;
+  line-height: var(--leading-tight);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ─── Tailwind theme tokens ───────────────────────────────────────────────── */
 @theme {
   --color-canvas:         oklch(97.5% 0.006 15);
   --color-surface:        oklch(99.5% 0.003 15);
@@ -79,14 +126,8 @@ body {
   --animate-fade-up: fade-up 280ms var(--ease-out) both;
 
   @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
 
   @keyframes fade-in {
@@ -95,30 +136,17 @@ body {
   }
 
   @keyframes scale-in {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
   }
 
   @keyframes slide-in-right {
-    from {
-      opacity: 0;
-      transform: translateX(-6px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
+    from { opacity: 0; transform: translateX(-6px); }
+    to   { opacity: 1; transform: translateX(0); }
   }
 }
 
-/* ─── Stagger utility classes ──────────────────────────────────────────────── */
-/* Apply .stagger-item to list children — stagger via CSS nth-child */
+/* ─── Stagger utility classes ────────────────────────────────────────────────── */
 .stagger-item {
   opacity: 0;
   animation: fade-up 280ms var(--ease-out) both;
@@ -135,7 +163,6 @@ body {
 .stagger-item:nth-child(10) { animation-delay: 166ms; }
 .stagger-item:nth-child(n+11) { animation-delay: 170ms; }
 
-/* KPI / summary cards stagger */
 .stagger-card {
   opacity: 0;
   animation: fade-up 320ms var(--ease-out) both;
@@ -146,7 +173,6 @@ body {
 .stagger-card:nth-child(4) { animation-delay: 150ms; }
 .stagger-card:nth-child(n+5) { animation-delay: 180ms; }
 
-/* Sidebar nav items stagger on mount */
 .nav-stagger {
   opacity: 0;
   animation: slide-in-right 220ms var(--ease-out) both;
@@ -158,17 +184,45 @@ body {
 .nav-stagger:nth-child(5) { animation-delay: 140ms; }
 .nav-stagger:nth-child(n+6) { animation-delay: 155ms; }
 
-/* Page content entrance */
 .page-enter {
   animation: fade-up 300ms var(--ease-out) both;
 }
 
-/* Modal / panel scale-in */
 .modal-enter {
   animation: scale-in 220ms var(--ease-out) both;
 }
 
-/* ─── Reduced motion — keep opacity, strip movement ───────────────────────── */
+/* ─── Modal entrance ─────────────────────────────────────────────────────────── */
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.97) translateY(8px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+@media (max-width: 639px) {
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes modalIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+}
+
+/* ─── Toast entrance ─────────────────────────────────────────────────────────── */
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes toastIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+}
+
+/* ─── Reduced motion ──────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .stagger-item,
   .stagger-card,
@@ -179,40 +233,70 @@ body {
   }
 }
 
-/* ─── Interactive element press feedback ───────────────────────────────────── */
-/* Buttons, links, pills — scale on press */
+/* ─── Interactive press feedback ─────────────────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {
-  .press-scale:hover {
-    transform: scale(1.015);
-  }
+  .press-scale:hover { transform: scale(1.015); }
 }
 .press-scale:active {
   transform: scale(0.96);
   transition: transform 100ms var(--ease-out);
 }
 
-/* ─── Scrollbar ────────────────────────────────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* ─── Scrollbar ───────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: oklch(85% 0.010 15);
+  background: oklch(88% 0.008 15);
   border-radius: 99px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: oklch(75% 0.015 15);
+::-webkit-scrollbar-thumb:hover { background: oklch(78% 0.012 15); }
+
+/* ─── Table ───────────────────────────────────────────────────────────────────── */
+table { border-collapse: collapse; }
+
+/* ─── Page content area transition ───────────────────────────────────────────── */
+main { transition: padding-left 0.2s var(--ease-out); }
+
+/* ─── Utility: font-ibm ──────────────────────────────────────────────────────── */
+/* Use this on headings / labels that benefit from tighter letterforms */
+.font-ibm { font-family: var(--font-ibm), var(--font-sarabun), sans-serif; }
+
+/* ─── Skeleton pulse animation ───────────────────────────────────────────────── */
+/* More refined than Tailwind's default animate-pulse */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-border-soft) 25%,
+    var(--color-surface)      50%,
+    var(--color-border-soft) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
 }
 
-/* ─── Table ────────────────────────────────────────────────────────────────── */
-table {
-  border-collapse: collapse;
+/* ─── Focus ring — consistent across all interactive elements ────────────────── */
+/* Applied when focus-visible (keyboard nav), not on click */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
-/* ─── Page content area transition (sidebar collapse) ─────────────────────── */
-main {
-  transition: padding-left 0.2s var(--ease-out);
+/* ─── Status badge base ──────────────────────────────────────────────────────── */
+/* Shared baseline for all status/role badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
 }

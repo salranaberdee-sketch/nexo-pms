@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
-import { useIsAdmin, useProfile } from '@/lib/profile-context'
+import { useProfile } from '@/lib/profile-context'
 import { showToast } from './Toast'
 import { inputCls, btnPrimary, btnSecondary, tableWrapCls } from '@/lib/cx'
 import { usePwa } from '@/lib/use-pwa'
@@ -379,7 +379,6 @@ function InstallSection() {
 
 
 export default function Settings() {
-  const isAdmin = useIsAdmin()
   const me = useProfile()
   const supabase = createClient()
 
@@ -453,17 +452,6 @@ export default function Settings() {
     { v: '09', label: 'กันยายน' }, { v: '10', label: 'ตุลาคม' },
     { v: '11', label: 'พฤศจิกายน' }, { v: '12', label: 'ธันวาคม' },
   ]
-
-  if (!isAdmin) {
-    return (
-      <div className="p-6 flex items-center justify-center min-h-[60vh]">
-        <div className="text-center">
-          <div className="text-4xl mb-3">🔒</div>
-          <p className="text-sm text-[var(--color-text-muted)]">เฉพาะ admin เท่านั้นที่เข้าถึงหน้านี้ได้</p>
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div className="p-4 md:p-6 space-y-4 md:space-y-5 max-w-3xl">

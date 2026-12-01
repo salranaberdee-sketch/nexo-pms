@@ -18,15 +18,14 @@ export type ContentType = {
 // entries use CSS vars; all other semantic colors are intentionally kept as-is.
 const COLOR_PRESETS = [
   { label: 'น้ำเงิน',   value: 'bg-[var(--color-info-soft)] text-[var(--color-info)]' },
-  { label: 'ม่วง',      value: 'bg-purple-50 text-purple-600' },
-  { label: 'ส้ม',       value: 'bg-orange-50 text-orange-600' },
-  { label: 'เขียว',     value: 'bg-green-50 text-green-600' },
+  { label: 'ม่วง',      value: 'bg-[var(--color-purple-soft)] text-[var(--color-purple)]' },
+  { label: 'ส้ม',       value: 'bg-[var(--color-orange-soft)] text-[var(--color-orange)]' },
+  { label: 'เขียว',     value: 'bg-[var(--color-success-soft)] text-[var(--color-success)]' },
   { label: 'แดง',       value: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]' },
-  { label: 'ชมพู',      value: 'bg-pink-50 text-pink-600' },
-  { label: 'เหลือง',    value: 'bg-yellow-50 text-yellow-700' },
-  { label: 'ฟ้า',       value: 'bg-cyan-50 text-cyan-600' },
+  { label: 'เหลือง',    value: 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]' },
+  { label: 'ฟ้า',       value: 'bg-[var(--color-teal-soft)] text-[var(--color-teal)]' },
+  { label: 'ชมพู',      value: 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]' },
   { label: 'เทา',       value: 'bg-[var(--color-border)] text-[var(--color-text-muted)]' },
-  { label: 'ม่วงเข้ม',  value: 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]' },
 ]
 
 // ─── Standalone hook ──────────────────────────────────────────────────────────

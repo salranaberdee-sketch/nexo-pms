@@ -594,7 +594,7 @@ export default function Dashboard() {
                       <div className="flex items-start gap-2.5">
                         {/* Rank */}
                         <span className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold
-                          ${i === 0 ? 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]' : i === 1 ? 'bg-[var(--color-surface)] text-[var(--color-text-muted)]' : i === 2 ? 'bg-orange-50 text-orange-600' : 'bg-[var(--color-canvas)] text-[var(--color-text-faint)]'}`}>
+                          ${i === 0 ? 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]' : i === 1 ? 'bg-[var(--color-surface)] text-[var(--color-text-muted)]' : i === 2 ? 'bg-[var(--color-orange-soft)] text-[var(--color-orange)]' : 'bg-[var(--color-canvas)] text-[var(--color-text-faint)]'}`}>
                           {i + 1}
                         </span>
                         <div className="flex-1 min-w-0">
@@ -661,23 +661,27 @@ export default function Dashboard() {
     <div className="flex h-full">
       {/* ── Main content ─────────────────────────────────────── */}
       <div className={`flex-1 overflow-y-auto transition-all duration-300 ${activePanel ? 'md:mr-[380px]' : ''}`}>
-        <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+        <div className="p-4 md:p-6 space-y-5 md:space-y-6">
 
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2">
+          {/* Page header */}
+          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">Dashboard</h1>
-              <p className="text-sm text-[var(--color-text-faint)] mt-0.5">ภาพรวมทุก Product{updatedLabel && ` — อัปเดต ${updatedLabel}`}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">ภาพรวม</p>
+              <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Dashboard</h1>
+              {updatedLabel && (
+                <p className="text-xs text-[var(--color-text-faint)] mt-1">อัปเดต {updatedLabel}</p>
+              )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0 mt-1">
               {activePanel && (
-                <button onClick={closePanel} className="text-sm text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-xl hover:bg-[var(--color-surface)] transition-colors">
+                <button onClick={closePanel}
+                  className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">
                   ปิด panel ✕
                 </button>
               )}
               <button onClick={() => load(false)} disabled={refreshing}
-                className="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-xl hover:bg-[var(--color-surface)] transition-colors disabled:opacity-40">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={refreshing ? 'animate-spin' : ''}>
+                className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors disabled:opacity-40 border border-[var(--color-border)]">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={refreshing ? 'animate-spin' : ''}>
                   <polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" />
                   <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
                 </svg>
@@ -687,9 +691,10 @@ export default function Dashboard() {
           </div>
 
           {loadError && (
-            <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)]">
-              โหลดข้อมูลไม่สำเร็จ: {loadError}
-              <button onClick={() => load(false)} className="ml-3 underline text-[var(--color-danger)] hover:text-[var(--color-danger)]">ลองใหม่</button>
+            <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
+              <button onClick={() => load(false)} className="underline font-medium hover:opacity-80">ลองใหม่</button>
             </div>
           )}
 
@@ -701,16 +706,16 @@ export default function Dashboard() {
             <KPICard label="Content โพสต์แล้ว" value={`${contentDone} / ${contents.length}`} sub={`รอผลิตอีก ${contentWait} ชิ้น`} accent="violet" icon="edit" active={activePanel === 'contents'} onClick={() => openPanel(activePanel === 'contents' ? null : 'contents')} />
           </div>
 
-          {/* ROI Leaderboard — compact table */}
-          <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] overflow-hidden shadow-sm">
+          {/* ROI Leaderboard */}
+          <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] overflow-hidden shadow-[var(--shadow-sm)]">
             <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-[var(--color-text)]">ROI ต่อ Content</h2>
-                <p className="text-xs text-[var(--color-text-faint)] mt-0.5">First-touch attribution · กดเพื่อดู Leaderboard เต็ม</p>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">ประสิทธิภาพ</p>
+                <h2 className="text-[13px] font-semibold text-[var(--color-text)] font-ibm">ROI ต่อ Content</h2>
               </div>
               <button onClick={() => openPanel(activePanel === 'roi' ? null : 'roi')}
-                className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors
-                  ${activePanel === 'roi' ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)]'}`}>
+                className={`text-xs px-3 py-1.5 rounded-[var(--radius-md)] font-medium transition-[background-color,color] duration-150
+                  ${activePanel === 'roi' ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] hover:bg-[var(--color-accent-soft)]'}`}>
                 {activePanel === 'roi' ? 'ปิด ✕' : 'ดูทั้งหมด →'}
               </button>
             </div>
@@ -724,13 +729,13 @@ export default function Dashboard() {
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-[var(--color-border-soft)]">
-                        <th className="text-left px-5 py-3 text-xs font-medium text-[var(--color-text-faint)]">#</th>
-                        <th className="text-left px-4 py-3 text-xs font-medium text-[var(--color-text-faint)]">Content</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)]">Leads</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)]">Revenue</th>
-                        <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)]">ต้นทุนรวม</th>
-                        <th className="text-right px-5 py-3 text-xs font-medium text-[var(--color-text-faint)]">ROI</th>
+                      <tr className="border-b border-[var(--color-border-soft)] bg-[var(--color-canvas)]">
+                        <th className="text-left px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] font-ibm">#</th>
+                        <th className="text-left px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] font-ibm">Content</th>
+                        <th className="text-right px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] font-ibm">Leads</th>
+                        <th className="text-right px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] font-ibm">Revenue</th>
+                        <th className="text-right px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] font-ibm">ต้นทุน</th>
+                        <th className="text-right px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] font-ibm">ROI</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -818,13 +823,13 @@ export default function Dashboard() {
           </div>
 
           {/* Team Workload */}
-          <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] overflow-hidden shadow-sm">
+          <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] overflow-hidden shadow-[var(--shadow-sm)]">
             <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-[var(--color-text)]">ภาระงานทีม</h2>
-                <p className="text-xs text-[var(--color-text-faint)] mt-0.5">กดที่ชื่อเพื่อดูรายละเอียดงาน</p>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">ทีม</p>
+                <h2 className="text-[13px] font-semibold text-[var(--color-text)] font-ibm">ภาระงาน</h2>
               </div>
-              <span className="text-xs text-[var(--color-text-faint)]">{teamWorkload.length} คน</span>
+              <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-canvas)] px-2.5 py-1 rounded-[var(--radius-sm)] border border-[var(--color-border-soft)]">{teamWorkload.length} คน</span>
             </div>
             {teamWorkload.length === 0 ? (
               <div className="px-5 py-8 text-center text-sm text-[var(--color-text-faint)]">ยังไม่มีการมอบหมายงาน</div>
@@ -932,27 +937,30 @@ export default function Dashboard() {
           </div>
 
           {/* Products table */}
-          <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] overflow-hidden shadow-sm">
+          <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] overflow-hidden shadow-[var(--shadow-sm)]">
             <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[var(--color-text)]">สถานะทุก Product</h2>
-              <span className="text-xs text-[var(--color-text-faint)]">{products.length} รายการ</span>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">สินค้า</p>
+                <h2 className="text-[13px] font-semibold text-[var(--color-text)] font-ibm">สถานะทุก Product</h2>
+              </div>
+              <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-canvas)] px-2.5 py-1 rounded-[var(--radius-sm)] border border-[var(--color-border-soft)]">{products.length} รายการ</span>
             </div>
             {/* Desktop table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--color-border-soft)]">
-                    <th className="text-left px-5 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">Product ID</th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">ชื่อสินค้า</th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">แบรนด์</th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">สถานะ</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">เป้า</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">ยอดจริง</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">% สำเร็จ</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">ADS ใช้จริง</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">เหลือวัน</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-[var(--color-text-faint)] whitespace-nowrap">Content</th>
-                    <th className="text-right px-5 py-3 text-xs font-medium text-[var(--color-danger)] whitespace-nowrap">เกินกำหนด</th>
+                  <tr className="border-b border-[var(--color-border-soft)] bg-[var(--color-canvas)]">
+                    <th className="text-left px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">Product ID</th>
+                    <th className="text-left px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">ชื่อสินค้า</th>
+                    <th className="text-left px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">แบรนด์</th>
+                    <th className="text-left px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">สถานะ</th>
+                    <th className="text-right px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">เป้า</th>
+                    <th className="text-right px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">ยอดจริง</th>
+                    <th className="text-right px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">% สำเร็จ</th>
+                    <th className="text-right px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">ADS ใช้จริง</th>
+                    <th className="text-right px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">เหลือวัน</th>
+                    <th className="text-right px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-faint)] whitespace-nowrap font-ibm">Content</th>
+                    <th className="text-right px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-danger)] whitespace-nowrap font-ibm">เกินกำหนด</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1076,29 +1084,35 @@ export default function Dashboard() {
           </div>
 
           {/* My Tasks */}
-          <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] overflow-hidden shadow-sm">
+          <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] overflow-hidden shadow-[var(--shadow-sm)]">
             <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[var(--color-text)]">งานของฉัน</h2>
-              <span className="text-xs text-[var(--color-text-faint)]">{myTasks.totalTasks} รายการ</span>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">ของฉัน</p>
+                <h2 className="text-[13px] font-semibold text-[var(--color-text)] font-ibm">งานของฉัน</h2>
+              </div>
+              <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-canvas)] px-2.5 py-1 rounded-[var(--radius-sm)] border border-[var(--color-border-soft)]">{myTasks.totalTasks} รายการ</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4">
-              <Link href="/contents" className="p-5 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all block bg-violet-50">
-                <p className="text-xs text-[var(--color-text-faint)] mb-2">Content ที่รับผิดชอบ</p>
-                <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{myTasks.myContents.length}</p>
+              <Link href="/contents"
+                className="p-5 rounded-[var(--radius-lg)] hover:shadow-[var(--shadow-md)] hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 block bg-[var(--color-purple-soft)]">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-purple)] font-ibm mb-3">Content ที่รับผิดชอบ</p>
+                <p className="text-3xl font-semibold text-[var(--color-text)] leading-none font-ibm">{myTasks.myContents.length}</p>
                 <div className="flex gap-3 mt-3 flex-wrap">
-                  <span className="text-xs text-[var(--color-success)]">โพสต์แล้ว {myTasks.myDone}</span>
-                  <span className="text-xs text-[var(--color-info)]">กำลังทำ {myTasks.myInProgress}</span>
+                  <span className="text-xs text-[var(--color-success)] font-medium">โพสต์แล้ว {myTasks.myDone}</span>
+                  <span className="text-xs text-[var(--color-info)] font-medium">กำลังทำ {myTasks.myInProgress}</span>
                   <span className="text-xs text-[var(--color-text-faint)]">รอผลิต {myTasks.myWaiting}</span>
                 </div>
               </Link>
-              <Link href="/ads" className="p-5 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all block bg-[var(--color-warning-soft)]">
-                <p className="text-xs text-[var(--color-text-faint)] mb-2">แคมเปญ Ads ที่ดูแล</p>
-                <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{myTasks.myAds.length}</p>
+              <Link href="/ads"
+                className="p-5 rounded-[var(--radius-lg)] hover:shadow-[var(--shadow-md)] hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 block bg-[var(--color-warning-soft)]">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-warning)] font-ibm mb-3">Ads ที่ดูแล</p>
+                <p className="text-3xl font-semibold text-[var(--color-text)] leading-none font-ibm">{myTasks.myAds.length}</p>
                 <p className="text-xs text-[var(--color-text-faint)] mt-3">campaigns</p>
               </Link>
-              <Link href="/products" className="p-5 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all block bg-[var(--color-success-soft)]">
-                <p className="text-xs text-[var(--color-text-faint)] mb-2">Product ที่ดูแล</p>
-                <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{myTasks.myProducts.length}</p>
+              <Link href="/products"
+                className="p-5 rounded-[var(--radius-lg)] hover:shadow-[var(--shadow-md)] hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 block bg-[var(--color-success-soft)]">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-success)] font-ibm mb-3">Product ที่ดูแล</p>
+                <p className="text-3xl font-semibold text-[var(--color-text)] leading-none font-ibm">{myTasks.myProducts.length}</p>
                 <p className="text-xs text-[var(--color-text-faint)] mt-3">products</p>
               </Link>
             </div>
@@ -1107,15 +1121,15 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* ── Detail Panel (full-screen on mobile, slide from right on desktop) ── */}
+      {/* ── Detail Panel ── */}
       {activePanel && (
         <div
-          className="fixed inset-0 md:inset-auto md:top-0 md:right-0 md:h-dvh md:w-[380px] bg-[var(--color-surface-raised)] border-l border-[var(--color-border)] shadow-xl z-40 flex flex-col overflow-hidden"
+          className="fixed inset-0 md:inset-auto md:top-0 md:right-0 md:h-dvh md:w-[380px] bg-[var(--color-surface-raised)] border-l border-[var(--color-border)] shadow-[var(--shadow-lg)] z-40 flex flex-col overflow-hidden"
           style={{ top: 'var(--mobile-header-height, 56px)' }}
         >
           {/* Panel header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border-soft)] shrink-0">
-            <h3 className="text-sm font-semibold text-[var(--color-text)]">{panelTitles[activePanel]}</h3>
+            <h3 className="text-[13px] font-semibold text-[var(--color-text)] font-ibm">{panelTitles[activePanel]}</h3>
             <div className="flex items-center gap-2">
               {activePanel === 'product' && activePanelProduct && (
                 <Link href={`/contents?product=${activePanelProduct}`}
@@ -1126,14 +1140,15 @@ export default function Dashboard() {
               {activePanel === 'leads'    && <Link href="/leads"    className="text-xs text-[var(--color-accent-text)] hover:underline">ดูทั้งหมด →</Link>}
               {activePanel === 'contents' && <Link href="/contents" className="text-xs text-[var(--color-accent-text)] hover:underline">ดูทั้งหมด →</Link>}
               {activePanel === 'roi'      && <Link href="/leads"    className="text-xs text-[var(--color-accent-text)] hover:underline">ดู Leads →</Link>}
-              <button onClick={closePanel} className="text-[var(--color-text-faint)] hover:text-[var(--color-text)] p-1 rounded-lg hover:bg-[var(--color-surface)] transition-colors ml-1">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <button onClick={closePanel}
+                className="size-7 flex items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-text-faint)] hover:text-[var(--color-text)] hover:bg-[var(--color-canvas)] active:scale-[0.88] transition-[transform,background-color,color] duration-150 ml-1">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
               </button>
             </div>
           </div>
-          {/* Panel body — scrollable */}
+          {/* Panel body */}
           <div className="flex-1 overflow-y-auto px-5 py-5">
             {PanelContent()}
           </div>
@@ -1149,55 +1164,77 @@ function KPICard({ label, value, sub, pct, accent, icon, active, onClick }: {
   active: boolean; onClick: () => void
 }) {
   const accentMap = {
-    emerald: { bar: '#10b981', bg: '#ecfdf5', fg: '#059669' },
-    amber:   { bar: '#f59e0b', bg: '#fffbeb', fg: '#d97706' },
-    blue:    { bar: '#3b82f6', bg: '#eff6ff', fg: '#2563eb' },
-    violet:  { bar: '#8b5cf6', bg: '#f5f3ff', fg: '#7c3aed' },
-    indigo:  { bar: '#6366f1', bg: '#eef2ff', fg: '#4f46e5' },
+    emerald: { bar: 'var(--color-success)',  bg: 'var(--color-success-soft)',  fg: 'var(--color-success)' },
+    amber:   { bar: 'var(--color-warning)',  bg: 'var(--color-warning-soft)',  fg: 'var(--color-warning)' },
+    blue:    { bar: 'var(--color-info)',     bg: 'var(--color-info-soft)',     fg: 'var(--color-info)' },
+    violet:  { bar: 'var(--color-purple)',   bg: 'var(--color-purple-soft)',   fg: 'var(--color-purple)' },
+    indigo:  { bar: 'var(--color-accent)',   bg: 'var(--color-accent-soft)',   fg: 'var(--color-accent-text)' },
   }
   const a = accentMap[accent]
-  const barColor = pct !== undefined ? (pct >= 80 ? '#10b981' : pct >= 40 ? '#f59e0b' : '#3b82f6') : a.bar
+  const barColor = pct !== undefined
+    ? (pct >= 80 ? 'var(--color-success)' : pct >= 40 ? 'var(--color-warning)' : 'var(--color-info)')
+    : a.bar
 
   return (
     <button type="button" onClick={onClick}
-      className={`text-left bg-[var(--color-surface-raised)] rounded-2xl border p-5 hover:shadow-md hover:-translate-y-0.5 transition-all block relative overflow-hidden w-full
-        ${active ? 'border-[var(--color-accent)] ring-2 ring-[var(--color-accent-soft)] shadow-md' : 'border-[var(--color-border-soft)]'}`}>
-      <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: a.bar }} />
-      <div className="flex items-center justify-between mb-3 mt-1">
-        <p className="text-xs text-[var(--color-text-faint)]">{label}</p>
-        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: a.bg }}>
-          {icon === 'baht' && <span className="text-xs font-bold" style={{ color: a.fg }}>฿</span>}
-          {icon === 'ads' && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>}
-          {icon === 'trending' && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>}
-          {icon === 'edit' && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>}
-          {icon === 'cart' && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>}
+      className={`text-left bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border p-5 w-full relative overflow-hidden
+        hover:-translate-y-px hover:shadow-[var(--shadow-md)] active:scale-[0.98]
+        transition-[transform,box-shadow,border-color] duration-150
+        ${active
+          ? 'border-[var(--color-accent)] shadow-[var(--shadow-sm)]'
+          : 'border-[var(--color-border-soft)] hover:border-[var(--color-border)]'
+        }`}>
+      {/* Top accent stripe */}
+      <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-[var(--radius-lg)]" style={{ backgroundColor: a.bar }} />
+      {/* Icon badge */}
+      <div className="flex items-center justify-between mb-4 mt-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-faint)] font-ibm">{label}</p>
+        <div className="size-7 rounded-[var(--radius-sm)] flex items-center justify-center shrink-0" style={{ backgroundColor: a.bg }}>
+          {icon === 'baht'    && <span className="text-xs font-bold font-ibm" style={{ color: a.fg }}>฿</span>}
+          {icon === 'ads'     && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>}
+          {icon === 'trending' && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>}
+          {icon === 'edit'    && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>}
+          {icon === 'cart'    && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>}
         </div>
       </div>
-      <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{value}</p>
-      <p className="text-xs text-[var(--color-text-faint)] mt-2">{sub}</p>
+      {/* Value */}
+      <p className="text-[22px] font-semibold text-[var(--color-text)] leading-none font-ibm tabular-nums">{value}</p>
+      <p className="text-xs text-[var(--color-text-faint)] mt-2 leading-relaxed">{sub}</p>
+      {/* Progress bar */}
       {pct !== undefined && (
-        <div className="mt-3">
-          <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)]">
-            <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: barColor }} />
+        <div className="mt-3.5">
+          <div className="w-full h-1 rounded-full overflow-hidden bg-[var(--color-border-soft)]">
+            <div className="h-full rounded-full transition-all duration-500"
+              style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: barColor }} />
           </div>
-          <p className="text-xs text-[var(--color-text-faint)] mt-1.5">{pct}% ของเป้า</p>
+          <p className="text-[10px] font-semibold text-[var(--color-text-faint)] mt-1.5 font-ibm tabular-nums">{pct}% ของเป้า</p>
         </div>
       )}
-      {/* Hint */}
-      <p className="text-[10px] text-[var(--color-text-faint)] mt-2">{active ? '▸ กำลังดูรายละเอียด' : 'กดเพื่อดูรายละเอียด'}</p>
     </button>
   )
 }
 
 function Loading() {
   return (
-    <div className="p-6 space-y-4">
-      <div className="grid grid-cols-4 gap-4">
-        {[...Array(4)].map((_, i) => <div key={i} className="bg-[var(--color-surface-raised)] rounded-2xl h-28 animate-pulse border border-[var(--color-border-soft)]" />)}
+    <div className="p-4 md:p-6 space-y-5">
+      <div className="space-y-1.5">
+        <div className="h-3 skeleton rounded w-16" />
+        <div className="h-6 skeleton rounded w-28" />
       </div>
-      <div className="bg-[var(--color-surface-raised)] rounded-2xl h-64 animate-pulse border border-[var(--color-border-soft)]" />
-      <div className="bg-[var(--color-surface-raised)] rounded-2xl h-64 animate-pulse border border-[var(--color-border-soft)]" />
-      <div className="bg-[var(--color-surface-raised)] rounded-2xl h-28 animate-pulse border border-[var(--color-border-soft)]" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] h-32 border border-[var(--color-border-soft)] overflow-hidden">
+            <div className="h-[3px] skeleton w-full" />
+            <div className="p-5 space-y-3">
+              <div className="h-3 skeleton rounded w-20" />
+              <div className="h-6 skeleton rounded w-24" />
+              <div className="h-2.5 skeleton rounded w-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] h-56 skeleton border border-[var(--color-border-soft)]" />
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] h-64 skeleton border border-[var(--color-border-soft)]" />
     </div>
   )
 }

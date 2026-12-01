@@ -17,8 +17,8 @@ export const contentStatusStyle: Record<string, string> = {
   'รอผลิต':       'bg-[var(--color-border)] text-[var(--color-text-faint)]',
   'ผลิตอยู่':      'bg-[var(--color-info-soft)] text-[var(--color-info)]',
   'รออนุมัติ':    'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',
-  'อนุมัติแล้ว':  'bg-purple-50 text-purple-600',
-  'กำหนดโพสต์':  'bg-orange-50 text-orange-600',
+  'อนุมัติแล้ว':  'bg-[var(--color-purple-soft)] text-[var(--color-purple)]',
+  'กำหนดโพสต์':  'bg-[var(--color-orange-soft)] text-[var(--color-orange)]',
   'โพสต์แล้ว':   'bg-[var(--color-success-soft)] text-[var(--color-success)]',
 }
 
@@ -34,7 +34,7 @@ export const salesStatusStyle: Record<string, string> = {
 export const leadStatusStyle: Record<string, string> = {
   'ใหม่':         'bg-[var(--color-info-soft)] text-[var(--color-info)]',
   'ติดต่อแล้ว':  'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',
-  'ผ่านเกณฑ์':   'bg-purple-50 text-purple-600',
+  'ผ่านเกณฑ์':   'bg-[var(--color-purple-soft)] text-[var(--color-purple)]',
   'ปิดการขาย':   'bg-[var(--color-success-soft)] text-[var(--color-success)]',
   'ไม่สำเร็จ':   'bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
 }
@@ -43,7 +43,7 @@ export const leadStatusStyle: Record<string, string> = {
 export const roleStyle: Record<string, string> = {
   admin:   'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]',
   manager: 'bg-[var(--color-info-soft)] text-[var(--color-info)]',
-  editor:  'bg-teal-50 text-teal-600',
+  editor:  'bg-[var(--color-teal-soft)] text-[var(--color-teal)]',
   viewer:  'bg-[var(--color-border)] text-[var(--color-text-faint)]',
 }
 

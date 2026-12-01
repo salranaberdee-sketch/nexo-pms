@@ -921,7 +921,7 @@ export default function Report() {
                       <p className="text-sm font-semibold text-[var(--color-text)] truncate">{s.name}</p>
                       <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
                         s.format === 'csv' ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]' :
-                        s.format === 'pdf' ? 'bg-[var(--color-info-soft)] text-[var(--color-info)]' : 'bg-purple-50 text-purple-700'
+                        s.format === 'pdf' ? 'bg-[var(--color-info-soft)] text-[var(--color-info)]' : 'bg-[var(--color-purple-soft)] text-[var(--color-purple)]'
                       }`}>
                         {s.format === 'pdf' ? 'Email HTML' : s.format.toUpperCase()}
                       </span>
