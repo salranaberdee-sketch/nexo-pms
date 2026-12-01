@@ -155,13 +155,13 @@ export default function Products() {
 
   function openAdd() { resetForm(); setShowForm(true) }
 
-  function startEdit(p: any) {
+  function startEdit(p: Product) {
     setEditingId(p.id)
     setForm({ product_id: p.product_id || '', name: p.name || '', business_type: p.business_type || '',
       product_type: p.product_type || '', brand: p.brand || '', owner: p.owner || '',
       owner_id: p.owner_id || '',
-      extra_owner_ids: (p as any).extra_owner_ids || [],
-      extra_owners:    (p as any).extra_owners    || [],
+      extra_owner_ids: p.extra_owner_ids || [],
+      extra_owners:    p.extra_owners    || [],
       status: p.status || 'กำลังพัฒนา', notes: p.notes || '',
       start_date: p.start_date || '' })
     setError('')
@@ -278,9 +278,9 @@ export default function Products() {
   }
 
   async function updateExtraOwners(id: number, extra_owner_ids: string[], extra_owners: string[]) {
-    const { error } = await supabase.from('products').update({ extra_owner_ids, extra_owners } as any).eq('id', id)
+    const { error } = await supabase.from('products').update({ extra_owner_ids, extra_owners }).eq('id', id)
     if (error) { showToast(error.message, 'error'); return }
-    setProducts(prev => prev.map(p => p.id === id ? { ...p, extra_owner_ids, extra_owners } as any : p))
+    setProducts(prev => prev.map(p => p.id === id ? { ...p, extra_owner_ids, extra_owners } : p))
   }
 
   function copyId(pid: string) {
@@ -489,8 +489,8 @@ export default function Products() {
                     <InlineMultiPersonPicker
                       primaryId={p.owner_id || ''}
                       primaryName={p.owner || ''}
-                      selectedIds={(p as any).extra_owner_ids || []}
-                      selectedNames={(p as any).extra_owners || []}
+                      selectedIds={p.extra_owner_ids || []}
+                      selectedNames={p.extra_owners || []}
                       profiles={profileOptions}
                       disabled={!canUpdate}
                       onChange={(ids, names) => updateExtraOwners(p.id, ids, names)}
@@ -559,14 +559,14 @@ export default function Products() {
                     {p.brand && <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded">{p.brand}</span>}
                     {p.business_type && <span className="text-xs text-[var(--color-text-faint)]">{p.business_type}</span>}
                   </div>
-                  {(p.owner || ((p as any).extra_owners || []).length > 0) && (
+                  {(p.owner || (p.extra_owners || []).length > 0) && (
                     <div className="flex flex-wrap items-center gap-1 mt-1">
                       {p.owner && (
                         <span className="text-xs text-[var(--color-text-muted)]">
                           <span className="text-[var(--color-border)]">ผู้รับผิดชอบ: </span>{p.owner}
                         </span>
                       )}
-                      {((p as any).extra_owners || []).map((name: string, i: number) => (
+                      {(p.extra_owners || []).map((name: string, i: number) => (
                         <span key={i} className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-ring)] px-1.5 py-0.5 rounded-md font-medium">
                           +{name}
                         </span>
@@ -824,187 +824,6 @@ export default function Products() {
         }
       />
       </>
-      )}
-    </div>
-  )
-}
-
-// ─── FeaturePanel ────────────────────────────────────────────────────────────
-
-function FeaturePanel({
-  productId, productName, features, canEdit, canDelete,
-  newLabel, newValue, saving,
-  onNewLabelChange, onNewValueChange, onAdd, onUpdate, onDelete,
-}: {
-  productId: string
-  productName: string
-  features: Feature[] | undefined
-  canEdit: boolean
-  canDelete: boolean
-  newLabel: string
-  newValue: string
-  saving: boolean
-  onNewLabelChange: (v: string) => void
-  onNewValueChange: (v: string) => void
-  onAdd: () => void
-  onUpdate: (id: number, patch: Partial<Feature>) => void
-  onDelete: (id: number) => void
-}) {
-  const isLoading = features === undefined
-
-  return (
-    <div className="px-6 py-4 border-t border-[var(--color-accent-ring)]">
-      <div className="flex items-center gap-2 mb-3">
-        <span className="text-xs font-semibold text-[var(--color-accent)] uppercase tracking-wide">
-          ✦ คุณสมบัติสินค้า
-        </span>
-        <span className="text-xs text-[var(--color-accent)]/60">{productName}</span>
-        {!isLoading && features!.length > 0 && (
-          <span className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] px-1.5 py-0.5 rounded-full font-medium">
-            {features!.length} รายการ
-          </span>
-        )}
-      </div>
-
-      {isLoading ? (
-        <div className="flex items-center gap-2 py-2">
-          <div className="w-4 h-4 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs text-[var(--color-text-faint)]">กำลังโหลด...</span>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {features!.length === 0 && !canEdit && (
-            <p className="text-xs text-[var(--color-text-faint)] py-1">ยังไม่มีคุณสมบัติ</p>
-          )}
-          {features!.map(f => (
-            <FeatureRow
-              key={f.id}
-              feature={f}
-              canEdit={canEdit}
-              canDelete={canDelete}
-              onUpdate={patch => onUpdate(f.id, patch)}
-              onDelete={() => onDelete(f.id)}
-            />
-          ))}
-
-          {canEdit && (
-            <div className="flex items-center gap-2 pt-1">
-              <input
-                value={newLabel}
-                onChange={e => onNewLabelChange(e.target.value)}
-                placeholder="หัวข้อ เช่น จำนวนบทเรียน"
-                onKeyDown={e => e.key === 'Enter' && onAdd()}
-                className="border border-dashed border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:border-transparent bg-[var(--color-surface-raised)] w-44 placeholder:text-[var(--color-text-faint)]"
-              />
-              <input
-                value={newValue}
-                onChange={e => onNewValueChange(e.target.value)}
-                placeholder="ค่า เช่น 12 บท"
-                onKeyDown={e => e.key === 'Enter' && onAdd()}
-                className="border border-dashed border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:border-transparent bg-[var(--color-surface-raised)] w-36 placeholder:text-[var(--color-text-faint)]"
-              />
-              <button
-                onClick={onAdd}
-                disabled={saving || !newLabel.trim()}
-                className="text-xs font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-accent-hover)] disabled:opacity-40 transition-[transform,colors] active:scale-[0.96] flex items-center gap-1"
-              >
-                {saving ? (
-                  <span className="w-3 h-3 border-2 border-[var(--color-accent-text)] border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  '+ เพิ่ม'
-                )}
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ─── FeatureRow ───────────────────────────────────────────────────────────────
-
-function FeatureRow({
-  feature, canEdit, canDelete, onUpdate, onDelete,
-}: {
-  feature: Feature
-  canEdit: boolean
-  canDelete: boolean
-  onUpdate: (patch: Partial<Feature>) => void
-  onDelete: () => void
-}) {
-  const [editingLabel, setEditingLabel] = useState(false)
-  const [editingValue, setEditingValue] = useState(false)
-  const [draftLabel, setDraftLabel]     = useState(feature.label)
-  const [draftValue, setDraftValue]     = useState(feature.value)
-
-  function commitLabel() {
-    setEditingLabel(false)
-    if (draftLabel.trim() && draftLabel !== feature.label) onUpdate({ label: draftLabel.trim() })
-    else setDraftLabel(feature.label)
-  }
-
-  function commitValue() {
-    setEditingValue(false)
-    if (draftValue !== feature.value) onUpdate({ value: draftValue })
-  }
-
-  return (
-    <div className="flex items-center gap-2 group/row">
-      {/* Label */}
-      <div className="w-44 shrink-0">
-        {editingLabel && canEdit ? (
-          <input
-            autoFocus
-            value={draftLabel}
-            onChange={e => setDraftLabel(e.target.value)}
-            onBlur={commitLabel}
-            onKeyDown={e => { if (e.key === 'Enter') commitLabel(); if (e.key === 'Escape') { setEditingLabel(false); setDraftLabel(feature.label) } }}
-            className="w-full border border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]"
-          />
-        ) : (
-          <span
-            onClick={() => canEdit && setEditingLabel(true)}
-            className={`inline-block text-xs font-semibold text-[var(--color-text-muted)] px-2.5 py-1 rounded-lg bg-[var(--color-surface-raised)] border border-transparent ${canEdit ? 'cursor-pointer hover:border-[var(--color-accent-ring)] hover:text-[var(--color-accent)]' : ''}`}
-          >
-            {feature.label}
-          </span>
-        )}
-      </div>
-
-      <span className="text-[var(--color-border)] text-xs shrink-0">:</span>
-
-      {/* Value */}
-      <div className="flex-1 min-w-0">
-        {editingValue && canEdit ? (
-          <input
-            autoFocus
-            value={draftValue}
-            onChange={e => setDraftValue(e.target.value)}
-            onBlur={commitValue}
-            onKeyDown={e => { if (e.key === 'Enter') commitValue(); if (e.key === 'Escape') { setEditingValue(false); setDraftValue(feature.value) } }}
-            className="w-full border border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]"
-          />
-        ) : (
-          <span
-            onClick={() => canEdit && setEditingValue(true)}
-            className={`inline-block text-xs text-[var(--color-text)] px-2.5 py-1 rounded-lg bg-[var(--color-surface-raised)] border border-transparent ${canEdit ? 'cursor-pointer hover:border-[var(--color-accent-ring)] hover:text-[var(--color-accent)]' : ''} ${!feature.value ? 'text-[var(--color-text-faint)] italic' : ''}`}
-          >
-            {feature.value || (canEdit ? 'คลิกเพื่อใส่ค่า' : '—')}
-          </span>
-        )}
-      </div>
-
-      {canDelete && (
-        <button
-          onClick={onDelete}
-          className="opacity-0 group-hover/row:opacity-100 transition-[opacity,transform] active:scale-[0.96] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] p-1 rounded"
-          title="ลบ"
-        >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
       )}
     </div>
   )
