@@ -37,7 +37,7 @@ const TODAY_MS = new Date(TODAY).getTime()
 export default function Sales() {
   const [sales, setSales]     = useState<SaleFetched[]>([])
   const [products, setProducts] = useState<Product[]>([])
-  const [orders, setOrders]   = useState<any[]>([])
+  const [orders, setOrders]   = useState<Tables<'orders'>[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [search, setSearch]   = useState('')

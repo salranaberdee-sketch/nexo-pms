@@ -73,7 +73,7 @@ export default function InlineMultiPersonPicker({
         {allNames.map((name, i) => (
           <span key={allIds[i] || i}
             className="inline-flex items-center gap-1 text-xs bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-2 py-0.5 rounded-md font-medium">
-            <span className="w-4 h-4 rounded-full bg-[var(--color-accent-soft)]/70 text-[var(--color-accent-text)] flex items-center justify-center text-[9px] font-bold shrink-0">
+            <span className="w-4 h-4 rounded-full bg-[var(--color-accent-soft)]/70 text-[var(--color-accent-text)] flex items-center justify-center text-[9px] font-semibold shrink-0">
               {name[0]?.toUpperCase()}
             </span>
             {name}

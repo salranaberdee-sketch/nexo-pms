@@ -336,7 +336,7 @@ function ThemeSection({ currentKey, onSave }: { currentKey: string; onSave: (key
       {/* Preview strip */}
       <div className="flex items-center gap-2 p-3 rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-canvas)] mb-4">
         <div className="size-6 rounded-[var(--radius-md)] flex items-center justify-center shrink-0 bg-[var(--color-accent)] overflow-hidden shadow-[0_2px_6px_var(--color-accent-ring)]">
-          <span className="text-white text-[10px] font-bold select-none">N</span>
+          <span className="text-white text-[10px] font-semibold select-none">N</span>
         </div>
         <span className="text-xs font-medium text-[var(--color-text)]">ตัวอย่างสีหลัก</span>
         <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]">

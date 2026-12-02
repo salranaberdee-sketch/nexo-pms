@@ -681,7 +681,7 @@ export default function Contents() {
                       </td>
                       <td className={`${tdCls} max-w-[220px]`}>
                         <div className="flex items-center gap-1.5">
-                          {isNew && <span className="shrink-0 text-[10px] font-bold bg-[var(--color-accent)] text-white px-1.5 py-0.5 rounded-full">ใหม่</span>}
+                          {isNew && <span className="shrink-0 text-[10px] font-semibold bg-[var(--color-accent)] text-white px-1.5 py-0.5 rounded-full">ใหม่</span>}
                           <span className="font-semibold text-[var(--color-text)] truncate block" title={c.title}>{c.title}</span>
                         </div>
                         {c.objective && <span className="text-xs text-[var(--color-text-faint)] truncate block mt-0.5" title={c.objective}>{c.objective}</span>}

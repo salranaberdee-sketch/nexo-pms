@@ -202,7 +202,7 @@ export default function Sidebar({
                         <span className={`shrink-0 relative transition-[color] duration-150 ${active ? 'text-[var(--color-accent-text)]' : ''}`}>
                           <Icon size={16} />
                           {collapsed && badge > 0 && (
-                            <span className="absolute -top-1.5 -right-1.5 size-3.5 bg-[var(--color-accent)] text-white text-[8px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                            <span className="absolute -top-1.5 -right-1.5 size-3.5 bg-[var(--color-accent)] text-white text-[8px] font-semibold rounded-full flex items-center justify-center tabular-nums">
                               {badge > 9 ? '9+' : badge}
                             </span>
                           )}
@@ -229,7 +229,7 @@ export default function Sidebar({
                           <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]">
                             {label}
                             {badge > 0 && (
-                              <span className="ml-1.5 bg-[var(--color-accent)] text-white text-[9px] font-bold px-1 py-0.5 rounded-full tabular-nums">
+                              <span className="ml-1.5 bg-[var(--color-accent)] text-white text-[9px] font-semibold px-1 py-0.5 rounded-full tabular-nums">
                                 {badge}
                               </span>
                             )}

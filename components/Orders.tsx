@@ -317,10 +317,10 @@ function OrderForm({
 export default function Orders() {
   const [orders, setOrders]             = useState<Order[]>([])
   const [products, setProducts]         = useState<Product[]>([])
-  const [closedLeads, setClosedLeads]   = useState<any[]>([])
+  const [closedLeads, setClosedLeads]   = useState<Tables<'leads'>[]>([])
   const [sales, setSales]               = useState<Sale[]>([])
   const [profileOptions, setProfileOptions] = useState<ProfileOption[]>([])
-  const [customerList, setCustomerList] = useState<any[]>([])
+  const [customerList, setCustomerList] = useState<Tables<'customers'>[]>([])
   const [loading, setLoading]           = useState(true)
   const [loadError, setLoadError]       = useState('')
 

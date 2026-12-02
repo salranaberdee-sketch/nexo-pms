@@ -618,7 +618,7 @@ export default function MyTasks() {
           <TabBtn active={activeTab === 'team'} onClick={() => setActiveTab('team')}>
             ภาพรวมทีม
             {teamUniqueActiveCount > 0 && (
-              <span className="ml-1.5 bg-[var(--color-accent)] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+              <span className="ml-1.5 bg-[var(--color-accent)] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
                 {teamUniqueActiveCount}
               </span>
             )}
@@ -677,7 +677,7 @@ export default function MyTasks() {
                           t => t.status !== DONE_STATUS && t.deadline && t.deadline < TODAY
                         ).length
                         return overdueInNew > 0 ? (
-                          <span className="text-[10px] font-bold bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-2 py-0.5 rounded-full">
+                          <span className="text-[10px] font-semibold bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-2 py-0.5 rounded-full">
                             {overdueInNew} เกิน deadline
                           </span>
                         ) : null
@@ -894,7 +894,7 @@ function TaskRow({
         </div>
 
         {/* Type badge */}
-        <span className="shrink-0 text-[10px] font-bold text-[var(--color-text-faint)] w-10 text-center">{task.type}</span>
+        <span className="shrink-0 text-[10px] font-semibold text-[var(--color-text-faint)] w-10 text-center">{task.type}</span>
 
         {/* Role badge */}
         <span className={`shrink-0 hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-[var(--radius-md)] ${roleColor[myRole]}`}>
@@ -905,7 +905,7 @@ function TaskRow({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             {isNew && (
-              <span className="shrink-0 text-[10px] font-bold bg-[var(--color-accent-soft)] text-white px-1.5 py-0.5 rounded-full">ใหม่</span>
+              <span className="shrink-0 text-[10px] font-semibold bg-[var(--color-accent-soft)] text-white px-1.5 py-0.5 rounded-full">ใหม่</span>
             )}
             <p className="font-medium text-[var(--color-text)] truncate text-sm leading-snug">
               {task.title}
