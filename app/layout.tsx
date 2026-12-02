@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Sarabun, IBM_Plex_Sans_Thai } from "next/font/google";
+import { Sarabun, IBM_Plex_Sans_Thai, Geist } from "next/font/google";
 import "./globals.css";
 import InstallPrompt from "@/components/InstallPrompt";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const sarabun = Sarabun({
   subsets: ["thai", "latin"],
@@ -56,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="th">
+    <html lang="th" className={cn("font-sans", geist.variable)}>
       <body className={`${sarabun.variable} ${ibmPlexSansThai.variable} font-sans antialiased`}>
         {children}
         <InstallPrompt />

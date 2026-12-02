@@ -57,7 +57,7 @@ export default function AdsSettingsPanel() {
             { metric: 'budget_total',    formula: 'budget_approved + adjustment',  note: 'งบรวม (generated column)' },
             { metric: 'budget_remaining',formula: 'budget_allocated − spent',      note: 'งบคงเหลือ (generated column)' },
           ].map(r => (
-            <div key={r.metric} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-canvas)]">
+            <div key={r.metric} className="flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-canvas)]">
               <span className="text-xs font-mono font-semibold text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] px-2 py-0.5 rounded min-w-[120px]">{r.metric}</span>
               <span className="text-xs font-mono text-[var(--color-text-muted)] flex-1">{r.formula}</span>
               <span className="text-[11px] text-[var(--color-text-faint)] hidden sm:block">{r.note}</span>

@@ -7,6 +7,7 @@ import type { User } from '@supabase/supabase-js'
 import { createClient, resetClient } from '@/lib/supabase'
 import { useIsAdmin, type Profile } from '@/lib/profile-context'
 import { useSettings } from '@/lib/app-settings'
+import { showToast } from './Toast'
 import {
   IconDashboard, IconBox, IconFileText, IconBarChart, IconBarChart2,
   IconTrendingUp, IconUserPlus, IconUsers, IconSettings, IconCheckSquare,
@@ -113,6 +114,12 @@ export default function Sidebar({
   )
 
   const initials = (profile?.name?.[0] || user?.email?.[0] || '?').toUpperCase()
+  // Sign out with error handling — signOut failure means session cookie may persist
+  async function handleSignOut() {
+    resetClient()
+    const { error } = await supabase.auth.signOut()
+    if (error) showToast(`ออกจากระบบไม่สำเร็จ: ${error.message}`, 'error')
+  }
 
   function NavContent() {
     return (
@@ -289,7 +296,7 @@ export default function Sidebar({
           {collapsed ? (
             <div className="relative group/logout">
               <button
-                onClick={() => { resetClient(); supabase.auth.signOut() }}
+                onClick={() => { handleSignOut() }}
                 className="w-full flex justify-center p-2 rounded-[var(--radius-md)] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] active:scale-[0.90] transition-[transform,background-color,color] duration-150"
                 title="ออกจากระบบ"
               >
@@ -306,7 +313,7 @@ export default function Sidebar({
             <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-[var(--radius-md)] bg-[var(--color-danger-soft)]">
               <span className="text-[11px] text-[var(--color-danger)] flex-1 font-medium">ยืนยันออกจากระบบ?</span>
               <button
-                onClick={() => { resetClient(); supabase.auth.signOut() }}
+                onClick={() => { handleSignOut() }}
                 className="text-[11px] bg-[var(--color-danger)] text-white px-2 py-0.5 rounded-[var(--radius-sm)] hover:opacity-90 active:scale-[0.95] transition-[transform,opacity] duration-150 font-medium"
               >
                 ยืนยัน

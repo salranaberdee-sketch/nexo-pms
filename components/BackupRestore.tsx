@@ -159,7 +159,7 @@ function Section({ icon, title, description, children }: {
   return (
     <div className={tableWrapCls}>
       <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center shrink-0">
           {icon}
         </div>
         <div>
@@ -291,7 +291,7 @@ function ExportSection() {
               p.status === 'running'? 'border-[var(--color-accent-soft)] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]' :
               'border-[var(--color-border-soft)] bg-[var(--color-canvas)] text-[var(--color-text-faint)]'
             return (
-              <div key={t.name} className={`rounded-xl border px-3 py-2.5 transition-colors ${statusColor}`}>
+              <div key={t.name} className={`rounded-[var(--radius-md)] border px-3 py-2.5 transition-colors ${statusColor}`}>
                 <p className="text-[11px] font-semibold uppercase tracking-wide opacity-70">{t.label}</p>
                 <p className="text-lg font-bold tabular-nums mt-0.5">
                   {p?.processed.toLocaleString() ?? '—'}
@@ -320,7 +320,7 @@ function ExportSection() {
 
         {/* Error list */}
         {hasProgress && Object.entries(progress).some(([, p]) => p.status === 'error') && (
-          <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-xl p-3 space-y-1">
+          <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] p-3 space-y-1">
             {Object.entries(progress)
               .filter(([, p]) => p.status === 'error')
               .map(([name, p]) => (
@@ -523,9 +523,9 @@ function ImportSection() {
           {!file ? (
             <label
               htmlFor="backup-file-input"
-              className="flex flex-col items-center justify-center gap-3 border-2 border-dashed border-[var(--color-border)] rounded-2xl p-8 cursor-pointer hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]/40 transition-colors group"
+              className="flex flex-col items-center justify-center gap-3 border-2 border-dashed border-[var(--color-border)] rounded-[var(--radius-lg)] p-8 cursor-pointer hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]/40 transition-colors group"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[var(--color-surface)] group-hover:bg-[var(--color-accent-soft)] flex items-center justify-center transition-colors text-[var(--color-text-faint)] group-hover:text-[var(--color-accent-text)]">
+              <div className="w-12 h-12 rounded-[var(--radius-lg)] bg-[var(--color-surface)] group-hover:bg-[var(--color-accent-soft)] flex items-center justify-center transition-colors text-[var(--color-text-faint)] group-hover:text-[var(--color-accent-text)]">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                   <polyline points="17 8 12 3 7 8"/>
@@ -538,7 +538,7 @@ function ImportSection() {
               </div>
             </label>
           ) : (
-            <div className="flex items-center gap-3 border border-[var(--color-border)] rounded-xl px-4 py-3 bg-[var(--color-canvas)]">
+            <div className="flex items-center gap-3 border border-[var(--color-border)] rounded-[var(--radius-md)] px-4 py-3 bg-[var(--color-canvas)]">
               <div className="text-[var(--color-accent-text)] shrink-0"><IconFile /></div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-[var(--color-text)] truncate">{file.name}</p>
@@ -558,7 +558,7 @@ function ImportSection() {
 
         {/* Backup preview */}
         {backup && !hasProgress && (
-          <div className="border border-[var(--color-border-soft)] rounded-2xl overflow-hidden">
+          <div className="border border-[var(--color-border-soft)] rounded-[var(--radius-lg)] overflow-hidden">
             {/* Meta header */}
             <div className="bg-[var(--color-canvas)] px-4 py-3 border-b border-[var(--color-border-soft)]">
               <p className="text-xs font-semibold text-[var(--color-text)]">ข้อมูล Backup</p>
@@ -573,7 +573,7 @@ function ImportSection() {
             </div>
 
             {/* Table breakdown */}
-            <div className="divide-y divide-slate-50">
+            <div className="divide-y divide-[var(--color-border-soft)]">
               {BACKUP_TABLES.map(t => {
                 const count = backup.meta.row_counts[t.name] ?? backup.data[t.name]?.length ?? 0
                 return (
@@ -595,13 +595,13 @@ function ImportSection() {
             <p className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wide">โหมด Import</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {/* Upsert */}
-              <label className={`flex items-start gap-3 border-2 rounded-xl p-3.5 cursor-pointer transition-colors ${
+              <label className={`flex items-start gap-3 border-2 rounded-[var(--radius-md)] p-3.5 cursor-pointer transition-colors ${
                 mode === 'upsert' ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]/50' : 'border-[var(--color-border)] hover:border-[var(--color-border)]'
               }`}>
                 <input
                   type="radio" name="import-mode" value="upsert"
                   checked={mode === 'upsert'} onChange={() => setMode('upsert')}
-                  className="mt-0.5 accent-indigo-600"
+                  className="mt-0.5 accent-[var(--color-accent)]"
                 />
                 <div>
                   <p className="text-sm font-semibold text-[var(--color-text)]">Upsert (แนะนำ)</p>
@@ -611,13 +611,13 @@ function ImportSection() {
                 </div>
               </label>
               {/* Replace */}
-              <label className={`flex items-start gap-3 border-2 rounded-xl p-3.5 cursor-pointer transition-colors ${
-                mode === 'replace' ? 'border-red-400 bg-[var(--color-danger-soft)]/50' : 'border-[var(--color-border)] hover:border-[var(--color-border)]'
+              <label className={`flex items-start gap-3 border-2 rounded-[var(--radius-md)] p-3.5 cursor-pointer transition-colors ${
+                mode === 'replace' ? 'border-[var(--color-danger)] bg-[var(--color-danger-soft)]/50' : 'border-[var(--color-border)] hover:border-[var(--color-border)]'
               }`}>
                 <input
                   type="radio" name="import-mode" value="replace"
                   checked={mode === 'replace'} onChange={() => setMode('replace')}
-                  className="mt-0.5 accent-red-500"
+                  className="mt-0.5 accent-[var(--color-danger)]"
                 />
                 <div>
                   <p className="text-sm font-semibold text-[var(--color-text)]">Replace (ล้างแล้วใส่ใหม่)</p>
@@ -632,7 +632,7 @@ function ImportSection() {
 
         {/* Replace mode warning */}
         {backup && !hasProgress && mode === 'replace' && (
-          <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-xl px-4 py-3 space-y-2">
+          <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-4 py-3 space-y-2">
             <p className="text-sm font-semibold text-[var(--color-danger)] flex items-center gap-2">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -649,7 +649,7 @@ function ImportSection() {
                 type="checkbox"
                 checked={confirmed}
                 onChange={e => setConfirmed(e.target.checked)}
-                className="accent-red-600"
+                className="accent-[var(--color-danger)]"
               />
               <span className="text-xs font-medium text-[var(--color-danger)]">ฉันเข้าใจและยืนยันว่าต้องการล้างข้อมูลเดิม</span>
             </label>
@@ -663,7 +663,7 @@ function ImportSection() {
               onClick={handleImport}
               disabled={importing || (mode === 'replace' && !confirmed)}
               className={`${mode === 'replace'
-                ? 'flex items-center gap-2 bg-[var(--color-danger)] text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-[var(--color-danger)] active:bg-[var(--color-danger-hover,var(--color-danger))] transition-colors shadow-sm'
+                ? 'flex items-center gap-2 bg-[var(--color-danger)] text-white px-4 py-2.5 rounded-[var(--radius-md)] text-sm font-medium hover:bg-[var(--color-danger)] active:bg-[var(--color-danger-hover,var(--color-danger))] transition-colors shadow-sm'
                 : btnPrimary
               } ${(importing || (mode === 'replace' && !confirmed)) ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
@@ -680,7 +680,7 @@ function ImportSection() {
 
         {/* Import progress */}
         {hasProgress && (
-          <div className="border border-[var(--color-border-soft)] rounded-2xl overflow-hidden">
+          <div className="border border-[var(--color-border-soft)] rounded-[var(--radius-lg)] overflow-hidden">
             <div className="bg-[var(--color-canvas)] px-4 py-2.5 border-b border-[var(--color-border-soft)] flex items-center justify-between">
               <p className="text-xs font-semibold text-[var(--color-text)]">ความคืบหน้า Import</p>
               {!importing && done && (
@@ -709,7 +709,7 @@ function ImportSection() {
             )}
 
             {/* Per-table rows */}
-            <div className="divide-y divide-slate-50">
+            <div className="divide-y divide-[var(--color-border-soft)]">
               {BACKUP_TABLES.map(t => {
                 const p = progress[t.name]
                 if (!p) return null
@@ -781,7 +781,7 @@ export default function BackupRestore() {
       </div>
 
       {/* Security notice */}
-      <div className="flex items-start gap-3 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-2xl px-4 py-3.5">
+      <div className="flex items-start gap-3 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-[var(--radius-lg)] px-4 py-3.5">
         <div className="text-[var(--color-warning)] mt-0.5 shrink-0"><IconShield /></div>
         <div>
           <p className="text-sm font-semibold text-[var(--color-warning)]">เฉพาะ Admin เท่านั้น</p>

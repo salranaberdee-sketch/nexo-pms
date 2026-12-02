@@ -8,6 +8,7 @@ import { useCan } from '@/lib/profile-context'
 import ProfilePicker from './ProfilePicker'
 import SearchInput from './SearchInput'
 import { TableSkeleton, EmptyState } from './TableState'
+import { todayStr } from '@/lib/utils'
 import StatusSelect from './StatusSelect'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
@@ -327,7 +328,7 @@ export default function Leads() {
 
   // ── Inline status update ──────────────────────────────────────
   async function updateStatus(id: number, status: string) {
-    const closedAt = status === 'ปิดการขาย' ? new Date().toISOString().split('T')[0] : null
+    const closedAt = status === 'ปิดการขาย' ? todayStr() : null
     const { error: updErr } = await supabase.from('leads').update({
       status,
       ...(status === 'ปิดการขาย' ? { closed_at: closedAt } : {}),
@@ -427,7 +428,7 @@ export default function Leads() {
       {/* ── Tab: รายการ ────────────────────────────────────── */}
       {activeTab === 'list' && (<>
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
           <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
@@ -440,10 +441,10 @@ export default function Leads() {
             { label: 'Leads ทั้งหมด',   value: totalLeads.toLocaleString(),      meta: 'ทุก status',              color: 'bg-[var(--color-accent-soft)]' },
             { label: 'ปิดการขายแล้ว',  value: closedLeads.toLocaleString(),     meta: `${convRate}% conversion`, color: 'bg-[var(--color-success)]' },
             { label: 'มูลค่า Deal รวม', value: `฿${totalDeal.toLocaleString()}`, meta: 'เฉพาะ ปิดการขาย',         color: 'bg-[var(--color-warning)]' },
-            { label: 'รอติดตาม',        value: String((countByStatus['ใหม่'] || 0) + (countByStatus['ติดต่อแล้ว'] || 0)), meta: 'ใหม่ + ติดต่อแล้ว', color: 'bg-violet-500' },
+            { label: 'รอติดตาม',        value: String((countByStatus['ใหม่'] || 0) + (countByStatus['ติดต่อแล้ว'] || 0)), meta: 'ใหม่ + ติดต่อแล้ว', color: 'bg-[var(--color-purple)]' },
           ] as const
         ).map(({ label, value, meta, color }) => (
-          <div key={label} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
+          <div key={label} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
             <div className={`absolute top-0 left-0 right-0 h-0.5 ${color}`} />
             <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">{label}</p>
             <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{value}</p>
@@ -456,13 +457,13 @@ export default function Leads() {
       <div className="flex gap-2 flex-wrap items-center">
         <button onClick={() => setFilterStatus('all')}
           className={filterStatus === 'all'
-            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
-            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] transition-colors'}>
+            ? 'px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
+            : 'px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] transition-colors'}>
           ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{totalLeads}</span>
         </button>
         {LEAD_STATUSES.map(s => (
           <button key={s} onClick={() => setFilterStatus(filterStatus === s ? 'all' : s)}
-            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors
+            className={`px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border transition-colors
               ${filterStatus === s
                 ? (leadStatusStyle[s] || '') + ' border-current/20'
                 : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
@@ -471,21 +472,19 @@ export default function Leads() {
         ))}
       </div>
 
-      {/* ── Search + product filter ───────────────────────────── */}
-      <div className="flex gap-2 flex-wrap items-center">
-        <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาแคมเปญ, ผู้รับผิดชอบ, utm..." />
-        <select value={filterProduct} onChange={e => setFilterProduct(e.target.value)}
-          className="border border-[var(--color-border)] rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]">
-          <option value="all">ทุก Product</option>
-          {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
-        </select>
-      </div>
-
-      {/* ── Table ─────────────────────────────────────────────── */}
-      <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between">
-          <span className="text-sm text-[var(--color-text-faint)] tabular-nums">{filtered.length} รายการ</span>
+      {/* ── Toolbar: search + product filter + count ─────────── */}
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
+          <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาแคมเปญ, ผู้รับผิดชอบ, utm..." />
+          <select value={filterProduct} onChange={e => setFilterProduct(e.target.value)}
+            className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]">
+            <option value="all">ทุก Product</option>
+            {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
+          </select>
         </div>
+        <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filtered.length} รายการ</span>
+      </div>
+      <div className={tableWrapCls}>
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -556,7 +555,7 @@ export default function Leads() {
                       {l.status === 'ปิดการขาย' && Number(l.deal_amount) > 0 && canUpdate ? (
                         <Link
                           href={`/orders?lead_id=${l.id}&product_id=${l.product_id}&amount=${l.deal_amount || 0}`}
-                          className="text-xs bg-[var(--color-warning-soft)] text-[var(--color-warning)] border border-[var(--color-warning-soft)] hover:bg-[var(--color-warning-soft)] px-2.5 py-1 rounded-lg font-medium transition-colors flex items-center gap-1 whitespace-nowrap"
+                          className="text-xs bg-[var(--color-warning-soft)] text-[var(--color-warning)] border border-[var(--color-warning-soft)] hover:bg-[var(--color-warning-soft)] px-2.5 py-1 rounded-[var(--radius-md)] font-medium transition-colors flex items-center gap-1 whitespace-nowrap"
                         >
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                             <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
@@ -645,13 +644,13 @@ export default function Leads() {
                   <StatusSelect value={l.status} options={LEAD_STATUSES} styleMap={leadStatusStyle}
                     disabled={!canUpdate} onChange={v => updateStatus(l.id, v)} />
                   {canUpdate && (
-                    <button onClick={() => openEdit(l)} className="flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-accent-text)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-accent-soft)] border border-[var(--color-border)] transition-colors">
+                    <button onClick={() => openEdit(l)} className="flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-accent-text)] px-2.5 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-soft)] border border-[var(--color-border)] transition-colors">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       แก้ไข
                     </button>
                   )}
                   {canDelete && (
-                    <button onClick={() => setConfirmDelete(l.id)} className="flex items-center gap-1 text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-danger-soft)] border border-transparent transition-colors">
+                    <button onClick={() => setConfirmDelete(l.id)} className="flex items-center gap-1 text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2.5 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-danger-soft)] border border-transparent transition-colors">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                       ลบ
                     </button>
@@ -684,26 +683,26 @@ export default function Leads() {
       {/* ── ADD modal ──────────────────────────────────────────── */}
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="เพิ่ม Lead ใหม่" width="max-w-2xl">
         <LeadForm form={addForm} setForm={setAddForm} products={products} adsOpts={filteredAds} contentsOpts={filteredContents} profileOptions={profileOptions} />
-        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{addError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveAdd} disabled={saving || !addForm.product_id}
-            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-colors">
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
-          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
+          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
         </div>
       </Modal>
 
       {/* ── EDIT modal ─────────────────────────────────────────── */}
       <Modal open={!!editingRow} onClose={() => setEditingRow(null)} title="แก้ไข Lead" width="max-w-2xl">
         <LeadForm form={editForm} setForm={setEditForm} products={products} adsOpts={editFilteredAds} contentsOpts={editFilteredContents} profileOptions={profileOptions} />
-        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{editError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveEdit} disabled={savingEdit || !editForm.product_id}
-            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-colors">
             {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
           </button>
-          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
+          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
         </div>
       </Modal>
       </>

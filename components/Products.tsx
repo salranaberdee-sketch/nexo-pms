@@ -7,23 +7,22 @@ import { useCan } from '@/lib/profile-context'
 import ProfilePicker from './ProfilePicker'
 import MultiPersonPicker from './MultiPersonPicker'
 import SearchInput from './SearchInput'
-import { TableSkeleton, EmptyState, EmptyStateBlock, CardSkeleton } from './TableState'
+import { EmptyState, CardSkeleton } from './TableState'
 import StatusSelect from './StatusSelect'
-import InlinePersonPicker, { type ProfileOption } from './InlinePersonPicker'
+import { type ProfileOption } from './InlinePersonPicker'
 import InlineMultiPersonPicker from './InlineMultiPersonPicker'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
 import CategoryManager, { useCategories } from './CategoryManager'
 import { useSettings } from '@/lib/app-settings'
 import ProductSettingsPanel from './ProductSettingsPanel'
-import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, thCls, tdCls, tableWrapCls, pillActive, pillInactive } from '@/lib/cx'
+import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, pillActive, pillInactive } from '@/lib/cx'
 import { IconPlus, IconPencil, IconTrash, IconCopy } from '@/lib/icons'
 import { productStatusStyle as statusStyle } from '@/lib/status-styles'
 import type { Tables } from '@/src/types/database'
 
 const STATUS_OPTIONS = ['กำลังพัฒนา', 'เตรียมเปิดตัว', 'เปิดขาย', 'หยุดขาย']
 
-type Feature = { id: number; label: string; value: string; sort_order: number }
 type Product = Tables<'products'>
 
 const PID_RE = /^[A-Z]+-[A-Z]+-\d+$/
@@ -53,76 +52,11 @@ export default function Products() {
   const canUpdate = useCan('update', 'products')
   const canDelete = useCan('delete', 'products')
   // product_features has its own RLS (editor can insert/update, manager can delete)
-  const canEditFeatures   = useCan('update', 'product_features')
-  const canDeleteFeatures = useCan('delete', 'product_features')
   const supabase = createClient()
-
-  const [expandedProductId, setExpandedProductId] = useState<string | null>(null)
-  const [featuresMap, setFeaturesMap] = useState<Record<string, Feature[]>>({})
-  const [featureSaving, setFeatureSaving] = useState(false)
-  const [newLabel, setNewLabel] = useState('')
-  const [newValue, setNewValue] = useState('')
 
   const [formFeatures, setFormFeatures] = useState<{ label: string; value: string }[]>([])
   const [formFeatLabel, setFormFeatLabel] = useState('')
   const [formFeatValue, setFormFeatValue] = useState('')
-
-  async function loadFeatures(productId: string) {
-    if (featuresMap[productId] !== undefined) return
-    const { data } = await supabase
-      .from('product_features')
-      .select('id, label, value, sort_order')
-      .eq('product_id', productId)
-      .order('sort_order')
-      .order('id')
-    setFeaturesMap(prev => ({ ...prev, [productId]: (data || []) as Feature[] }))
-  }
-
-  function toggleExpand(productId: string) {
-    if (expandedProductId === productId) {
-      setExpandedProductId(null)
-    } else {
-      setExpandedProductId(productId)
-      loadFeatures(productId)
-      setNewLabel('')
-      setNewValue('')
-    }
-  }
-
-  async function addFeature(productId: string) {
-    if (!newLabel.trim()) return
-    setFeatureSaving(true)
-    const nextOrder = (featuresMap[productId]?.length ?? 0)
-    const { data, error } = await supabase
-      .from('product_features')
-      .insert([{ product_id: productId, label: newLabel.trim(), value: newValue.trim(), sort_order: nextOrder }])
-      .select('id, label, value, sort_order')
-      .single()
-    setFeatureSaving(false)
-    if (error) { showToast(error.message, 'error'); return }
-    setFeaturesMap(prev => ({ ...prev, [productId]: [...(prev[productId] || []), data as Feature] }))
-    setNewLabel('')
-    setNewValue('')
-  }
-
-  async function updateFeature(productId: string, featureId: number, patch: Partial<Feature>) {
-    const { error } = await supabase.from('product_features').update(patch).eq('id', featureId)
-    if (error) { showToast(error.message, 'error'); return }
-    setFeaturesMap(prev => ({
-      ...prev,
-      [productId]: (prev[productId] || []).map(f => f.id === featureId ? { ...f, ...patch } : f),
-    }))
-  }
-
-  async function deleteFeature(productId: string, featureId: number) {
-    const { error } = await supabase.from('product_features').delete().eq('id', featureId)
-    if (error) { showToast(error.message, 'error'); return }
-    setFeaturesMap(prev => ({
-      ...prev,
-      [productId]: (prev[productId] || []).filter(f => f.id !== featureId),
-    }))
-    showToast('ลบคุณสมบัติแล้ว')
-  }
 
   const { categories, reload: reloadCategories } = useCategories()
   const { productTypes: settingProductTypes, brands: settingBrands } = useSettings()
@@ -167,20 +101,15 @@ export default function Products() {
     setError('')
     setFormFeatLabel('')
     setFormFeatValue('')
-    const cached = featuresMap[p.product_id]
-    if (cached) {
-      setFormFeatures(cached.map(f => ({ label: f.label, value: f.value })))
-    } else {
-      supabase
-        .from('product_features')
-        .select('label, value, sort_order')
-        .eq('product_id', p.product_id)
-        .order('sort_order')
-        .order('id')
-        .then((res: { data: { label: string; value: string; sort_order: number }[] | null }) => {
-          setFormFeatures((res.data || []).map(f => ({ label: f.label, value: f.value })))
-        })
-    }
+    supabase
+      .from('product_features')
+      .select('label, value, sort_order')
+      .eq('product_id', p.product_id)
+      .order('sort_order')
+      .order('id')
+      .then((res: { data: { label: string; value: string; sort_order: number }[] | null }) => {
+        setFormFeatures((res.data || []).map(f => ({ label: f.label, value: f.value })))
+      })
     setShowForm(true)
   }
 
@@ -228,7 +157,6 @@ export default function Products() {
           if (insFeatErr) showToast(`บันทึกสินค้าแล้ว แต่บันทึก features ไม่สำเร็จ: ${insFeatErr.message}`, 'error')
         }
       }
-      setFeaturesMap(prev => { const next = { ...prev }; delete next[pid]; return next })
     }
 
     showToast(editingId ? 'บันทึกการแก้ไขแล้ว' : 'เพิ่มสินค้าแล้ว')
@@ -376,7 +304,7 @@ export default function Products() {
       {/* ── Tab: รายการ ────────────────────────────────────── */}
       {activeTab === 'list' && (<>
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
           <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0 active:scale-[0.96] transition-transform">ลองใหม่</button>
         </div>
@@ -391,7 +319,7 @@ export default function Products() {
         {STATUS_OPTIONS.map(s => (
           <button key={s} onClick={() => setFilterStatus(filterStatus === s ? 'all' : s)}
             className={`${filterStatus === s
-              ? (statusStyle[s] || '') + ' px-3.5 py-1.5 rounded-lg text-sm font-medium border border-current/20 active:scale-[0.96] transition-[transform] duration-150 select-none'
+              ? (statusStyle[s] || '') + ' px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border border-current/20 active:scale-[0.96] transition-[transform] duration-150 select-none'
               : pillInactive}`}>
             {s} <span className="ml-1 tabular-nums opacity-60">{countByStatus[s] || 0}</span>
           </button>
@@ -404,201 +332,180 @@ export default function Products() {
           <span className="text-xs text-[var(--color-text-faint)] font-medium shrink-0">หมวดหมู่:</span>
           <button onClick={() => setFilterCategory('all')}
             className={`px-3 py-1 text-xs ${filterCategory === 'all'
-              ? 'rounded-lg font-medium bg-[var(--color-text)] text-[var(--color-canvas)] border border-[var(--color-text)] active:scale-[0.96] transition-transform duration-150 select-none'
-              : 'rounded-lg font-medium bg-[var(--color-surface-raised)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] active:scale-[0.96] transition-[transform,background-color,border-color] duration-150 select-none'}`}>
+              ? 'rounded-[var(--radius-md)] font-medium bg-[var(--color-text)] text-[var(--color-canvas)] border border-[var(--color-text)] active:scale-[0.96] transition-transform duration-150 select-none'
+              : 'rounded-[var(--radius-md)] font-medium bg-[var(--color-surface-raised)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] active:scale-[0.96] transition-[transform,background-color,border-color] duration-150 select-none'}`}>
             ทั้งหมด
           </button>
           {allBusinessTypes.map(bt => (
             <button key={bt} onClick={() => setFilterCategory(filterCategory === bt ? 'all' : bt)}
               className={`px-3 py-1 text-xs ${filterCategory === bt
-                ? 'rounded-lg font-medium bg-[var(--color-text)] text-[var(--color-canvas)] border border-[var(--color-text)] active:scale-[0.96] transition-transform duration-150 select-none'
-                : 'rounded-lg font-medium bg-[var(--color-surface-raised)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] active:scale-[0.96] transition-[transform,background-color,border-color] duration-150 select-none'}`}>
+                ? 'rounded-[var(--radius-md)] font-medium bg-[var(--color-text)] text-[var(--color-canvas)] border border-[var(--color-text)] active:scale-[0.96] transition-transform duration-150 select-none'
+                : 'rounded-[var(--radius-md)] font-medium bg-[var(--color-surface-raised)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] active:scale-[0.96] transition-[transform,background-color,border-color] duration-150 select-none'}`}>
               {bt} <span className="ml-1 opacity-60 tabular-nums">{countByCategory[bt] || 0}</span>
             </button>
           ))}
           {filterCategory !== 'all' && (
             <button onClick={() => setFilterCategory('all')}
-              className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-2 py-1 rounded-lg hover:bg-[var(--color-surface)] transition-[transform,colors] active:scale-[0.96]">
+              className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-2 py-1 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-[transform,colors] active:scale-[0.96]">
               ✕
             </button>
           )}
         </div>
       )}
 
-      {/* ── Table ─────────────────────────────────────────────── */}
-      <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
-            <SearchInput value={search} onChange={setSearch} placeholder="ค้นหา Product ID, ชื่อ, แบรนด์..." />
-            <div className="flex items-center gap-1 shrink-0 flex-wrap">
-              <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">จาก</span>
-              <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
-              <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
-              <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
-              {(dateFrom || dateTo) && (
-                <button onClick={() => { setDateFrom(''); setDateTo('') }}
-                  className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] transition-[transform,colors] active:scale-[0.96] px-1.5 py-1 rounded-lg hover:bg-[var(--color-danger-soft)]">✕</button>
-              )}
-            </div>
+      {/* ── Toolbar ─────────────────────────────────────────────── */}
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
+          <SearchInput value={search} onChange={setSearch} placeholder="ค้นหา Product ID, ชื่อ, แบรนด์..." />
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            <span className="text-xs text-[var(--color-text-faint)]">–</span>
+            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            {(dateFrom || dateTo) && (
+              <button onClick={() => { setDateFrom(''); setDateTo('') }}
+                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] px-2 py-1 rounded-[var(--radius-sm)] transition-colors">ล้างวันที่ ✕</button>
+            )}
           </div>
-          <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filtered.length} / {products.length} รายการ</span>
         </div>
+        <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filtered.length} / {products.length} สินค้า</span>
+      </div>
 
-        {/* Desktop table */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-[var(--color-surface)]/60 border-b border-[var(--color-border-soft)]">
-                <th className={thCls}>Product ID</th>
-                <th className={thCls}>ชื่อสินค้า</th>
-                <th className={thCls}>ประเภทธุรกิจ</th>
-                <th className={thCls}>ประเภทสินค้า</th>
-                <th className={thCls}>แบรนด์</th>
-                <th className={thCls}>ผู้รับผิดชอบ</th>
-                <th className={thCls}>วันที่เริ่มต้น</th>
-                <th className={thCls}>สถานะ</th>
-                <th className={thCls}>หมายเหตุ</th>
-                <th className={thCls}></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
-              {loading ? (
-                <TableSkeleton cols={10} />
-              ) : filtered.length === 0 ? (
-                <EmptyState message="ยังไม่มี Product ที่ตรงเงื่อนไข" />
-              ) : paginated.map(p => (
-                <tr key={p.id} className="hover:bg-[var(--color-surface)]/60 transition-colors group">
-                  <td className={tdCls}>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-medium text-[var(--color-text-muted)]">{p.product_id}</span>
-                      <button onClick={() => copyId(p.product_id)} title="คัดลอก"
-                        className="opacity-0 group-hover:opacity-100 transition-[opacity,transform] active:scale-[0.96] text-[var(--color-border)] hover:text-[var(--color-accent)] p-0.5 rounded">
-                        <IconCopy />
-                      </button>
-                    </div>
-                  </td>
-                  <td className={`${tdCls} font-semibold text-[var(--color-text)] max-w-[200px]`}>
-                    <span className="truncate block" title={p.name}>{p.name}</span>
-                  </td>
-                  <td className={`${tdCls} text-sm text-[var(--color-text-muted)]`}>{p.business_type || '—'}</td>
-                  <td className={`${tdCls} text-sm text-[var(--color-text-muted)]`}>{p.product_type || '—'}</td>
-                  <td className={`${tdCls} text-sm text-[var(--color-text-muted)]`}>{p.brand || '—'}</td>
-                  <td className={tdCls}>
-                    <InlineMultiPersonPicker
-                      primaryId={p.owner_id || ''}
-                      primaryName={p.owner || ''}
-                      selectedIds={p.extra_owner_ids || []}
-                      selectedNames={p.extra_owners || []}
-                      profiles={profileOptions}
-                      disabled={!canUpdate}
-                      onChange={(ids, names) => updateExtraOwners(p.id, ids, names)}
-                      placeholder="มอบหมาย"
-                    />
-                  </td>
-                  <td className={`${tdCls} text-xs text-[var(--color-text-faint)] whitespace-nowrap`}>
-                    {p.start_date
-                      ? new Date(p.start_date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' })
-                      : '—'}
-                  </td>
-                  <td className={tdCls}>
-                    <StatusSelect value={p.status ?? 'กำลังพัฒนา'} options={STATUS_OPTIONS} styleMap={statusStyle}
-                      disabled={!canUpdate} onChange={v => updateStatus(p.id, v)} />
-                  </td>
-                  <td className={`${tdCls} text-sm text-[var(--color-text-faint)] max-w-[180px]`}>
-                    <span className="truncate block" title={p.notes || ''}>{p.notes || '—'}</span>
-                  </td>
-                  <td className={`${tdCls} whitespace-nowrap`}>
-                    <div className="flex items-center gap-1">
-                      {canUpdate && (
-                        <button onClick={() => startEdit(p)} title="แก้ไข" className={btnSecondary}>
-                          <IconPencil />แก้ไข
-                        </button>
-                      )}
-                      {canDelete && (
-                        <button onClick={() => openDeleteConfirm(p.id)} title="ลบ" className={btnDanger}>
-                          <IconTrash />
-                        </button>
-                      )}
-                      {!canUpdate && !canDelete && <span className="text-xs text-[var(--color-border)]">—</span>}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {visibleCount < filtered.length && (
-            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
-              <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-[var(--color-accent)] font-medium hover:text-[var(--color-accent-hover)] transition-[transform,colors] active:scale-[0.96]">
-                ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
-              </button>
-            </div>
-          )}
+      {/* ── Product card grid (desktop + mobile unified) ─────────── */}
+      {loading ? (
+        <CardSkeleton rows={6} />
+      ) : paginated.length === 0 ? (
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)]">
+          <EmptyState message="ยังไม่มี Product ที่ตรงเงื่อนไข" />
         </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-card">
+          {paginated.map(p => {
+            const owners = [
+              ...(p.owner_id && p.owner ? [{ id: p.owner_id, name: p.owner }] : []),
+              ...(p.extra_owner_ids || []).map((id, i) => ({ id, name: (p.extra_owners || [])[i] || id })),
+            ]
+            return (
+              <div key={p.id}
+                className="group bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 flex flex-col gap-4 hover:border-[var(--color-accent-ring)] hover:shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] duration-150">
 
-        {/* Mobile card list */}
-        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
-          {loading ? (
-            <CardSkeleton rows={6} />
-          ) : paginated.length === 0 ? (
-            <EmptyStateBlock message="ยังไม่มีสินค้าที่ตรงเงื่อนไข" />
-          ) : paginated.map(p => (
-            <div key={p.id} className="p-4 hover:bg-[var(--color-surface)] transition-colors">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-[var(--color-text)] text-sm">{p.name}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-md font-medium ${statusStyle[p.status ?? ''] || 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>
-                      {p.status}
+                {/* ── Header: brand mark + name + ID ── */}
+                <div className="flex items-start gap-3">
+                  <div className="size-10 rounded-[var(--radius-md)] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center shrink-0 font-semibold font-ibm">
+                    {(p.brand || p.name)[0]?.toUpperCase() || '?'}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-[15px] font-semibold text-[var(--color-text)] leading-snug line-clamp-2" title={p.name}>{p.name}</h3>
+                    <button onClick={() => copyId(p.product_id)} title="คัดลอก Product ID"
+                      className="mt-0.5 inline-flex items-center gap-1 font-mono text-xs text-[var(--color-text-faint)] hover:text-[var(--color-accent)] transition-colors">
+                      {p.product_id}
+                      <IconCopy />
+                    </button>
+                  </div>
+                  {canDelete && (
+                    <button onClick={() => openDeleteConfirm(p.id)} title="ลบ"
+                      className="shrink-0 size-7 flex items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] opacity-0 group-hover:opacity-100 focus:opacity-100 transition-[opacity,colors]">
+                      <IconTrash />
+                    </button>
+                  )}
+                </div>
+
+                {/* ── Status row ── */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`badge ${statusStyle[p.status ?? ''] || 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>
+                    {p.status}
+                  </span>
+                  {p.start_date && (
+                    <span className="text-xs text-[var(--color-text-faint)]">
+                      เริ่ม {new Date(p.start_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}
                     </span>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    <span className="font-mono text-xs text-[var(--color-text-faint)]">{p.product_id}</span>
-                    {p.brand && <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded">{p.brand}</span>}
-                    {p.business_type && <span className="text-xs text-[var(--color-text-faint)]">{p.business_type}</span>}
-                  </div>
-                  {(p.owner || (p.extra_owners || []).length > 0) && (
-                    <div className="flex flex-wrap items-center gap-1 mt-1">
-                      {p.owner && (
-                        <span className="text-xs text-[var(--color-text-muted)]">
-                          <span className="text-[var(--color-border)]">ผู้รับผิดชอบ: </span>{p.owner}
-                        </span>
-                      )}
-                      {(p.extra_owners || []).map((name: string, i: number) => (
-                        <span key={i} className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)] border border-[var(--color-accent-ring)] px-1.5 py-0.5 rounded-md font-medium">
-                          +{name}
+                  )}
+                </div>
+
+                {/* ── Classification ── */}
+                <div className="flex flex-wrap gap-1.5">
+                  {p.brand && (
+                    <span className="text-xs text-[var(--color-text-muted)] bg-[var(--color-canvas)] border border-[var(--color-border-soft)] px-2 py-0.5 rounded-[var(--radius-sm)] font-medium">{p.brand}</span>
+                  )}
+                  {p.product_type && (
+                    <span className="text-xs text-[var(--color-text-muted)] bg-[var(--color-canvas)] border border-[var(--color-border-soft)] px-2 py-0.5 rounded-[var(--radius-sm)]">{p.product_type}</span>
+                  )}
+                  {p.business_type && (
+                    <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-canvas)] border border-[var(--color-border-soft)] px-2 py-0.5 rounded-[var(--radius-sm)]">{p.business_type}</span>
+                  )}
+                </div>
+
+                {/* ── Owners ── */}
+                {owners.length > 0 && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <div className="flex -space-x-1.5">
+                      {owners.slice(0, 4).map(o => (
+                        <span key={o.id} title={o.name}
+                          className="size-6 rounded-full bg-[var(--color-surface)] border-2 border-[var(--color-surface-raised)] flex items-center justify-center text-[10px] font-semibold text-[var(--color-text-muted)] font-ibm shrink-0">
+                          {o.name[0]?.toUpperCase() || '?'}
                         </span>
                       ))}
+                      {owners.length > 4 && (
+                        <span className="size-6 rounded-full bg-[var(--color-canvas)] border-2 border-[var(--color-surface-raised)] flex items-center justify-center text-[9px] font-medium text-[var(--color-text-faint)] shrink-0">+{owners.length - 4}</span>
+                      )}
                     </div>
-                  )}
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
+                    <span className="text-xs text-[var(--color-text-faint)] truncate">{owners.map(o => o.name).join(', ')}</span>
+                  </div>
+                )}
+
+                {/* ── Notes ── */}
+                {p.notes && (
+                  <p className="text-xs text-[var(--color-text-faint)] leading-relaxed line-clamp-2" title={p.notes}>{p.notes}</p>
+                )}
+
+                {/* ── Footer: assignment + edit ── */}
+                <div className="mt-auto pt-3 border-t border-[var(--color-border-soft)] flex items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    {canUpdate ? (
+                      <InlineMultiPersonPicker
+                        primaryId={p.owner_id || ''}
+                        primaryName={p.owner || ''}
+                        selectedIds={p.extra_owner_ids || []}
+                        selectedNames={p.extra_owners || []}
+                        profiles={profileOptions}
+                        onChange={(ids, names) => updateExtraOwners(p.id, ids, names)}
+                        placeholder="มอบหมาย"
+                      />
+                    ) : (
+                      <span className="text-xs text-[var(--color-text-faint)]">{p.owner || 'ไม่มีผู้รับผิดชอบ'}</span>
+                    )}
+                  </div>
                   {canUpdate && (
-                    <button onClick={() => startEdit(p)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] rounded-xl transition-[transform,colors] active:scale-[0.96]">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                    </button>
-                  )}
-                  {canDelete && (
-                    <button onClick={() => openDeleteConfirm(p.id)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] rounded-xl transition-[transform,colors] active:scale-[0.96]">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                    <button onClick={() => startEdit(p)} className={btnSecondary + ' shrink-0'}>
+                      <IconPencil />แก้ไข
                     </button>
                   )}
                 </div>
+
+                {/* ── Inline status change (manage role) ── */}
+                {canUpdate && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-[var(--color-text-faint)] shrink-0">เปลี่ยนสถานะ:</span>
+                    <StatusSelect value={p.status ?? 'กำลังพัฒนา'} options={STATUS_OPTIONS} styleMap={statusStyle}
+                      onChange={v => updateStatus(p.id, v)} />
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
-          {visibleCount < filtered.length && (
-            <div className="p-4 text-center">
-              <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-[var(--color-accent)] font-medium hover:text-[var(--color-accent-hover)] transition-[transform,colors] active:scale-[0.96]">
-                ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
-              </button>
-            </div>
-          )}
+            )
+          })}
         </div>
-      </div>
+      )}
+
+      {/* ── Pagination ──────────────────────────────────────────── */}
+      {visibleCount < filtered.length && (
+        <div className="text-center">
+          <button onClick={() => setVisibleCount(v => v + 10)}
+            className="text-sm text-[var(--color-accent)] font-medium hover:text-[var(--color-accent-hover)] px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-soft)] transition-colors">
+            ดูเพิ่มเติม ({filtered.length - visibleCount} สินค้า)
+          </button>
+        </div>
+      )}
 
       {/* Add / Edit Modal */}
       <Modal
@@ -702,7 +609,7 @@ export default function Products() {
         </div>
 
         {/* ── คุณสมบัติสินค้า ──────────────────────────────── */}
-        <div className="mt-5 border border-[var(--color-accent-ring)] rounded-xl bg-[var(--color-accent-soft)]/40 px-4 pt-4 pb-3">
+        <div className="mt-5 border border-[var(--color-accent-ring)] rounded-[var(--radius-md)] bg-[var(--color-accent-soft)]/40 px-4 pt-4 pb-3">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-semibold text-[var(--color-accent)]">✦ คุณสมบัติสินค้า</p>
             <span className="text-[10px] text-[var(--color-accent)]/60">อธิบายจุดเด่นให้ลูกค้าทราบ</span>
@@ -716,14 +623,14 @@ export default function Products() {
                     value={f.label}
                     onChange={e => setFormFeatures(prev => prev.map((x, j) => j === i ? { ...x, label: e.target.value } : x))}
                     placeholder="หัวข้อ"
-                    className="border border-[var(--color-border)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] flex-1 min-w-0 placeholder:text-[var(--color-text-faint)]"
+                    className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] flex-1 min-w-0 placeholder:text-[var(--color-text-faint)]"
                   />
                   <span className="text-[var(--color-border)] text-xs shrink-0">:</span>
                   <input
                     value={f.value}
                     onChange={e => setFormFeatures(prev => prev.map((x, j) => j === i ? { ...x, value: e.target.value } : x))}
                     placeholder="ค่า"
-                    className="border border-[var(--color-border)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] w-24 shrink-0 placeholder:text-[var(--color-text-faint)]"
+                    className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] w-24 shrink-0 placeholder:text-[var(--color-text-faint)]"
                   />
                   <button
                     type="button"
@@ -752,7 +659,7 @@ export default function Products() {
                   setFormFeatLabel(''); setFormFeatValue('')
                 }
               }}
-              className="border border-dashed border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] flex-1 placeholder:text-[var(--color-accent)]/40"
+              className="border border-dashed border-[var(--color-accent-ring)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] flex-1 placeholder:text-[var(--color-accent)]/40"
             />
             <span className="text-[var(--color-border)] text-xs shrink-0">:</span>
             <input
@@ -766,7 +673,7 @@ export default function Products() {
                   setFormFeatLabel(''); setFormFeatValue('')
                 }
               }}
-              className="border border-dashed border-[var(--color-accent-ring)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] w-28 shrink-0 placeholder:text-[var(--color-accent)]/40"
+              className="border border-dashed border-[var(--color-accent-ring)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] w-28 shrink-0 placeholder:text-[var(--color-accent)]/40"
             />
             <button
               type="button"
@@ -776,22 +683,22 @@ export default function Products() {
                 setFormFeatLabel(''); setFormFeatValue('')
               }}
               disabled={!formFeatLabel.trim()}
-              className="shrink-0 text-xs font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-accent-hover)] disabled:opacity-30 transition-[transform,colors] active:scale-[0.96]"
+              className="shrink-0 text-xs font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-hover)] disabled:opacity-30 transition-[transform,colors] active:scale-[0.96]"
             >
               + เพิ่ม
             </button>
           </div>
         </div>
 
-        {error && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger)]/20 rounded-xl px-3.5 py-2.5 mt-4">{error}</p>}
+        {error && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger)]/20 rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{error}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={save}
             disabled={saving || (!editingId && (!form.product_id || !form.name)) || (!!editingId && !form.name)}
-            className="flex-1 bg-[var(--color-accent)] text-[var(--color-accent-text)] py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-[transform,colors] active:scale-[0.96]">
+            className="flex-1 bg-[var(--color-accent)] text-[var(--color-accent-text)] py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-[transform,colors] active:scale-[0.96]">
             {saving ? 'กำลังบันทึก...' : editingId ? 'บันทึกการแก้ไข' : 'บันทึก'}
           </button>
           <button onClick={() => { setShowForm(false); resetForm() }}
-            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-[transform,colors] active:scale-[0.96]">
+            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-[transform,colors] active:scale-[0.96]">
             ยกเลิก
           </button>
         </div>
@@ -810,7 +717,7 @@ export default function Products() {
             {loadingCascade ? (
               <span className="block mt-2 text-xs text-[var(--color-text-faint)]">กำลังตรวจสอบข้อมูลที่เกี่ยวข้อง…</span>
             ) : cascadeCounts && (cascadeCounts.contents > 0 || cascadeCounts.ads > 0 || cascadeCounts.sales > 0) ? (
-              <span className="block mt-3 p-3 bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-xl text-xs text-[var(--color-danger)] space-y-1">
+              <span className="block mt-3 p-3 bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-[var(--radius-md)] text-xs text-[var(--color-danger)] space-y-1">
                 <span className="block font-semibold">⚠️ ข้อมูลต่อไปนี้จะถูกลบพร้อมกัน:</span>
                 {cascadeCounts.contents > 0 && <span className="block">• Content {cascadeCounts.contents} ชิ้น</span>}
                 {cascadeCounts.ads > 0      && <span className="block">• Ads {cascadeCounts.ads} แคมเปญ</span>}

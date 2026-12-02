@@ -264,14 +264,14 @@ export default function ContentAssets({
                   setUrlInput('')
                   setUrlLabel('')
                 }}
-                className="text-xs font-medium text-[var(--color-text-muted)] bg-[var(--color-surface)] hover:bg-[var(--color-border)] px-3 py-1.5 rounded-lg transition-colors"
+                className="text-xs font-medium text-[var(--color-text-muted)] bg-[var(--color-surface)] hover:bg-[var(--color-border)] px-3 py-1.5 rounded-[var(--radius-md)] transition-colors"
               >
                 🔗 เพิ่มลิงก์
               </button>
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="text-xs font-medium text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40"
+                className="text-xs font-medium text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] px-3 py-1.5 rounded-[var(--radius-md)] transition-colors disabled:opacity-40"
               >
                 📎 อัปโหลด
               </button>
@@ -289,7 +289,7 @@ export default function ContentAssets({
 
         {/* URL form */}
         {isUrlOpen && (
-          <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl p-3 space-y-2">
+          <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[var(--radius-md)] p-3 space-y-2">
             <div className="flex gap-2">
               <input
                 autoFocus
@@ -297,19 +297,19 @@ export default function ContentAssets({
                 onChange={e => setUrlInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addUrl(category)}
                 placeholder="วาง URL: https://drive.google.com/ หรือ https://..."
-                className="flex-1 border border-[var(--color-border)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
+                className="flex-1 border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
               />
               <input
                 value={urlLabel}
                 onChange={e => setUrlLabel(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addUrl(category)}
                 placeholder="ชื่อ (ถ้ามี)"
-                className="w-32 border border-[var(--color-border)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
+                className="w-32 border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
               />
               <button
                 onClick={() => addUrl(category)}
                 disabled={!urlInput.trim() || addingUrl}
-                className="bg-[var(--color-accent)] text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-[var(--color-accent-soft)] disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="bg-[var(--color-accent)] text-white text-xs font-semibold px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-hover)] disabled:opacity-40 transition-colors whitespace-nowrap"
               >
                 {addingUrl ? '...' : '+ เพิ่ม'}
               </button>
@@ -326,7 +326,7 @@ export default function ContentAssets({
             onDragLeave={() => setDraggingPanel(null)}
             onDrop={makeDropHandler(category)}
             onClick={() => fileRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-3 text-center cursor-pointer transition-all ${
+            className={`border-2 border-dashed rounded-[var(--radius-md)] p-3 text-center cursor-pointer transition-all ${
               isDragging
                 ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
                 : panelAssets.length === 0
@@ -417,7 +417,7 @@ export default function ContentAssets({
     <div className="space-y-5">
 
       {/* ══ งานคำสั่ง ══════════════════════════════════════════════ */}
-      <div className="bg-[var(--color-warning-soft)]/60 border border-[var(--color-warning-soft)] rounded-2xl p-4">
+      <div className="bg-[var(--color-warning-soft)]/60 border border-[var(--color-warning-soft)] rounded-[var(--radius-lg)] p-4">
         <CategoryPanel
           category="work_order"
           title="งานคำสั่ง"
@@ -429,7 +429,7 @@ export default function ContentAssets({
       </div>
 
       {/* ══ ชิ้นงาน ════════════════════════════════════════════════ */}
-      <div className="bg-[var(--color-accent-soft)]/40 border border-[var(--color-accent-soft)] rounded-2xl p-4">
+      <div className="bg-[var(--color-accent-soft)]/40 border border-[var(--color-accent-soft)] rounded-[var(--radius-lg)] p-4">
         <CategoryPanel
           category="deliverable"
           title="ชิ้นงาน"
@@ -454,7 +454,7 @@ export default function ContentAssets({
             <img
               src={lightboxUrl}
               alt="preview"
-              className="w-full h-full object-contain rounded-xl"
+              className="w-full h-full object-contain rounded-[var(--radius-md)]"
               onClick={e => e.stopPropagation()}
             />
           </div>
@@ -500,7 +500,7 @@ function ImageCard({ asset, canDelete, canWrite, onLightbox, onDelete, editingId
   const isEditing = editingId === asset.id
 
   return (
-    <div className="group relative bg-[var(--color-surface)] rounded-xl overflow-hidden border border-[var(--color-border)]">
+    <div className="group relative bg-[var(--color-surface)] rounded-[var(--radius-md)] overflow-hidden border border-[var(--color-border)]">
       <button onClick={onLightbox} className="block w-full">
         {!imgErr ? (
           <img
@@ -547,7 +547,7 @@ function VideoCard({ asset, canDelete, canWrite, onDelete, editingId, editLabel,
   const isEditing = editingId === asset.id
 
   return (
-    <div className="group bg-[var(--color-text)] rounded-xl overflow-hidden border border-[var(--color-text)] relative">
+    <div className="group bg-[var(--color-text)] rounded-[var(--radius-md)] overflow-hidden border border-[var(--color-text)] relative">
       <video
         src={asset.url}
         controls
@@ -585,7 +585,7 @@ function LinkRow({ asset, canDelete, canWrite, onDelete, editingId, editLabel, o
   const isFile = asset.asset_type === 'file'
 
   return (
-    <div className="group flex items-center gap-2.5 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl px-3 py-2.5 hover:border-[var(--color-border)] transition-colors">
+    <div className="group flex items-center gap-2.5 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2.5 hover:border-[var(--color-border)] transition-colors">
       <div className="shrink-0 w-6 h-6 flex items-center justify-center">
         {isFile
           ? <span className="text-sm">📄</span>

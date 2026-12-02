@@ -7,6 +7,7 @@ import { showToast } from './Toast'
 import EmailSettings from './EmailSettings'
 import Modal, { Field, ConfirmModal } from './Modal'
 import { btnPrimary, btnSecondary, btnDanger, tableWrapCls, sectionLabelCls, inputCls, selectCls } from '@/lib/cx'
+import { todayStr } from '@/lib/utils'
 import { IconPlus, IconTrash, IconPencil, IconDownload, IconMail, IconSend, IconClock, IconToggle, IconBarChart2 } from '@/lib/icons'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -103,13 +104,13 @@ function formatNextRun(iso: string | null) {
 
 // ─── Live Preview Panel ───────────────────────────────────────────────────────
 function LivePreview({ data, loading }: { data: LiveReportData | null; loading: boolean }) {
-  const TODAY = new Date().toISOString().split('T')[0]
+  const TODAY = todayStr()
 
   if (loading) {
     return (
       <div className="space-y-3">
         {[1, 2, 3].map(i => (
-          <div key={i} className="h-20 bg-[var(--color-surface)] rounded-2xl animate-pulse" />
+          <div key={i} className="h-20 bg-[var(--color-surface)] rounded-[var(--radius-lg)] animate-pulse" />
         ))}
       </div>
     )
@@ -129,7 +130,7 @@ function LivePreview({ data, loading }: { data: LiveReportData | null; loading: 
           { label: 'Leads รวม',    value: fmt(data.totalLeads),          sub: `จาก ${data.ads.length} campaigns`, color: 'text-[var(--color-warning)]' },
           { label: 'Content โพสต์',value: String(data.postedContents),   sub: `ทั้งหมด ${data.contents.length} ชิ้น`, color: 'text-[var(--color-info)]' },
         ].map(k => (
-          <div key={k.label} className="bg-[var(--color-canvas)] rounded-2xl p-4 border border-[var(--color-border-soft)]">
+          <div key={k.label} className="bg-[var(--color-canvas)] rounded-[var(--radius-lg)] p-4 border border-[var(--color-border-soft)]">
             <p className="text-[11px] font-medium text-[var(--color-text-muted)] mb-1">{k.label}</p>
             <p className={`text-xl font-bold ${k.color}`}>{k.value}</p>
             <p className="text-[11px] text-[var(--color-text-faint)] mt-1">{k.sub}</p>
@@ -139,7 +140,7 @@ function LivePreview({ data, loading }: { data: LiveReportData | null; loading: 
 
       {/* Overdue alert */}
       {data.overdueContents > 0 && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 flex items-center gap-3">
           <span className="text-[var(--color-danger)] text-lg">⚠️</span>
           <div>
             <p className="text-sm font-semibold text-[var(--color-danger)]">Content เลยกำหนด {data.overdueContents} ชิ้น</p>
@@ -296,7 +297,7 @@ function ScheduleForm({
   return (
     <div className="space-y-5">
       {error && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-xl px-4 py-3 text-sm text-[var(--color-danger)]">{error}</div>
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-4 py-3 text-sm text-[var(--color-danger)]">{error}</div>
       )}
 
       <Field label="ชื่อ Report" required>
@@ -334,7 +335,7 @@ function ScheduleForm({
               key={f.key}
               type="button"
               onClick={() => setForm(ff => ({ ...ff, frequency: f.key as typeof form.frequency }))}
-              className={`flex-1 py-2 text-xs font-medium rounded-xl border transition-colors ${
+              className={`flex-1 py-2 text-xs font-medium rounded-[var(--radius-md)] border transition-colors ${
                 form.frequency === f.key
                   ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
                   : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:bg-[var(--color-canvas)]'
@@ -380,7 +381,7 @@ function ScheduleForm({
           {(['pdf', 'csv', 'both'] as const).map(fmt => (
             <button key={fmt} type="button"
               onClick={() => setForm(f => ({ ...f, format: fmt as 'pdf' | 'csv' | 'both' }))}
-              className={`flex-1 py-2 text-xs font-medium rounded-xl border transition-colors ${
+              className={`flex-1 py-2 text-xs font-medium rounded-[var(--radius-md)] border transition-colors ${
                 (form.format as string) === fmt
                   ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
                   : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:bg-[var(--color-canvas)]'
@@ -399,7 +400,7 @@ function ScheduleForm({
             <label key={s.key} className="flex items-center gap-2 cursor-pointer select-none">
               <input type="checkbox" checked={form.sections.includes(s.key)}
                 onChange={() => toggleSection(s.key)}
-                className="w-4 h-4 rounded accent-indigo-600" />
+                className="w-4 h-4 rounded accent-[var(--color-accent)]" />
               <span className="text-sm text-[var(--color-text)]">{s.label}</span>
             </label>
           ))}
@@ -413,7 +414,7 @@ function ScheduleForm({
             {products.map(p => (
               <button key={p.product_id} type="button"
                 onClick={() => toggleProduct(p.product_id)}
-                className={`text-xs px-2.5 py-1 rounded-lg border font-medium transition-colors ${
+                className={`text-xs px-2.5 py-1 rounded-[var(--radius-md)] border font-medium transition-colors ${
                   form.product_filter.includes(p.product_id)
                     ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
                     : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:bg-[var(--color-canvas)]'
@@ -484,8 +485,8 @@ export default function Report() {
 
   const loadLiveData = useCallback(async (days = 30, productFilter: string[] | null = null) => {
     setLoadingLive(true)
-    const since = new Date(Date.now() - days * 86400000).toISOString().split('T')[0]
-    const TODAY = new Date().toISOString().split('T')[0]
+    const since = new Date(Date.now() - days * 86400000).toLocaleDateString('sv-SE')
+    const TODAY = todayStr()
 
     const [pRes, sRes, aRes, cRes] = await Promise.all([
       supabase.from('products').select('product_id, name, brand, status, owner').order('name'),
@@ -727,7 +728,7 @@ export default function Report() {
     const url  = URL.createObjectURL(blob)
     const a    = document.createElement('a')
     a.href = url
-    a.download = `nexo-report-${new Date().toISOString().split('T')[0]}.csv`
+    a.download = `nexo-report-${todayStr()}.csv`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -789,7 +790,7 @@ export default function Report() {
       <>
       {/* ── On-demand Export Panel ── */}
       {showExportPanel && (
-        <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border)] shadow-sm p-5 space-y-4">
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border)] shadow-sm p-5 space-y-4">
           <p className={sectionLabelCls}>Export ทันที / ส่ง Email</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Sections */}
@@ -803,7 +804,7 @@ export default function Report() {
                       onChange={() => setExportSections(prev =>
                         prev.includes(s.key) ? prev.filter(k => k !== s.key) : [...prev, s.key]
                       )}
-                      className="w-3.5 h-3.5 rounded accent-indigo-600" />
+                      className="w-3.5 h-3.5 rounded accent-[var(--color-accent)]" />
                     <span className="text-xs text-[var(--color-text)]">{s.label}</span>
                   </label>
                 ))}
@@ -817,7 +818,7 @@ export default function Report() {
                   {(['pdf', 'csv', 'both'] as const).map(f => (
                     <button key={f} type="button"
                       onClick={() => setExportFormat(f)}
-                      className={`flex-1 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                      className={`flex-1 py-1.5 text-xs font-medium rounded-[var(--radius-md)] border transition-colors ${
                         exportFormat === f ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]' : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:bg-[var(--color-canvas)]'
                       }`}>
                       {f === 'pdf' ? 'Email HTML' : f === 'csv' ? 'CSV' : 'ทั้งคู่'}
@@ -859,7 +860,7 @@ export default function Report() {
       )}
 
       {/* ── Live Preview ── */}
-      <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border)] shadow-sm p-5">
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border)] shadow-sm p-5">
         <div className="flex items-center justify-between mb-4">
           <p className={sectionLabelCls}>ตัวอย่าง Report ล่าสุด ({exportDays} วันย้อนหลัง)</p>
           <button onClick={() => loadLiveData(exportDays)}
@@ -880,7 +881,7 @@ export default function Report() {
           <div className="flex gap-1">
             {['all', 'active', 'inactive'].map(f => (
               <button key={f} onClick={() => setFilterSection(f)}
-                className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors ${
+                className={`px-3 py-1 text-xs font-medium rounded-[var(--radius-md)] border transition-colors ${
                   filterSection === f ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]' : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:bg-[var(--color-canvas)]'
                 }`}>
                 {f === 'all' ? 'ทั้งหมด' : f === 'active' ? 'เปิดอยู่' : 'ปิด'}
@@ -891,11 +892,11 @@ export default function Report() {
 
         {loading ? (
           <div className="space-y-2">
-            {[1, 2].map(i => <div key={i} className="h-24 bg-[var(--color-surface)] rounded-2xl animate-pulse" />)}
+            {[1, 2].map(i => <div key={i} className="h-24 bg-[var(--color-surface)] rounded-[var(--radius-lg)] animate-pulse" />)}
           </div>
         ) : filteredSchedules.length === 0 ? (
-          <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-10 text-center">
-            <div className="w-12 h-12 bg-[var(--color-accent-soft)] rounded-2xl flex items-center justify-center mx-auto mb-3">
+          <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-10 text-center">
+            <div className="w-12 h-12 bg-[var(--color-accent-soft)] rounded-[var(--radius-lg)] flex items-center justify-center mx-auto mb-3">
               <IconClock />
             </div>
             <p className="text-sm font-medium text-[var(--color-text)]">ยังไม่มี Schedule</p>
@@ -911,7 +912,7 @@ export default function Report() {
           <div className="space-y-2">
             {filteredSchedules.map(s => (
               <div key={s.id}
-                className={`bg-[var(--color-surface-raised)] rounded-2xl border shadow-sm p-4 transition-all ${s.is_active ? 'border-[var(--color-border)]' : 'border-[var(--color-border-soft)] opacity-60'}`}>
+                className={`bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border shadow-sm p-4 transition-all ${s.is_active ? 'border-[var(--color-border)]' : 'border-[var(--color-border-soft)] opacity-60'}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
@@ -964,7 +965,7 @@ export default function Report() {
                       <>
                         {/* Toggle active */}
                         <button onClick={() => toggleActive(s)} title={s.is_active ? 'ปิด Schedule' : 'เปิด Schedule'}
-                          className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-[var(--color-canvas)] transition-colors">
+                          className="flex items-center gap-1.5 px-2 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-canvas)] transition-colors">
                           <IconToggle on={s.is_active} />
                         </button>
                         <button onClick={() => openEdit(s)} title="แก้ไข" className={btnSecondary}>

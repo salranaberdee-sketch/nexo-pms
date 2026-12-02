@@ -8,7 +8,8 @@ import { useSettings } from '@/lib/app-settings'
 import ProfilePicker from './ProfilePicker'
 import CustomerPicker, { type CustomerOption } from './CustomerPicker'
 import SearchInput from './SearchInput'
-import { TableSkeleton, EmptyState, todayStr } from './TableState'
+import { TableSkeleton, EmptyState } from './TableState'
+import { todayStr } from '@/lib/utils'
 import StatusSelect from './StatusSelect'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
@@ -105,7 +106,7 @@ function OrderForm({
         </Field>
       </div>
       {customer?.allergies && (
-        <div className="col-span-2 flex items-center gap-2 bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5">
+        <div className="col-span-2 flex items-center gap-2 bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5">
           <span className="text-[var(--color-danger)] text-base shrink-0">⚠</span>
           <p className="text-xs text-[var(--color-danger)] font-medium">แพ้: {customer.allergies}</p>
           {customer.chronic_diseases && (
@@ -618,7 +619,7 @@ export default function Orders() {
       {activeTab === 'list' && (<>
 
         {loadError && (
-          <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+          <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
             <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
             <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
           </div>
@@ -632,7 +633,7 @@ export default function Orders() {
             { label: 'รับเงินแล้ว',    value: `฿${paidThisMonth.toLocaleString()}`,  meta: 'เดือนนี้ · ชำระแล้ว',           color: 'bg-[var(--color-info)]' },
             { label: 'รอรับเงิน',      value: `฿${pendingAmount.toLocaleString()}`,   meta: `${(countByStatus.pending||0)+(countByStatus.partial||0)} orders`, color: 'bg-[var(--color-warning)]' },
           ].map(({ label, value, meta, color }) => (
-            <div key={label} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
+            <div key={label} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
               <div className={`absolute top-0 left-0 right-0 h-0.5 ${color}`} />
               <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">{label}</p>
               <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{value}</p>
@@ -645,13 +646,13 @@ export default function Orders() {
         <div className="flex gap-2 flex-wrap items-center">
           <button onClick={() => setFilterPayStatus('all')}
             className={filterPayStatus === 'all'
-              ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
-              : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] transition-colors'}>
+              ? 'px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
+              : 'px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] transition-colors'}>
             ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{orders.length}</span>
           </button>
           {PAYMENT_STATUSES.map(s => (
             <button key={s} onClick={() => setFilterPayStatus(filterPayStatus === s ? 'all' : s)}
-              className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
+              className={`px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border transition-colors ${
                 filterPayStatus === s
                   ? (orderPaymentStatusStyle[s] || '') + ' border-current/20'
                   : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)]'
@@ -661,24 +662,25 @@ export default function Orders() {
           ))}
         </div>
 
-        {/* ── Filters row ── */}
-        <div className="flex gap-2 flex-wrap items-center">
-          <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาบริการ, สินค้า, เจ้าหน้าที่, ใบเสร็จ..." />
-          <select value={filterProduct} onChange={e => setFilterProduct(e.target.value)}
-            className="border border-[var(--color-border)] rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]">
-            <option value="all">ทุกสินค้า</option>
-            {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
-          </select>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">จาก</span>
+        {/* ── Toolbar: search + filters ── */}
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] px-4 py-3 flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
+            <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาบริการ, สินค้า, เจ้าหน้าที่, ใบเสร็จ..." />
+            <select value={filterProduct} onChange={e => setFilterProduct(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]">
+              <option value="all">ทุกสินค้า</option>
+              {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
+            </select>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
             <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)}
-              className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]" />
-            <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            <span className="text-xs text-[var(--color-text-faint)]">–</span>
             <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)}
-              className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]" />
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
             {(filterDateFrom || filterDateTo) && (
               <button onClick={() => { setFilterDateFrom(''); setFilterDateTo('') }}
-                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] transition-colors px-1.5 py-1 rounded-lg hover:bg-[var(--color-danger-soft)]">✕</button>
+                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] transition-colors px-2 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--color-danger-soft)]">ล้างวันที่ ✕</button>
             )}
           </div>
         </div>
@@ -686,7 +688,6 @@ export default function Orders() {
         {/* ── Desktop table ── */}
         <div className={tableWrapCls}>
           <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between">
-            <span className="text-sm text-[var(--color-text-faint)] tabular-nums">{filtered.length} รายการ</span>
             <span className="text-sm font-semibold text-[var(--color-text)]">
               รวม ฿{filtered.reduce((s, o) => s + Number(o.total_amount ?? 0), 0).toLocaleString()}
             </span>
@@ -927,13 +928,13 @@ export default function Orders() {
             profileOptions={profileOptions} servicePresets={servicePresets}
             customer={addCustomer} setCustomer={setAddCustomer}
           />
-          {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+          {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{addError}</p>}
           <div className="flex gap-2 mt-6">
             <button onClick={saveAdd} disabled={saving}
-              className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+              className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-colors">
               {saving ? 'กำลังบันทึก...' : 'บันทึก Order'}
             </button>
-            <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
+            <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
           </div>
         </Modal>
 
@@ -944,13 +945,13 @@ export default function Orders() {
             profileOptions={profileOptions} servicePresets={servicePresets}
             customer={editCustomer} setCustomer={setEditCustomer}
           />
-          {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+          {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{editError}</p>}
           <div className="flex gap-2 mt-6">
             <button onClick={saveEdit} disabled={savingEdit}
-              className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+              className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-colors">
               {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
             </button>
-            <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
+            <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
           </div>
         </Modal>
 

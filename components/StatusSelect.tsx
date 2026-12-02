@@ -35,7 +35,7 @@ export default function StatusSelect({
       <select
         value={value}
         onChange={e => onChange(e.target.value)}
-        className={`cursor-pointer appearance-none rounded-lg text-xs font-medium pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] border border-current/20 ${cls}`}
+        className={`cursor-pointer appearance-none rounded-[var(--radius-md)] text-xs font-medium pl-2 pr-6 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] border border-current/20 ${cls}`}
       >
         {options.map(s => (
           <option key={s} value={s} className="bg-[var(--color-surface-raised)] text-[var(--color-text)]">{displayLabel(s)}</option>

@@ -55,7 +55,7 @@ export default function InstallPrompt() {
           role="alert"
           aria-live="polite"
           className="fixed bottom-20 right-4 z-[60] flex items-center gap-3
-                     px-4 py-3 text-white text-sm rounded-xl shadow-[var(--shadow-lg)]
+                     px-4 py-3 text-white text-sm rounded-[var(--radius-md)] shadow-[var(--shadow-lg)]
                      animate-in slide-in-from-right-4 fade-in duration-300"
           style={{ background: "var(--color-accent)", maxWidth: "18rem" }}
         >
@@ -64,7 +64,7 @@ export default function InstallPrompt() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={applyUpdate}
-              className="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg
+              className="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-[var(--radius-md)]
                          font-semibold text-xs transition-[transform,background-color] active:scale-[0.96]"
             >
               รีเฟรช
@@ -100,9 +100,9 @@ export default function InstallPrompt() {
 
           {/* LINE IAB */}
           {platform === "line" && (
-            <div className="bg-[#06C755]/10 border border-[#06C755]/40 rounded-2xl shadow-[var(--shadow-lg)] p-4
+            <div className="bg-[#06C755]/10 border border-[#06C755]/40 rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] p-4
                             flex gap-3 items-start backdrop-blur">
-              <img src="/icon-192x192.png" alt="Nexo" className="w-12 h-12 rounded-xl shrink-0" />
+              <img src="/icon-192x192.png" alt="Nexo" className="w-12 h-12 rounded-[var(--radius-md)] shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-white leading-tight">
                   เปิดใน Browser เพื่อใช้ App
@@ -114,7 +114,7 @@ export default function InstallPrompt() {
                 <button
                   onClick={openInExternalBrowser}
                   className="mt-2.5 flex items-center gap-1.5 text-xs font-semibold
-                             bg-[#06C755] hover:bg-[#05b34b] text-white px-3 py-1.5 rounded-lg transition-[transform,background-color] active:scale-[0.96]"
+                             bg-[#06C755] hover:bg-[#05b34b] text-white px-3 py-1.5 rounded-[var(--radius-md)] transition-[transform,background-color] active:scale-[0.96]"
                 >
                   <ExternalLink size={13} />
                   เปิดใน Browser
@@ -133,9 +133,9 @@ export default function InstallPrompt() {
 
           {/* iOS Safari */}
           {platform === "ios" && (
-            <div className="rounded-2xl shadow-[var(--shadow-lg)] p-4 flex gap-3 items-start border"
+            <div className="rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] p-4 flex gap-3 items-start border"
               style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}>
-              <img src="/icon-192x192.png" alt="Nexo" className="w-12 h-12 rounded-xl shrink-0" />
+              <img src="/icon-192x192.png" alt="Nexo" className="w-12 h-12 rounded-[var(--radius-md)] shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold leading-tight" style={{ color: "var(--color-text)" }}>
                   ติดตั้ง Nexo PMS
@@ -162,9 +162,9 @@ export default function InstallPrompt() {
 
           {/* Android / Desktop Chrome/Edge — native prompt available */}
           {(platform === "android" || platform === "desktop") && canInstall && (
-            <div className="rounded-2xl shadow-[var(--shadow-lg)] p-4 flex gap-3 items-start border"
+            <div className="rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] p-4 flex gap-3 items-start border"
               style={{ background: "var(--color-surface-raised)", borderColor: "var(--color-border)" }}>
-              <img src="/icon-192x192.png" alt="Nexo" className="w-12 h-12 rounded-xl shrink-0" />
+              <img src="/icon-192x192.png" alt="Nexo" className="w-12 h-12 rounded-[var(--radius-md)] shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold leading-tight" style={{ color: "var(--color-text)" }}>
                   ติดตั้ง Nexo PMS
@@ -177,7 +177,7 @@ export default function InstallPrompt() {
                 <button
                   onClick={promptInstall}
                   className="mt-2 flex items-center gap-1.5 text-xs font-medium
-                             text-white px-3 py-1.5 rounded-lg transition-[transform,background-color] active:scale-[0.96]"
+                             text-white px-3 py-1.5 rounded-[var(--radius-md)] transition-[transform,background-color] active:scale-[0.96]"
                   style={{ background: "var(--color-info)" }}
                 >
                   <Download size={13} />

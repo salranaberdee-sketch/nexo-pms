@@ -7,7 +7,8 @@ import { useCan, useProfile } from '@/lib/profile-context'
 import ProfilePicker from './ProfilePicker'
 import MultiPersonPicker from './MultiPersonPicker'
 import SearchInput from './SearchInput'
-import { TableSkeleton, EmptyState, todayStr } from './TableState'
+import { TableSkeleton, EmptyState } from './TableState'
+import { todayStr } from '@/lib/utils'
 import StatusSelect from './StatusSelect'
 import InlinePersonPicker, { type ProfileOption } from './InlinePersonPicker'
 import InlineMultiPersonPicker from './InlineMultiPersonPicker'
@@ -256,7 +257,7 @@ export default function Contents() {
       format_size:     addForm.format_size || null,
       assigned_to:     addForm.assigned_to || null,
       assigned_to_id:  addForm.assigned_to_id || null,
-      assigned_date:   addForm.assigned_to_id ? new Date().toISOString().split('T')[0] : null,
+      assigned_date:   addForm.assigned_to_id ? todayStr() : null,
       extra_assignee_ids: addForm.extra_assignee_ids,
       extra_assignees:    addForm.extra_assignees,
       producer:        addForm.producer || null,
@@ -353,7 +354,7 @@ export default function Contents() {
       deadline:       editForm.deadline || null,
       assigned_to:    editForm.assigned_to || null,
       assigned_to_id: editForm.assigned_to_id || null,
-      assigned_date:  assigneeChanged && editForm.assigned_to_id ? new Date().toISOString().split('T')[0] : editingRow.assigned_date,
+      assigned_date:  assigneeChanged && editForm.assigned_to_id ? todayStr() : editingRow.assigned_date,
       extra_assignee_ids: editForm.extra_assignee_ids,
       extra_assignees:    editForm.extra_assignees,
       producer:       editForm.producer || null,
@@ -424,7 +425,7 @@ export default function Contents() {
     const { error: updErr } = await supabase.from('contents').update({
       assigned_to_id: assigned_to_id || null,
       assigned_to,
-      assigned_date: assigned_to_id ? new Date().toISOString().split('T')[0] : null,
+      assigned_date: assigned_to_id ? todayStr() : null,
     }).eq('id', id)
     if (updErr) {
       showToast(updErr.message, 'error')
@@ -450,7 +451,7 @@ export default function Contents() {
 
   // ── Inline approve — only callable by the content's approver or extra_approvers ──
   async function approveContent(c: any) {
-    const today = new Date().toISOString().split('T')[0]
+    const today = todayStr()
     const { error } = await supabase.from('contents').update({
       status: 'อนุมัติแล้ว',
       approved_at: today,
@@ -563,7 +564,7 @@ export default function Contents() {
       {activeTab === 'list' && (<>
 
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
           <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
@@ -573,13 +574,13 @@ export default function Contents() {
       <div className="flex gap-2 flex-wrap">
         <button onClick={() => setFilterStatus('all')}
           className={filterStatus === 'all'
-            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
-            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] transition-colors'}>
+            ? 'px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
+            : 'px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] transition-colors'}>
           ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{contents.length}</span>
         </button>
         {STATUSES.map(s => (
           <button key={s} onClick={() => setFilterStatus(filterStatus === s ? 'all' : s)}
-            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors
+            className={`px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border transition-colors
               ${filterStatus === s
                 ? (statusStyle[s] || '') + ' border-current/20'
                 : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
@@ -588,39 +589,38 @@ export default function Contents() {
         ))}
       </div>
 
-      {/* ── Search + filters ──────────────────────────────────── */}
-      <div className="flex gap-2 flex-wrap items-center">
-        <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาชื่อ, Hook, Product, ผู้รับผิดชอบ..." />
-        <select value={filterProduct} onChange={e => setFilterProduct(e.target.value)}
-          className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] max-w-full">
-          <option value="all">ทุก Product</option>
-          {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
-        </select>
-        <div className="flex items-center gap-1 flex-wrap">
-          <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">กำหนดส่ง จาก</span>
-          <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-            className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
-          <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
-          <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-            className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
+      {/* ── Toolbar: search + filters + count ────────────────── */}
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
+          <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาชื่อ, Hook, Product, ผู้รับผิดชอบ..." />
+          <select value={filterProduct} onChange={e => setFilterProduct(e.target.value)}
+            className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]">
+            <option value="all">ทุก Product</option>
+            {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
+          </select>
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            <span className="text-xs text-[var(--color-text-faint)]">–</span>
+            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+          </div>
+          {hasFilters && (
+            <button onClick={() => { setFilterProduct('all'); setFilterStatus('all'); setSearch(''); setDateFrom(''); setDateTo('') }}
+              className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-2 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--color-surface)] transition-colors">
+              ล้างตัวกรอง ✕
+            </button>
+          )}
         </div>
-        {hasFilters && (
-          <button onClick={() => { setFilterProduct('all'); setFilterStatus('all'); setSearch(''); setDateFrom(''); setDateTo('') }}
-            className="text-sm text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-xl hover:bg-[var(--color-surface)] transition-colors whitespace-nowrap border border-transparent hover:border-[var(--color-border)]">
-            ล้างตัวกรอง ✕
-          </button>
-        )}
+        <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filtered.length} / {contents.length} รายการ</span>
       </div>
 
       {/* ── Table ─────────────────────────────────────────────── */}
       <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between">
-          <span className="text-sm text-[var(--color-text-faint)] tabular-nums">{filtered.length} / {contents.length} รายการ</span>
-        </div>
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
+              <tr className="bg-[var(--color-canvas)]/50 border-b border-[var(--color-border-soft)]">
                 <th className={thCls}></th>
                 <th className={thCls}>#</th>
                 <th className={thCls}>Product</th>
@@ -666,7 +666,7 @@ export default function Contents() {
                       <td className="px-3 py-3.5 w-8">
                         <button onClick={() => handleExpandRow(c.id)}
                           title={isExpanded ? 'ซ่อนรายละเอียด' : 'ดูรายละเอียด / assets'}
-                          className={`w-7 h-7 flex items-center justify-center rounded-lg transition-all text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] ${isExpanded ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] rotate-180' : ''}`}>
+                          className={`w-7 h-7 flex items-center justify-center rounded-[var(--radius-md)] transition-all text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] ${isExpanded ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] rotate-180' : ''}`}>
                           <IconChevronDown />
                         </button>
                       </td>
@@ -681,11 +681,11 @@ export default function Contents() {
                       </td>
                       <td className={`${tdCls} max-w-[220px]`}>
                         <div className="flex items-center gap-1.5">
-                          {isNew && <span className="shrink-0 text-[10px] font-bold bg-[var(--color-accent-soft)] text-white px-1.5 py-0.5 rounded-full">ใหม่</span>}
+                          {isNew && <span className="shrink-0 text-[10px] font-bold bg-[var(--color-accent)] text-white px-1.5 py-0.5 rounded-full">ใหม่</span>}
                           <span className="font-semibold text-[var(--color-text)] truncate block" title={c.title}>{c.title}</span>
                         </div>
                         {c.objective && <span className="text-xs text-[var(--color-text-faint)] truncate block mt-0.5" title={c.objective}>{c.objective}</span>}
-                        {c.producer && <span className="text-xs text-[var(--color-info)] mt-0.5 block">ผู้ผลิต: {c.producer}</span>}
+                        {c.producer && <span className="text-xs text-[var(--color-text-muted)] mt-0.5 block">ผู้ผลิต: {c.producer}</span>}
                         {assetCount > 0 && (
                           <div className="flex items-center gap-1 mt-1 flex-wrap">
                             {workOrderCount > 0 && (
@@ -739,7 +739,7 @@ export default function Contents() {
                           {c.status === 'รออนุมัติ' && isApproverOf(c) && (
                             <button
                               onClick={() => approveContent(c)}
-                              className="text-[10px] font-semibold text-[var(--color-success)] bg-[var(--color-success-soft)] border border-[var(--color-success-soft)] hover:bg-[var(--color-success-soft)] px-2 py-1 rounded-lg transition-colors flex items-center gap-1 w-fit"
+                              className="text-[10px] font-semibold text-[var(--color-success)] bg-[var(--color-success-soft)] border border-[var(--color-success-soft)] hover:bg-[var(--color-success-soft)] px-2 py-1 rounded-[var(--radius-md)] transition-colors flex items-center gap-1 w-fit"
                             >
                               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
                                 <polyline points="20 6 9 17 4 12"/>
@@ -783,7 +783,7 @@ export default function Contents() {
                             )}
                           </div>
                         ) : c.scheduled_post_date ? (
-                          <span className="text-xs text-orange-500">
+                          <span className="text-xs text-[var(--color-warning)]">
                             ⏰ {new Date(c.scheduled_post_date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
                           </span>
                         ) : <span className="text-[var(--color-text-faint)] text-xs">—</span>}
@@ -878,13 +878,13 @@ export default function Contents() {
                 </div>
                 <div className="flex items-center gap-2">
                   {canUpdate && (
-                    <button onClick={() => openEdit(c)} className="flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-accent-text)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-accent-soft)] border border-[var(--color-border)] transition-colors">
+                    <button onClick={() => openEdit(c)} className="flex items-center gap-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-accent-text)] px-2.5 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-soft)] border border-[var(--color-border)] transition-colors">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       แก้ไข
                     </button>
                   )}
                   {canDelete && (
-                    <button onClick={() => setConfirmDelete(c.id)} className="flex items-center gap-1 text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--color-danger-soft)] border border-transparent transition-colors">
+                    <button onClick={() => setConfirmDelete(c.id)} className="flex items-center gap-1 text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2.5 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-danger-soft)] border border-transparent transition-colors">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                       ลบ
                     </button>
@@ -937,7 +937,7 @@ export default function Contents() {
                 onChange={e => setAddForm({ ...addForm, seq: e.target.value })} className={inputCls} />
               {suggestedSeq > 0 && addForm.seq === '' && (
                 <button type="button" onClick={() => setAddForm({ ...addForm, seq: String(suggestedSeq) })}
-                  className="shrink-0 text-xs text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] px-3 py-2 rounded-xl hover:bg-[var(--color-accent-soft)]">
+                  className="shrink-0 text-xs text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] px-3 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-soft)]">
                   ใช้ {suggestedSeq}
                 </button>
               )}
@@ -1061,14 +1061,14 @@ export default function Contents() {
             </Field>
           </div>
         </div>
-        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{addError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveAdd} disabled={saving || !addForm.product_id || !addForm.title}
-            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-colors">
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
           <button onClick={() => setShowAdd(false)}
-            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">
+            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">
             ยกเลิก
           </button>
         </div>
@@ -1237,14 +1237,14 @@ export default function Contents() {
             </Field>
           </div>
         </div>
-        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{editError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveEdit} disabled={savingEdit || !editForm.title || !editForm.product_id}
-            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-colors">
             {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
           </button>
           <button onClick={() => setEditingRow(null)}
-            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">
+            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">
             ยกเลิก
           </button>
         </div>

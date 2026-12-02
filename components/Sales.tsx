@@ -5,12 +5,13 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useCan } from '@/lib/profile-context'
 import SearchInput from './SearchInput'
-import { TableSkeleton, EmptyState, todayStr } from './TableState'
+import { EmptyState, CardSkeleton } from './TableState'
+import { todayStr } from '@/lib/utils'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
 import { useCategories } from './CategoryManager'
 import StatusSelect from './StatusSelect'
-import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, thCls, thRightCls, tdCls, tdRightCls, tableWrapCls } from '@/lib/cx'
+import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger } from '@/lib/cx'
 import SalesSettingsPanel from './SalesSettingsPanel'
 import { IconPlus, IconPencil, IconTrash } from '@/lib/icons'
 import { salesStatusStyle } from '@/lib/status-styles'
@@ -344,7 +345,7 @@ export default function Sales() {
       {/* ── Tab: รายการ ────────────────────────────────────── */}
       {activeTab === 'list' && (<>
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
           <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
@@ -352,7 +353,7 @@ export default function Sales() {
 
       {/* ── Summary cards ─────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
-        <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-0.5 bg-[var(--color-accent-soft)]" />
           <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">ยอดขายรวม</p>
           <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">฿{totalActual.toLocaleString()}</p>
@@ -363,13 +364,13 @@ export default function Sales() {
             <p className="text-xs text-[var(--color-text-faint)] mt-1.5">{overallPct}% ของเป้า ฿{totalTarget.toLocaleString()}</p>
           </div>
         </div>
-        <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-0.5 bg-[var(--color-danger)]" />
           <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">ยังขาดอยู่</p>
           <p className="text-2xl font-semibold text-[var(--color-danger)] leading-none">฿{gap.toLocaleString()}</p>
           <p className="text-xs text-[var(--color-text-faint)] mt-2">ต้องขายเพิ่ม ฿{perDay.toLocaleString()}/วัน</p>
         </div>
-        <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-0.5 bg-[var(--color-warning)]" />
           <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">วันที่คงเหลือ</p>
           <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{daysLeft} วัน</p>
@@ -386,18 +387,18 @@ export default function Sales() {
             // Tailwind-safe color pairs [accent-bar, progress-bar, text]
             const colorPairs = [
               { bar: 'bg-[var(--color-accent-soft)]', prog: 'bg-[var(--color-accent-soft)]', ring: 'border-[var(--color-accent)] ring-[var(--color-accent-soft)]' },
-              { bar: 'bg-[var(--color-success)]', prog: 'bg-[var(--color-success)]', ring: 'border-emerald-300 ring-emerald-100' },
-              { bar: 'bg-[var(--color-warning)]',  prog: 'bg-[var(--color-warning)]',  ring: 'border-amber-300 ring-amber-100' },
-              { bar: 'bg-violet-500', prog: 'bg-violet-500', ring: 'border-violet-300 ring-violet-100' },
-              { bar: 'bg-[var(--color-info)]',   prog: 'bg-[var(--color-info)]',   ring: 'border-blue-300 ring-blue-100' },
-              { bar: 'bg-rose-500',   prog: 'bg-rose-500',   ring: 'border-rose-300 ring-rose-100' },
+              { bar: 'bg-[var(--color-success)]', prog: 'bg-[var(--color-success)]', ring: 'border-[var(--color-success)] ring-[var(--color-success-soft)]' },
+              { bar: 'bg-[var(--color-warning)]',  prog: 'bg-[var(--color-warning)]',  ring: 'border-[var(--color-warning)] ring-[var(--color-warning-soft)]' },
+              { bar: 'bg-[var(--color-purple)]', prog: 'bg-[var(--color-purple)]', ring: 'border-[var(--color-purple)] ring-[var(--color-purple-soft)]' },
+              { bar: 'bg-[var(--color-info)]',   prog: 'bg-[var(--color-info)]',   ring: 'border-[var(--color-info)] ring-[var(--color-info-soft)]' },
+              { bar: 'bg-[var(--color-danger)]',   prog: 'bg-[var(--color-danger)]',   ring: 'border-[var(--color-danger)] ring-[var(--color-danger-soft)]' },
             ]
             const cp = colorPairs[i % colorPairs.length]
             const isActive = filterCategory === cat
             return (
               <button key={cat} type="button"
                 onClick={() => setFilterCategory(isActive ? 'all' : cat)}
-                className={`text-left bg-[var(--color-surface-raised)] rounded-2xl border p-4 shadow-sm relative overflow-hidden transition-all hover:shadow-md
+                className={`text-left bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border p-4 shadow-sm relative overflow-hidden transition-all hover:shadow-md
                   ${isActive ? `${cp.ring} ring-2` : 'border-[var(--color-border-soft)]'}`}>
                 <div className={`absolute top-0 left-0 right-0 h-0.5 ${cp.bar}`} />
                 <p className="text-xs text-[var(--color-text-faint)] mb-2 mt-0.5 truncate">{cat}</p>
@@ -421,13 +422,13 @@ export default function Sales() {
         <div className="flex gap-2 flex-wrap items-center">
           <span className="text-xs text-[var(--color-text-faint)] font-medium shrink-0">หมวดหมู่:</span>
           <button onClick={() => setFilterCategory('all')}
-            className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors
+            className={`px-3 py-1 rounded-[var(--radius-md)] text-xs font-medium border transition-colors
               ${filterCategory === 'all' ? 'bg-[var(--color-text)] text-white border-[var(--color-text)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
             ทั้งหมด
           </button>
           {allCategories.map(cat => (
             <button key={cat} onClick={() => setFilterCategory(filterCategory === cat ? 'all' : cat)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors
+              className={`px-3 py-1 rounded-[var(--radius-md)] text-xs font-medium border transition-colors
                 ${filterCategory === cat ? 'bg-[var(--color-text)] text-white border-[var(--color-text)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
               {cat}
             </button>
@@ -439,13 +440,13 @@ export default function Sales() {
       <div className="flex gap-2 flex-wrap items-center">
         <button onClick={() => setFilterStatus('all')}
           className={filterStatus === 'all'
-            ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
-            : 'px-3.5 py-1.5 rounded-lg text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] transition-colors'}>
+            ? 'px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border bg-[var(--color-accent)] text-white border-[var(--color-accent)] transition-colors'
+            : 'px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)] transition-colors'}>
           ทั้งหมด <span className="ml-1 opacity-60 tabular-nums">{sales.length}</span>
         </button>
         {SALES_STATUS_OPTIONS.map(s => (
           <button key={s} onClick={() => setFilterStatus(filterStatus === s ? 'all' : s)}
-            className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors
+            className={`px-3.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium border transition-colors
               ${filterStatus === s
                 ? (salesStatusStyle[s] || '') + ' border-current/20'
                 : 'bg-[var(--color-surface-raised)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] hover:border-[var(--color-border)]'}`}>
@@ -455,194 +456,35 @@ export default function Sales() {
       </div>
 
       {/* ── Table ─────────────────────────────────────────────── */}
-      <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2 flex-1 flex-wrap">
-            <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาด้วย Product ID หรือชื่อสินค้า..." />
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">จาก</span>
-              <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]" />
-              <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
-              <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]" />
-              {(dateFrom || dateTo) && (
-                <button onClick={() => { setDateFrom(''); setDateTo('') }}
-                  className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] transition-colors px-1.5 py-1 rounded-lg hover:bg-[var(--color-danger-soft)]">✕</button>
-              )}
-            </div>
+      {/* ── Toolbar: search + date filter + count ─────────────── */}
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
+          <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาด้วย Product ID หรือชื่อสินค้า..." />
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            <span className="text-xs text-[var(--color-text-faint)]">–</span>
+            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            {(dateFrom || dateTo) && (
+              <button onClick={() => { setDateFrom(''); setDateTo('') }}
+                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--color-danger-soft)] transition-colors">ล้างวันที่ ✕</button>
+            )}
           </div>
-          <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filteredAndSearched.length} รายการ</span>
         </div>
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
-                <th className={thCls}>Product</th>
-                <th className={thCls}>ชื่อสินค้า</th>
-                <th className={thCls}>ผู้รับผิดชอบ</th>
-                <th className={thCls}>หมวดหมู่</th>
-                <th className={thCls}>ช่วงเวลา</th>
-                <th className={thRightCls}>เป้ายอดขาย</th>
-                <th className={thRightCls}>เป้าจำนวน</th>
-                <th className={thRightCls}>ยอดจริง</th>
-                <th className={thRightCls}>รับเงินจริง</th>
-                <th className={thRightCls}>ยังขาด</th>
-                <th className={thCls}>% สำเร็จ</th>
-                <th className={thRightCls}>ต้องขาย/วัน</th>
-                <th className={thCls}>Orders</th>
-                <th className={thCls}>สถานะ</th>
-                <th className={thCls}></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
-              {loading ? (
-                <TableSkeleton cols={15} />
-              ) : filteredAndSearched.length === 0 ? (
-                <EmptyState message="ยังไม่มีเป้ายอดขาย" />
-              ) : filteredAndSearched.slice(0, visibleCount).map(s => {
-                const product = productMap.get(s.product_id)
-                const target  = Number(s.sales_target_amount)
-                const actual  = Number(s.actual_sales)
-                const received = Number(s.actual_received)
-                const rowGap  = Math.max(0, target - actual)
-                const pct     = target > 0 ? Math.round((actual / target) * 100) : 0
-                const colPct  = actual > 0 ? Math.round((received / actual) * 100) : 0
-                const rowDaysLeft = s.period_end ? Math.max(0, Math.round((new Date(s.period_end).getTime() - TODAY_MS) / 86400000)) : 0
-                const rowPerDay   = rowDaysLeft > 0 && rowGap > 0 ? Math.round(rowGap / rowDaysLeft) : 0
-                return (
-                  <tr key={s.id} className="hover:bg-[var(--color-canvas)]/60 transition-colors">
-                    <td className={`${tdCls} font-mono text-xs font-medium text-[var(--color-text-muted)]`}>{s.product_id}</td>
-                    <td className={`${tdCls} font-semibold text-[var(--color-text)] max-w-[160px]`}>
-                      <span className="truncate block">{product?.name}</span>
-                    </td>
-                    <td className={tdCls}>
-                      {product?.owner ? (
-                        <div className="flex flex-wrap gap-1">
-                          <span className="text-xs bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-2 py-0.5 rounded-md font-medium">{product.owner}</span>
-                          {((product.extra_owners) || []).map((name: string, i: number) => (
-                            <span key={i} className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] border border-[var(--color-accent-soft)] px-1.5 py-0.5 rounded-md">+{name}</span>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-[var(--color-text-faint)] text-xs">—</span>
-                      )}
-                    </td>
-                    <td className={tdCls}>
-                      {product?.business_type
-                        ? <span className="text-xs text-[var(--color-text-muted)] bg-[var(--color-surface)] px-2 py-0.5 rounded-md">{product.business_type}</span>
-                        : <span className="text-xs text-[var(--color-text-faint)]">—</span>}
-                    </td>
-                    <td className={`${tdCls} whitespace-nowrap`}>
-                      <div className="text-xs text-[var(--color-text-muted)]">
-                        {s.period_start && new Date(s.period_start).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
-                        {' – '}
-                        {s.period_end && new Date(s.period_end).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
-                      </div>
-                    </td>
-                    <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)]`}>฿{target.toLocaleString()}</td>
-                    <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)]`}>
-                      {Number(s.sales_target_count) > 0
-                        ? <span>{Number(s.sales_target_count).toLocaleString()} ชิ้น</span>
-                        : <span className="text-[var(--color-text-faint)]">—</span>}
-                    </td>
-                    <td className={`${tdRightCls} text-sm font-semibold text-[var(--color-text)]`}>
-                      <div className="flex flex-col items-end gap-1">
-                        <span>฿{actual.toLocaleString()}</span>
-                        {/* Lead source indicator */}
-                        {(() => {
-                          const src = s.lead_source
-                          const cnt = Number(s.closed_leads_count ?? 0)
-                          if (src === 'leads' || src === 'mixed') return (
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${src === 'leads' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]' : 'bg-violet-50 text-violet-600'}`}>
-                              {cnt} lead{cnt !== 1 ? 's' : ''}
-                            </span>
-                          )
-                          return null
-                        })()}
-                      </div>
-                    </td>
-                    <td className={tdRightCls}>
-                      <div className="flex flex-col items-end">
-                        <span className="text-sm text-[var(--color-text-muted)]">฿{received.toLocaleString()}</span>
-                        {actual > 0 && (
-                          <span className={`text-xs ${colPct >= 80 ? 'text-[var(--color-success)]' : colPct >= 50 ? 'text-[var(--color-warning)]' : 'text-[var(--color-danger)]'}`}>
-                            เก็บได้ {colPct}%
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className={tdCls}>
-                      <div className="flex items-center gap-2">
-                        <div className="w-16 h-2 rounded-full overflow-hidden bg-[var(--color-surface)]">
-                          <div className={`h-full rounded-full ${pct >= 80 ? 'bg-[var(--color-success)]' : pct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'}`}
-                            style={{ width: `${Math.min(pct, 100)}%` }} />
-                        </div>
-                        <span className="text-sm text-[var(--color-text-muted)] tabular-nums font-medium">{pct}%</span>
-                      </div>
-                    </td>
-                    <td className={`${tdRightCls} text-sm`}>
-                      {rowPerDay > 0
-                        ? <span className="text-[var(--color-warning)] font-medium">฿{rowPerDay.toLocaleString()}</span>
-                        : rowGap === 0
-                          ? <span className="text-[var(--color-success)] font-medium">ปิดเป้าแล้ว</span>
-                          : <span className="text-[var(--color-text-faint)]">—</span>}
-                    </td>
-                    {/* Orders linked to this sales period */}
-                    <td className={tdCls}>
-                      {(() => {
-                        const po = ordersByPeriod.get(s.id)
-                        if (!po) return <span className="text-[var(--color-border)] text-sm">—</span>
-                        return (
-                          <a href={`/orders`}
-                            className="flex flex-col gap-0.5 hover:text-[var(--color-accent-text)] transition-colors">
-                            <span className="text-xs font-semibold text-[var(--color-accent-text)]">{po.count} orders</span>
-                            <span className="text-[10px] text-[var(--color-text-faint)]">{po.paidCount} ชำระแล้ว</span>
-                          </a>
-                        )
-                      })()}
-                    </td>
-                    <td className={tdCls}>
-                      <StatusSelect value={s.status ?? 'ยังไม่เปิดขาย'} options={SALES_STATUS_OPTIONS} styleMap={salesStatusStyle}
-                        disabled={!canUpdate} onChange={v => updateStatus(s.id, v)} />
-                    </td>
-                    <td className={`${tdCls} whitespace-nowrap`}>
-                      <div className="flex items-center gap-1">
-                        {canUpdate && (
-                          <button onClick={() => openEdit(s)} title="แก้ไข" className={btnSecondary}>
-                            <IconPencil />แก้ไข
-                          </button>
-                        )}
-                        {canDelete && (
-                          <button onClick={() => setConfirmDelete(s.id)} title="ลบ" className={btnDanger}>
-                            <IconTrash />
-                          </button>
-                        )}
-                        {!canUpdate && !canDelete && <span className="text-xs text-[var(--color-text-faint)]">—</span>}
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-          {visibleCount < filteredAndSearched.length && (
-            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
-              <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
-                ดูเพิ่มเติม ({filteredAndSearched.length - visibleCount} รายการ)
-              </button>
-            </div>
-          )}
-        </div>
+        <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filteredAndSearched.length} ช่วงเป้าหมาย</span>
+      </div>
 
-        {/* Mobile card list */}
-        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
-          {loading ? (
-            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
-          ) : filteredAndSearched.length === 0 ? (
-            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ไม่พบข้อมูล</div>
-          ) : filteredAndSearched.slice(0, visibleCount).map(s => {
+      {/* ── Unified card grid (desktop + mobile) ────────────────── */}
+      {loading ? (
+        <CardSkeleton rows={4} />
+      ) : filteredAndSearched.length === 0 ? (
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)]">
+          <EmptyState message="ยังไม่มีเป้ายอดขาย" />
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-card">
+          {filteredAndSearched.slice(0, visibleCount).map(s => {
             const product = productMap.get(s.product_id)
             const target  = Number(s.sales_target_amount)
             const actual  = Number(s.actual_sales)
@@ -653,91 +495,127 @@ export default function Sales() {
             const barColor = pct >= 80 ? 'bg-[var(--color-success)]' : pct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
             const rowDaysLeft = s.period_end ? Math.max(0, Math.round((new Date(s.period_end).getTime() - TODAY_MS) / 86400000)) : 0
             const rowPerDay   = rowDaysLeft > 0 && rowGap > 0 ? Math.round(rowGap / rowDaysLeft) : 0
+            const closedPct = pct >= 100 ? 'closed' : pct >= 40 ? 'mid' : 'early'
             return (
-              <div key={s.id} className="p-4 space-y-3">
+              <div key={s.id}
+                className={`bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border p-5 flex flex-col gap-4 transition-[border-color,box-shadow] duration-150 hover:shadow-[var(--shadow-sm)]
+                  ${rowGap === 0 && actual > 0 ? 'border-[var(--color-success)]/40' : 'border-[var(--color-border-soft)] hover:border-[var(--color-accent-ring)]'}`}>
+
+                {/* ── Header: product + actions ── */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-[var(--color-text)] text-sm truncate">{product?.name || s.product_id}</p>
-                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                    <p className="font-semibold text-[15px] text-[var(--color-text)] truncate" title={product?.name}>{product?.name || s.product_id}</p>
+                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                       <span className="font-mono text-xs text-[var(--color-text-faint)]">{s.product_id}</span>
-                      {product?.business_type && <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded">{product.business_type}</span>}
+                      {s.period_start && s.period_end && (
+                        <span className="text-xs text-[var(--color-text-faint)]">
+                          {new Date(s.period_start).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })} – {new Date(s.period_end).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
+                        </span>
+                      )}
+                      {rowDaysLeft > 0 && rowGap > 0 && (
+                        <span className="text-xs text-[var(--color-text-faint)]">· เหลือ {rowDaysLeft} วัน</span>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {canUpdate && (
-                      <button onClick={() => openEdit(s)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] rounded-xl transition-colors">
+                      <button onClick={() => openEdit(s)} title="แก้ไข" className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] rounded-[var(--radius-sm)] transition-colors">
                         <IconPencil />
                       </button>
                     )}
                     {canDelete && (
-                      <button onClick={() => setConfirmDelete(s.id)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] rounded-xl transition-colors">
+                      <button onClick={() => setConfirmDelete(s.id)} title="ลบ" className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] rounded-[var(--radius-sm)] transition-colors">
                         <IconTrash />
                       </button>
                     )}
                   </div>
                 </div>
-                {/* Status — แยกแถวเพื่อป้องกัน dropdown ทับ content */}
-                <div>
+
+                {/* ── Status ── */}
+                <div className="flex items-center justify-between gap-2">
                   <StatusSelect value={s.status ?? 'ยังไม่เปิดขาย'} options={SALES_STATUS_OPTIONS} styleMap={salesStatusStyle}
                     disabled={!canUpdate} onChange={v => updateStatus(s.id, v)} />
+                  {product?.owner && (
+                    <span className="text-xs bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-2 py-0.5 rounded-md font-medium truncate max-w-[45%]">{product.owner}</span>
+                  )}
                 </div>
-                {/* Progress bar */}
+
+                {/* ── Progress ── */}
                 <div>
                   <div className="flex justify-between text-xs mb-1.5">
                     <span className="text-[var(--color-text-muted)]">ยอดจริง <span className="font-semibold text-[var(--color-text)]">฿{actual.toLocaleString()}</span></span>
                     <span className="text-[var(--color-text-faint)]">เป้า ฿{target.toLocaleString()}</span>
                   </div>
                   <div className="w-full h-2 rounded-full overflow-hidden bg-[var(--color-surface)]">
-                    <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(pct, 100)}%` }} />
+                    <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${Math.min(pct, 100)}%` }} />
                   </div>
-                  <div className="flex justify-between text-xs mt-1">
+                  <div className="flex justify-between items-center text-xs mt-1">
                     <span className="text-[var(--color-text-muted)]">{pct}% สำเร็จ</span>
                     {rowGap > 0 && <span className="text-[var(--color-danger)]">ขาด ฿{rowGap.toLocaleString()}</span>}
-                    {rowGap === 0 && actual > 0 && <span className="text-[var(--color-success)]">ปิดเป้าแล้ว ✓</span>}
+                    {rowGap === 0 && actual > 0 && <span className="text-[var(--color-success)] font-medium">ปิดเป้าแล้ว ✓</span>}
                   </div>
                 </div>
-                {/* Received */}
-                {actual > 0 && (
-                  <div className="flex justify-between text-xs text-[var(--color-text-muted)]">
-                    <span>รับเงินจริง ฿{received.toLocaleString()}</span>
-                    <span className={colPct >= 80 ? 'text-[var(--color-success)]' : colPct >= 50 ? 'text-[var(--color-warning)]' : 'text-[var(--color-danger)]'}>เก็บได้ {colPct}%</span>
+
+                {/* ── Metrics ── */}
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">เป้าจำนวน</p>
+                    <p className="text-[var(--color-text-muted)] font-medium tabular-nums">
+                      {Number(s.sales_target_count) > 0 ? `${Number(s.sales_target_count).toLocaleString()} ชิ้น` : '—'}
+                    </p>
                   </div>
-                )}
-                {/* ต้องขาย/วัน — actionable metric */}
-                {rowPerDay > 0 && (
-                  <div className="flex justify-between text-xs">
-                    <span className="text-[var(--color-text-faint)]">ต้องขายเพิ่ม/วัน</span>
-                    <span className="font-medium text-[var(--color-warning)]">฿{rowPerDay.toLocaleString()}</span>
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">รับเงินจริง</p>
+                    <p className="text-[var(--color-text-muted)] font-medium tabular-nums">
+                      ฿{received.toLocaleString()}{actual > 0 && <span className={`ml-1 ${colPct >= 80 ? 'text-[var(--color-success)]' : colPct >= 50 ? 'text-[var(--color-warning)]' : 'text-[var(--color-danger)]'}`}>({colPct}%)</span>}
+                    </p>
                   </div>
-                )}
-                {rowGap === 0 && actual > 0 && rowPerDay === 0 && (
-                  <div className="text-xs text-[var(--color-success)] font-medium">ปิดเป้าแล้ว ✓</div>
-                )}
-                {/* Orders linked */}
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">ต้องขายเพิ่ม/วัน</p>
+                    <p className={`font-medium tabular-nums ${rowPerDay > 0 ? 'text-[var(--color-warning)]' : 'text-[var(--color-text-faint)]'}`}>
+                      {rowPerDay > 0 ? `฿${rowPerDay.toLocaleString()}` : '—'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">ปิดจาก Leads</p>
+                    <p className="text-[var(--color-text-muted)] font-medium tabular-nums">
+                      {(() => {
+                        const src = s.lead_source
+                        const cnt = Number(s.closed_leads_count ?? 0)
+                        if ((src === 'leads' || src === 'mixed') && cnt > 0) return `${cnt} leads`
+                        return '—'
+                      })()}
+                    </p>
+                  </div>
+                </div>
+
+                {/* ── Orders linked ── */}
                 {(() => {
                   const po = ordersByPeriod.get(s.id)
                   if (!po) return null
                   return (
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="text-[var(--color-accent-text)] font-medium">{po.count} orders</span>
-                      <span className="text-[var(--color-text-faint)]">·</span>
-                      <span className="text-[var(--color-text-faint)]">ชำระแล้ว {po.paidCount}</span>
-                    </div>
+                    <a href="/orders"
+                      className="mt-auto pt-2 border-t border-[var(--color-border-soft)] flex items-center justify-between text-xs text-[var(--color-accent-text)] font-medium hover:opacity-80 transition-opacity">
+                      <span>{po.count} orders ในช่วงนี้</span>
+                      <span className="text-[var(--color-text-faint)] font-normal">{po.paidCount} ชำระแล้ว →</span>
+                    </a>
                   )
                 })()}
               </div>
             )
           })}
-          {visibleCount < filteredAndSearched.length && (
-            <div className="p-4 text-center">
-              <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
-                ดูเพิ่มเติม ({filteredAndSearched.length - visibleCount} รายการ)
-              </button>
-            </div>
-          )}
         </div>
-      </div>
+      )}
+
+      {/* ── Pagination ────────────────────────────────────────── */}
+      {visibleCount < filteredAndSearched.length && (
+        <div className="text-center">
+          <button onClick={() => setVisibleCount(v => v + 10)}
+            className="text-sm text-[var(--color-accent-text)] font-medium px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-soft)] transition-colors">
+            ดูเพิ่มเติม ({filteredAndSearched.length - visibleCount} รายการ)
+          </button>
+        </div>
+      )}
 
       {/* ── DELETE confirm ─────────────────────────────────────── */}
       <ConfirmModal
@@ -784,7 +662,7 @@ export default function Sales() {
             </Field>
           </div>
         </div>
-        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{addError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveAdd} disabled={saving || !addForm.product_id || !addForm.period_start || !addForm.period_end}
             className={`flex-1 ${btnPrimary} justify-center disabled:opacity-40`}>
@@ -831,7 +709,7 @@ export default function Sales() {
             </Field>
           </div>
         </div>
-        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{editError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveEdit} disabled={savingEdit || !editVal.product_id || !editVal.period_start || !editVal.period_end}
             className={`flex-1 ${btnPrimary} justify-center disabled:opacity-40`}>

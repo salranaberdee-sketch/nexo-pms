@@ -27,7 +27,7 @@ export default function SearchInput({
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-9 pr-8 py-2 border border-[var(--color-border)] rounded-xl text-sm bg-[var(--color-surface-raised)] text-[var(--color-text)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] placeholder:text-[var(--color-text-faint)]"
+        className="w-full pl-9 pr-8 py-2 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm bg-[var(--color-surface-raised)] text-[var(--color-text)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] placeholder:text-[var(--color-text-faint)]"
       />
       {value && (
         <button

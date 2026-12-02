@@ -38,7 +38,7 @@ export default function Modal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
-      style={{ backgroundColor: 'oklch(22% 0.012 260 / 0.45)', backdropFilter: 'blur(4px)' }}
+      style={{ backgroundColor: 'var(--color-overlay)', backdropFilter: 'blur(4px)' }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
       role="dialog"
       aria-modal="true"
@@ -46,10 +46,9 @@ export default function Modal({
     >
       <div
         ref={panelRef}
-        className={`relative bg-[var(--color-surface-raised)] sm:rounded-[var(--radius-xl)] rounded-t-[var(--radius-xl)] w-full ${width} flex flex-col max-h-[95vh] sm:max-h-[90vh] overscroll-contain`}
+        className={`modal-enter relative bg-[var(--color-surface-raised)] sm:rounded-[var(--radius-xl)] rounded-t-[var(--radius-xl)] w-full ${width} flex flex-col max-h-[95vh] sm:max-h-[90vh] overscroll-contain`}
         style={{
           boxShadow: 'var(--shadow-lg)',
-          animation: 'modalIn 0.2s cubic-bezier(0.23,1,0.32,1) both',
         }}
       >
         {/* Header — uses IBM Plex for heading weight */}

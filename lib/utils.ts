@@ -6,6 +6,8 @@
  *  - Every function must be pure and free of side-effects.
  *  - Prefer explicit types over `any`.
  */
+// cn — Tailwind class merge util used by shadcn/ui components
+export { cn } from "cn"
 
 // ─── Date helpers ─────────────────────────────────────────────────────────────
 

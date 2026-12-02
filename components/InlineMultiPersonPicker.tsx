@@ -90,7 +90,7 @@ export default function InlineMultiPersonPicker({
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className="inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 -mx-1.5 -my-1
+        className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] px-1.5 py-1 -mx-1.5 -my-1
           hover:bg-[var(--color-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-ring)]
           transition-[background-color,transform] active:scale-[0.96] group"
       >
@@ -133,7 +133,7 @@ export default function InlineMultiPersonPicker({
 
       {/* Dropdown — stays open while ticking */}
       {open && (
-        <div className="absolute z-50 top-full mt-1 left-0 w-56 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-xl shadow-[var(--shadow-xl)] py-1 overflow-hidden">
+        <div className="absolute z-50 top-full mt-1 left-0 w-56 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[var(--radius-md)] shadow-[var(--shadow-xl)] py-1 overflow-hidden">
 
           {/* Header */}
           <div className="px-3 py-2 border-b border-[var(--color-border-soft)] flex items-center justify-between">

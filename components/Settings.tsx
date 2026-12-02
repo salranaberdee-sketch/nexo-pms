@@ -220,7 +220,7 @@ function Section({ icon, title, description, children }: {
   return (
     <div className={tableWrapCls}>
       <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center shrink-0">
           {icon}
         </div>
         <div>
@@ -309,7 +309,7 @@ function ThemeSection({ currentKey, onSave }: { currentKey: string; onSave: (key
                 // Preview instantly — will revert if user discards
                 applyTheme(theme.key)
               }}
-              className={`group flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all duration-150
+              className={`group flex flex-col items-center gap-1.5 p-2 rounded-[var(--radius-md)] border-2 transition-all duration-150
                 active:scale-[0.94]
                 ${isActive
                   ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] shadow-[var(--shadow-sm)]'
@@ -334,15 +334,15 @@ function ThemeSection({ currentKey, onSave }: { currentKey: string; onSave: (key
       </div>
 
       {/* Preview strip */}
-      <div className="flex items-center gap-2 p-3 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-canvas)] mb-4">
-        <div className="size-6 rounded-lg flex items-center justify-center shrink-0 bg-[var(--color-accent)] overflow-hidden shadow-[0_2px_6px_var(--color-accent-ring)]">
+      <div className="flex items-center gap-2 p-3 rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-canvas)] mb-4">
+        <div className="size-6 rounded-[var(--radius-md)] flex items-center justify-center shrink-0 bg-[var(--color-accent)] overflow-hidden shadow-[0_2px_6px_var(--color-accent-ring)]">
           <span className="text-white text-[10px] font-bold select-none">N</span>
         </div>
         <span className="text-xs font-medium text-[var(--color-text)]">ตัวอย่างสีหลัก</span>
         <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]">
           Active
         </span>
-        <button className="text-xs font-medium px-3 py-1.5 rounded-lg bg-[var(--color-accent)] text-white active:scale-[0.96] transition-transform duration-150">
+        <button className="text-xs font-medium px-3 py-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent)] text-white active:scale-[0.96] transition-transform duration-150">
           ปุ่มหลัก
         </button>
       </div>
@@ -440,14 +440,14 @@ function InstallSection() {
 
             {/* LINE IAB */}
             {platform === 'line' && (
-              <div className="rounded-xl border border-[#06C755]/30 bg-[#06C755]/5 p-4 space-y-2">
+              <div className="rounded-[var(--radius-md)] border border-[#06C755]/30 bg-[#06C755]/5 p-4 space-y-2">
                 <p className="text-sm font-medium text-[var(--color-text)]">🟢 เปิดใน Browser ก่อน</p>
                 <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
                   LINE browser ไม่รองรับการติดตั้ง PWA — กดปุ่มด้านล่างเพื่อเปิดหน้านี้ใน Safari หรือ Chrome แล้วติดตั้งจากที่นั่น
                 </p>
                 <button
                   onClick={openInExternalBrowser}
-                  className="flex items-center gap-1.5 text-xs font-semibold bg-[#06C755] hover:bg-[#05b34b] text-white px-3 py-2 rounded-lg transition-colors"
+                  className="flex items-center gap-1.5 text-xs font-semibold bg-[#06C755] hover:bg-[#05b34b] text-white px-3 py-2 rounded-[var(--radius-md)] transition-colors"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
@@ -460,7 +460,7 @@ function InstallSection() {
 
             {/* iOS */}
             {platform === 'ios' && (
-              <div className="rounded-xl border border-[var(--color-info-soft)] bg-[var(--color-info-soft)] p-4 space-y-2">
+              <div className="rounded-[var(--radius-md)] border border-[var(--color-info-soft)] bg-[var(--color-info-soft)] p-4 space-y-2">
                 <p className="text-sm font-medium text-[var(--color-text)]">📱 วิธีติดตั้งบน iPhone / iPad</p>
                 <ol className="text-xs text-[var(--color-text-muted)] space-y-1.5 pl-4 list-decimal leading-relaxed">
                   <li>กดปุ่ม <strong>แชร์</strong> (□↑) ที่ toolbar ด้านล่างของ Safari</li>
@@ -473,7 +473,7 @@ function InstallSection() {
 
             {/* Android / Desktop — native prompt */}
             {(platform === 'android' || platform === 'desktop') && canInstall && (
-              <div className="rounded-xl border border-[var(--color-accent-soft)] bg-[var(--color-accent-soft)] p-4 space-y-2">
+              <div className="rounded-[var(--radius-md)] border border-[var(--color-accent-soft)] bg-[var(--color-accent-soft)] p-4 space-y-2">
                 <p className="text-sm font-medium text-[var(--color-text)]">
                   {platform === 'desktop' ? '💻 ติดตั้งบน Desktop' : '📱 ติดตั้งบน Android'}
                 </p>
@@ -485,7 +485,7 @@ function InstallSection() {
                 <button
                   onClick={handleInstall}
                   disabled={installing}
-                  className={`flex items-center gap-1.5 text-xs font-semibold bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] text-white px-3 py-2 rounded-lg transition-colors ${installing ? 'opacity-60 cursor-not-allowed' : ''}`}
+                  className={`flex items-center gap-1.5 text-xs font-semibold bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-3 py-2 rounded-[var(--radius-md)] transition-colors ${installing ? 'opacity-60 cursor-not-allowed' : ''}`}
                 >
                   {installing ? (
                     <>
@@ -511,7 +511,7 @@ function InstallSection() {
 
             {/* Fallback: browser doesn't support install prompt yet */}
             {(platform === 'android' || platform === 'desktop') && !canInstall && (
-              <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-4">
+              <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-canvas)] p-4">
                 <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
                   Browser ยังไม่แสดง prompt ติดตั้ง — ลองกดเมนู <strong>⋮</strong> ใน Chrome แล้วเลือก <strong>"Add to Home screen"</strong> หรือ <strong>"Install app"</strong>
                 </p>
@@ -526,13 +526,13 @@ function InstallSection() {
       {isInstalled && (
         <FieldRow label="เวอร์ชัน" description="ตรวจสอบ / อัปเดตแอป">
           {updateReady ? (
-            <div className="flex items-center gap-3 bg-[var(--color-accent-soft)] border border-[var(--color-accent-soft)] rounded-xl px-4 py-3">
+            <div className="flex items-center gap-3 bg-[var(--color-accent-soft)] border border-[var(--color-accent-soft)] rounded-[var(--radius-md)] px-4 py-3">
               <span className="text-sm text-[var(--color-accent-text)] font-medium flex-1">
                 🔄 มีเวอร์ชันใหม่พร้อมติดตั้ง
               </span>
               <button
                 onClick={applyUpdate}
-                className="text-xs font-semibold bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] text-white px-3 py-1.5 rounded-lg transition-colors"
+                className="text-xs font-semibold bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-3 py-1.5 rounded-[var(--radius-md)] transition-colors"
               >
                 อัปเดตเลย
               </button>
@@ -665,7 +665,7 @@ export default function Settings() {
       </div>
 
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดการตั้งค่าไม่สำเร็จ: {loadError}</span>
           <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
@@ -678,7 +678,7 @@ export default function Settings() {
             <div key={i} className={tableWrapCls}>
               <div className="h-14 bg-[var(--color-canvas)] border-b border-[var(--color-border-soft)] animate-pulse" />
               <div className="p-5 space-y-4">
-                {[...Array(3)].map((_, j) => <div key={j} className="h-10 bg-[var(--color-surface)] rounded-xl animate-pulse" />)}
+                {[...Array(3)].map((_, j) => <div key={j} className="h-10 bg-[var(--color-surface)] rounded-[var(--radius-md)] animate-pulse" />)}
               </div>
             </div>
           ))}
@@ -708,7 +708,7 @@ export default function Settings() {
           <Section icon={<IconCalendar />} title="ปีงบประมาณ / รอบขาย" description="ใช้กำหนดรอบ KPI และการคำนวณ">
             <FieldRow label="เดือนเริ่มต้นปีงบ" description="เดือนแรกของปีงบประมาณ">
               <select value={val('fiscal_year_start')} onChange={e => set('fiscal_year_start', e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]">
+                className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]">
                 {MONTHS.map(m => <option key={m.v} value={m.v}>{m.label}</option>)}
               </select>
             </FieldRow>
@@ -716,13 +716,13 @@ export default function Settings() {
               <div className="flex items-center gap-2">
                 <input type="number" min="1" max="365" value={val('sales_period_days')}
                   onChange={e => set('sales_period_days', e.target.value)}
-                  className="w-28 border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]" />
+                  className="w-28 border border-[var(--color-border)] rounded-[var(--radius-md)] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]" />
                 <span className="text-sm text-[var(--color-text-muted)]">วัน</span>
               </div>
             </FieldRow>
             <FieldRow label="Timezone" description="สำหรับแสดงเวลา (display only)">
               <select value={val('timezone')} onChange={e => set('timezone', e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]">
+                className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]">
                 <option value="Asia/Bangkok">Asia/Bangkok (UTC+7)</option>
                 <option value="Asia/Singapore">Asia/Singapore (UTC+8)</option>
                 <option value="UTC">UTC</option>
@@ -745,7 +745,7 @@ export default function Settings() {
       {/* Sticky save bar */}
       {isDirty && !loading && (
         <div className="sticky bottom-6 flex justify-end">
-          <div className="flex items-center gap-2 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-2xl px-4 py-2.5 shadow-lg">
+          <div className="flex items-center gap-2 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[var(--radius-lg)] px-4 py-2.5 shadow-lg">
             <button onClick={discard} className={btnSecondary}>ยกเลิก</button>
             <button onClick={saveAll} disabled={saving} className={btnPrimary}>
               <IconSave />

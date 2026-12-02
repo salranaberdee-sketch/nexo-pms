@@ -24,7 +24,7 @@ export function SectionCard({ title, description, badge, children }: {
   children: React.ReactNode
 }) {
   return (
-    <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-2xl overflow-hidden">
+    <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden">
       <div className="px-5 py-4 border-b border-[var(--color-border-soft)] bg-[var(--color-canvas)] flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-[var(--color-text)]">{title}</p>
@@ -145,7 +145,7 @@ export function CsvListManager({
           onDragOver={e => { e.preventDefault(); setDragOver(idx) }}
           onDrop={() => handleDrop(idx)}
           onDragEnd={() => { setDragging(null); setDragOver(null) }}
-          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border transition-all ${
+          className={`flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] border transition-all ${
             dragOver === idx
               ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
               : 'border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-border)]'
@@ -168,13 +168,13 @@ export function CsvListManager({
               />
               <button
                 onClick={() => saveEdit(idx)}
-                className="text-xs text-[var(--color-accent-text)] bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] px-3 py-1 rounded-lg font-medium active:scale-[0.96] transition-[transform,background-color]"
+                className="text-xs text-[var(--color-accent-text)] bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] px-3 py-1 rounded-[var(--radius-md)] font-medium active:scale-[0.96] transition-[transform,background-color]"
               >
                 บันทึก
               </button>
               <button
                 onClick={() => setEditIdx(null)}
-                className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-2 py-1 rounded-lg active:scale-[0.96] transition-[transform,color]"
+                className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-2 py-1 rounded-[var(--radius-md)] active:scale-[0.96] transition-[transform,color]"
               >
                 ยกเลิก
               </button>
@@ -186,7 +186,7 @@ export function CsvListManager({
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     onClick={() => { setEditIdx(idx); setEditVal(item) }}
-                    className="p-1.5 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] transition-colors active:scale-[0.96]"
+                    className="p-1.5 rounded-[var(--radius-md)] text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] transition-colors active:scale-[0.96]"
                     title="แก้ไข"
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -196,7 +196,7 @@ export function CsvListManager({
                   </button>
                   <button
                     onClick={() => remove(idx)}
-                    className="p-1.5 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors active:scale-[0.96]"
+                    className="p-1.5 rounded-[var(--radius-md)] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors active:scale-[0.96]"
                     title="ลบ"
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -247,9 +247,9 @@ export function StatusReference({
   return (
     <div className="space-y-1.5">
       {statuses.map((s, i) => (
-        <div key={s.name} className="flex items-center gap-3 px-3 py-2 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-canvas)]">
+        <div key={s.name} className="flex items-center gap-3 px-3 py-2 rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-canvas)]">
           <span className="text-xs text-[var(--color-text-faint)] tabular-nums w-4 shrink-0 font-medium">{i + 1}</span>
-          <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg min-w-[90px] text-center ${statusStyle[s.name] || 'bg-[var(--color-border)] text-[var(--color-text-muted)]'}`}>
+          <span className={`text-xs font-semibold px-2.5 py-1 rounded-[var(--radius-md)] min-w-[90px] text-center ${statusStyle[s.name] || 'bg-[var(--color-border)] text-[var(--color-text-muted)]'}`}>
             {s.name}
           </span>
           {s.desc

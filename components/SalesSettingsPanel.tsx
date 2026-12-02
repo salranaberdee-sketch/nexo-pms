@@ -70,7 +70,7 @@ export default function SalesSettingsPanel() {
           </p>
           <Link
             href="/settings"
-            className="flex items-center gap-1.5 text-xs font-medium border px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color] active:scale-[0.96]"
+            className="flex items-center gap-1.5 text-xs font-medium border px-3 py-1.5 rounded-[var(--radius-md)] whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,border-color,color] active:scale-[0.96]"
             style={{
               color: 'var(--color-accent-text)',
               backgroundColor: 'var(--color-accent-soft)',

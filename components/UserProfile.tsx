@@ -13,7 +13,8 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useProfile } from '@/lib/profile-context'
 import { showToast } from './Toast'
-import { TableSkeleton, EmptyState, todayStr } from './TableState'
+import { TableSkeleton, EmptyState } from './TableState'
+import { todayStr } from '@/lib/utils'
 import {
   pagePadCls, tableWrapCls, cardCls,
   thCls, thRightCls, tdCls, tdRightCls,
@@ -428,17 +429,17 @@ export default function UserProfile() {
     return (
       <div className={pagePadCls}>
         {/* Profile card skeleton */}
-        <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm flex items-center gap-4">
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 shadow-sm flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-[var(--color-surface)] animate-pulse shrink-0" />
           <div className="space-y-2 flex-1">
-            <div className="h-5 bg-[var(--color-surface)] rounded-lg animate-pulse w-40" />
-            <div className="h-3.5 bg-[var(--color-surface)] rounded-lg animate-pulse w-56" />
+            <div className="h-5 bg-[var(--color-surface)] rounded-[var(--radius-md)] animate-pulse w-40" />
+            <div className="h-3.5 bg-[var(--color-surface)] rounded-[var(--radius-md)] animate-pulse w-56" />
           </div>
         </div>
         {/* KPI skeletons */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map(i => (
-            <div key={i} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm h-24 animate-pulse" />
+            <div key={i} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 shadow-sm h-24 animate-pulse" />
           ))}
         </div>
       </div>
@@ -449,7 +450,7 @@ export default function UserProfile() {
     <div className={pagePadCls}>
 
       {/* ── Profile Card ──────────────────────────────────── */}
-      <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm">
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 shadow-sm">
         <div className="flex items-start gap-4">
           {/* Avatar — click to upload */}
           <div className="relative shrink-0 group/avatar">
@@ -473,8 +474,7 @@ export default function UserProfile() {
               {avatarUrl ? (
                 <img src={avatarUrl} alt="รูปโปรไฟล์" className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center font-bold text-xl select-none"
-                  style={{ background: 'linear-gradient(135deg, #e0e7ff, #ede9fe)', color: '#4f46e5' }}>
+                <div className="w-full h-full flex items-center justify-center font-bold text-xl select-none bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]">
                   {(me.name?.[0] || me.email?.[0] || '?').toUpperCase()}
                 </div>
               )}
@@ -509,7 +509,7 @@ export default function UserProfile() {
                   onChange={e => setNameVal(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') { setEditingName(false); setNameVal(me.name) } }}
                   autoFocus
-                  className="border border-[var(--color-accent)] rounded-lg px-2.5 py-1 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] w-48"
+                  className="border border-[var(--color-accent)] rounded-[var(--radius-md)] px-2.5 py-1 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] w-48"
                 />
                 <button onClick={saveName} disabled={savingName}
                   className={`${btnPrimary} py-1 text-xs`}>
@@ -548,7 +548,7 @@ export default function UserProfile() {
       </div>
 
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)]">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)]">
           โหลดข้อมูลไม่สำเร็จ: {loadError}
         </div>
       )}
@@ -571,7 +571,7 @@ export default function UserProfile() {
             <KpiCard label="Campaigns ดูแล" value={String(kpi.adsTotal)}
               sub={kpi.adsTotal > 0 ? `Leads รวม ${kpi.totalLeads.toLocaleString()}` : 'ไม่มีแคมเปญ'} color="bg-[var(--color-warning)]" />
             <KpiCard label="Leads ปิดแล้ว" value={String(kpi.leadsClosed)}
-              sub={kpi.leadsClosed > 0 ? `฿${kpi.totalDeal.toLocaleString()}` : 'ไม่มี leads'} color="bg-violet-500" />
+              sub={kpi.leadsClosed > 0 ? `฿${kpi.totalDeal.toLocaleString()}` : 'ไม่มี leads'} color="bg-[var(--color-purple)]" />
           </div>
 
           {/* On-time delivery */}
@@ -598,7 +598,7 @@ export default function UserProfile() {
 
           {/* Overdue alert */}
           {kpi.contentOverdue > 0 && (
-            <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 flex items-center gap-3">
+            <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 flex items-center gap-3">
               <span className="text-[var(--color-danger)] text-lg">⚠️</span>
               <div>
                 <p className="text-sm font-semibold text-[var(--color-danger)]">
@@ -685,7 +685,7 @@ export default function UserProfile() {
             <span className="text-xs text-[var(--color-text-faint)] mr-1">บทบาทของฉัน:</span>
             {(['all', 'assigned_to_id', 'producer_id', 'approver_id', 'poster_id'] as const).map(r => (
               <button key={r} onClick={() => setRoleFilter(r)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                className={`px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-medium border transition-colors ${
                   roleFilter === r
                     ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
                     : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:bg-[var(--color-canvas)]'
@@ -755,7 +755,7 @@ export default function UserProfile() {
             ) : filteredContents.map(c => {
               const isOverdue = c.deadline && c.deadline < TODAY && c.status !== 'โพสต์แล้ว'
               return (
-                <div key={c.id} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-4 shadow-sm space-y-2">
+                <div key={c.id} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-4 shadow-sm space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap mb-1">
@@ -795,7 +795,7 @@ export default function UserProfile() {
                   { label: 'งานเสร็จแล้ว',   value: String(kpi.contentDone), sub: 'โพสต์แล้ว' },
                   { label: 'งานที่รอ',         value: String(kpi.contentTotal - kpi.contentDone), sub: 'ยังไม่เสร็จ' },
                 ].map(s => (
-                  <div key={s.label} className="text-center py-3 border border-[var(--color-border-soft)] rounded-2xl">
+                  <div key={s.label} className="text-center py-3 border border-[var(--color-border-soft)] rounded-[var(--radius-lg)]">
                     <p className="text-xs text-[var(--color-text-faint)] mb-1">{s.label}</p>
                     <p className="text-xl font-semibold text-[var(--color-text)]">{s.value}</p>
                     <p className="text-[11px] text-[var(--color-text-faint)] mt-0.5">{s.sub}</p>
@@ -816,7 +816,7 @@ export default function UserProfile() {
           {/* KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiCard label="Campaigns ดูแล" value={String(kpi.adsTotal)} color="bg-[var(--color-accent-soft)]" />
-            <KpiCard label="Leads รวม"       value={String(kpi.totalLeads)} color="bg-violet-500" />
+            <KpiCard label="Leads รวม"       value={String(kpi.totalLeads)} color="bg-[var(--color-purple)]" />
             <KpiCard label="Budget ดูแล"     value={fmt(kpi.totalBudget, '฿')}
               sub={`ใช้ไป ${fmt(kpi.totalSpent, '฿')}`} color="bg-[var(--color-warning)]" />
             <KpiCard label="Avg ROAS"         value={`${kpi.avgRoas.toFixed(2)}x`}
@@ -917,7 +917,7 @@ export default function UserProfile() {
             <KpiCard label="Deal Value รวม"   value={fmt(kpi.totalDeal, '฿')}
               sub="เฉพาะที่ปิดแล้ว" color="bg-[var(--color-warning)]" />
             <KpiCard label="Avg Deal Size"    value={kpi.avgDeal > 0 ? fmt(kpi.avgDeal, '฿') : '—'}
-              sub="ต่อ lead ที่ปิด" color="bg-violet-500" />
+              sub="ต่อ lead ที่ปิด" color="bg-[var(--color-purple)]" />
           </div>
 
           {/* Leads table */}

@@ -78,7 +78,7 @@ function Section({ icon, title, description, children }: {
   return (
     <div className={tableWrapCls}>
       <div className="px-5 py-4 border-b border-[var(--color-border-soft)] flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center shrink-0">
           {icon}
         </div>
         <div>
@@ -222,7 +222,7 @@ export default function EmailSettings() {
     <div className="space-y-5 max-w-3xl">
 
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดการตั้งค่าไม่สำเร็จ: {loadError}</span>
           <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
@@ -232,7 +232,7 @@ export default function EmailSettings() {
         <div className={tableWrapCls}>
           <div className="h-14 bg-[var(--color-canvas)] border-b border-[var(--color-border-soft)] animate-pulse" />
           <div className="p-5 space-y-4">
-            {[...Array(3)].map((_, j) => <div key={j} className="h-10 bg-[var(--color-surface)] rounded-xl animate-pulse" />)}
+            {[...Array(3)].map((_, j) => <div key={j} className="h-10 bg-[var(--color-surface)] rounded-[var(--radius-md)] animate-pulse" />)}
           </div>
         </div>
       ) : (
@@ -243,7 +243,7 @@ export default function EmailSettings() {
             description="ตั้งค่า Resend API สำหรับส่ง Report อัตโนมัติ"
           >
             {/* Guide banner */}
-            <div className="mb-5 bg-[var(--color-accent-soft)] border border-[var(--color-accent-soft)] rounded-2xl p-4 text-sm text-[var(--color-accent-text)] space-y-2">
+            <div className="mb-5 bg-[var(--color-accent-soft)] border border-[var(--color-accent-soft)] rounded-[var(--radius-lg)] p-4 text-sm text-[var(--color-accent-text)] space-y-2">
               <p className="font-semibold flex items-center gap-1.5">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
@@ -350,7 +350,7 @@ export default function EmailSettings() {
               </div>
 
               {testResult && (
-                <div className={`mt-2.5 flex items-start gap-2 text-sm px-3.5 py-2.5 rounded-xl border ${
+                <div className={`mt-2.5 flex items-start gap-2 text-sm px-3.5 py-2.5 rounded-[var(--radius-md)] border ${
                   testResult.ok
                     ? 'bg-[var(--color-success-soft)] border-[var(--color-success-soft)] text-[var(--color-success)]'
                     : 'bg-[var(--color-danger-soft)] border-[var(--color-danger-soft)] text-[var(--color-danger)]'
@@ -375,7 +375,7 @@ export default function EmailSettings() {
       {/* Sticky save bar */}
       {isDirty && !loading && (
         <div className="sticky bottom-6 flex justify-end">
-          <div className="flex items-center gap-2 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-2xl px-4 py-2.5 shadow-lg">
+          <div className="flex items-center gap-2 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[var(--radius-lg)] px-4 py-2.5 shadow-lg">
             <button onClick={discard} className={btnSecondary}>ยกเลิก</button>
             <button onClick={saveAll} disabled={saving} className={btnPrimary}>
               <IconSave />

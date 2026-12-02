@@ -64,7 +64,7 @@ export default function OrdersSettingsPanel() {
               {METHODS.map(m => (
                 <div
                   key={m.key}
-                  className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg transition-colors"
+                  className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-[var(--radius-md)] transition-colors"
                   style={{ color: 'var(--color-text)' }}
                   onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
                   onMouseLeave={e => (e.currentTarget.style.backgroundColor = '')}
@@ -93,7 +93,7 @@ export default function OrdersSettingsPanel() {
             <div className="space-y-1">
               {STATUSES.map(s => (
                 <div key={s.key} className="flex items-center gap-2">
-                  <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg flex-1 text-center ${s.cls}`}>
+                  <span className={`text-xs font-semibold px-2.5 py-1 rounded-[var(--radius-md)] flex-1 text-center ${s.cls}`}>
                     {s.label}
                   </span>
                   {s.arrow && (

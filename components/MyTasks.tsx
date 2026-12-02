@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useProfile } from '@/lib/profile-context'
-import { todayStr } from './TableState'
+import { todayStr } from '@/lib/utils'
 import { showToast } from './Toast'
 import ContentAssets, { type ContentAsset } from './ContentAssets'
 import { contentStatusStyle as statusStyle } from '@/lib/status-styles'
@@ -568,10 +568,10 @@ export default function MyTasks() {
   if (loading) return (
     <div className="p-6 space-y-4">
       {[1,2,3].map(i => (
-        <div key={i} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 space-y-3 animate-pulse">
+        <div key={i} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 space-y-3 animate-pulse">
           <div className="h-4 bg-[var(--color-surface)] rounded w-1/3" />
-          <div className="h-12 bg-[var(--color-canvas)] rounded-xl" />
-          <div className="h-12 bg-[var(--color-canvas)] rounded-xl" />
+          <div className="h-12 bg-[var(--color-canvas)] rounded-[var(--radius-md)]" />
+          <div className="h-12 bg-[var(--color-canvas)] rounded-[var(--radius-md)]" />
         </div>
       ))}
     </div>
@@ -594,7 +594,7 @@ export default function MyTasks() {
       </div>
 
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-2">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-2">
           {loadError}
           <button onClick={load} className="underline">ลองใหม่</button>
         </div>
@@ -613,7 +613,7 @@ export default function MyTasks() {
 
       {/* Tabs (manager/admin only) */}
       {canManage && (
-        <div className="flex gap-1 bg-[var(--color-surface)] p-1 rounded-xl w-fit">
+        <div className="flex gap-1 bg-[var(--color-surface)] p-1 rounded-[var(--radius-md)] w-fit">
           <TabBtn active={activeTab === 'mine'} onClick={() => setActiveTab('mine')}>งานของฉัน</TabBtn>
           <TabBtn active={activeTab === 'team'} onClick={() => setActiveTab('team')}>
             ภาพรวมทีม
@@ -630,19 +630,19 @@ export default function MyTasks() {
       <div className="flex gap-2 flex-wrap items-center">
         {allBrands.length > 1 && (
           <select value={filterBrand} onChange={e => setFilterBrand(e.target.value)}
-            className="border border-[var(--color-border)] rounded-xl px-3.5 py-2 text-sm bg-[var(--color-surface-raised)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]">
+            className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3.5 py-2 text-sm bg-[var(--color-surface-raised)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]">
             <option value="all">ทุก Brand</option>
             {allBrands.map(b => <option key={b} value={b}>{b}</option>)}
           </select>
         )}
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-          className="border border-[var(--color-border)] rounded-xl px-3.5 py-2 text-sm bg-[var(--color-surface-raised)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]">
+          className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3.5 py-2 text-sm bg-[var(--color-surface-raised)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]">
           <option value="all">ทุกสถานะ</option>
           {ALL_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
         {(filterBrand !== 'all' || filterStatus !== 'all') && (
           <button onClick={() => { setFilterBrand('all'); setFilterStatus('all') }}
-            className="text-sm text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-3 py-2 rounded-xl hover:bg-[var(--color-surface)] transition-colors">
+            className="text-sm text-[var(--color-text-faint)] hover:text-[var(--color-text)] px-3 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">
             ล้างตัวกรอง ✕
           </button>
         )}
@@ -663,7 +663,7 @@ export default function MyTasks() {
                   { key: 'done'       as GroupKey, label: 'เสร็จแล้ว',                  accent: 'border-[var(--color-border-soft)] opacity-70' },
                 ]
               ).filter(g => grouped[g.key].length > 0).map(({ key, label, accent }) => (
-                <div key={key} className={`bg-[var(--color-surface-raised)] rounded-2xl border overflow-hidden shadow-sm ${accent}`}>
+                <div key={key} className={`bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border overflow-hidden shadow-sm ${accent}`}>
                   <div className="px-5 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <h2 className="text-sm font-semibold text-[var(--color-text)]">{label}</h2>
@@ -685,7 +685,7 @@ export default function MyTasks() {
                     </div>
                     <span className="text-xs text-[var(--color-text-faint)] tabular-nums">{grouped[key].length} รายการ</span>
                   </div>
-                  <div className="divide-y divide-slate-50">
+                  <div className="divide-y divide-[var(--color-border-soft)]">
                     {grouped[key].map(task => (
                       <TaskRow
                         key={`${task.id}-${task.myRole}`}
@@ -723,10 +723,10 @@ export default function MyTasks() {
           ? <EmptyState message="ไม่มีงานที่กำลังดำเนินการในทีม" />
           : <div className="space-y-4">
               {teamGroups.map(group => (
-                <div key={group.person_id} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-sm">
+                <div key={group.person_id} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border)] overflow-hidden shadow-sm">
                   {/* Person header */}
                   <div className="px-5 py-3 bg-[var(--color-canvas)] border-b border-[var(--color-border-soft)] flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-400 to-slate-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[var(--color-text-muted)] flex items-center justify-center text-white text-xs font-bold shrink-0">
                       {group.person_name.charAt(0)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -752,7 +752,7 @@ export default function MyTasks() {
                     </div>
                   </div>
                   {/* Tasks */}
-                  <div className="divide-y divide-slate-50">
+                  <div className="divide-y divide-[var(--color-border-soft)]">
                     {group.tasks.map(task => (
                       <TaskRow
                         key={`team-${task.id}-${task.myRole}`}
@@ -897,7 +897,7 @@ function TaskRow({
         <span className="shrink-0 text-[10px] font-bold text-[var(--color-text-faint)] w-10 text-center">{task.type}</span>
 
         {/* Role badge */}
-        <span className={`shrink-0 hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-lg ${roleColor[myRole]}`}>
+        <span className={`shrink-0 hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-[var(--radius-md)] ${roleColor[myRole]}`}>
           {roleLabel[myRole]}
         </span>
 
@@ -958,7 +958,7 @@ function TaskRow({
             {task.objective && <InfoPair label="Objective" value={task.objective} className="col-span-2" />}
             {task.hook      && <InfoPair label="Hook"      value={task.hook}      className="col-span-2" />}
             {task.issues    && (
-              <div className="col-span-2 sm:col-span-4 bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-xl px-3 py-2">
+              <div className="col-span-2 sm:col-span-4 bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3 py-2">
                 <p className="text-xs font-semibold text-[var(--color-danger)] mb-0.5">Issues / ข้อแก้ไข</p>
                 <p className="text-xs text-[var(--color-danger)]">{task.issues}</p>
               </div>
@@ -1005,12 +1005,12 @@ function TaskRow({
             <>
           {/* Acknowledge */}
           {!isDone && !task.acknowledged_at && (
-            <div className="flex items-center gap-2 p-3 bg-[var(--color-accent-soft)] rounded-xl border border-[var(--color-accent-soft)]">
+            <div className="flex items-center gap-2 p-3 bg-[var(--color-accent-soft)] rounded-[var(--radius-md)] border border-[var(--color-accent-soft)]">
               <span className="text-xs text-[var(--color-accent-text)] flex-1">กด "รับงาน" เพื่อยืนยันว่าเห็นงานนี้แล้ว</span>
               <button
                 onClick={e => { e.stopPropagation(); onAcknowledge(task) }}
                 disabled={!!isActioning}
-                className="text-xs font-semibold bg-[var(--color-accent)] text-white px-4 py-1.5 rounded-lg hover:bg-[var(--color-accent-soft)] transition-colors disabled:opacity-40"
+                className="text-xs font-semibold bg-[var(--color-accent)] text-white px-4 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-hover)] transition-colors disabled:opacity-40"
               >
                 {isActioning ? '...' : 'รับงาน'}
               </button>
@@ -1022,7 +1022,7 @@ function TaskRow({
             <div className="space-y-2">
               {/* Optional extra fields */}
               {showAdvanceForm && (
-                <div className="space-y-2 bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border)] p-3">
+                <div className="space-y-2 bg-[var(--color-surface-raised)] rounded-[var(--radius-md)] border border-[var(--color-border)] p-3">
                   {needsFileLink && (
                     <div>
                       <label className="text-xs text-[var(--color-text-muted)] block mb-1">ลิงก์ไฟล์งาน (สำหรับ approver)</label>
@@ -1031,7 +1031,7 @@ function TaskRow({
                         onChange={e => setAdvFileLink(e.target.value)}
                         onClick={e => e.stopPropagation()}
                         placeholder="https://drive.google.com/..."
-                        className="w-full border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
+                        className="w-full border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
                       />
                     </div>
                   )}
@@ -1043,7 +1043,7 @@ function TaskRow({
                         value={advSchedDate}
                         onChange={e => setAdvSchedDate(e.target.value)}
                         onClick={e => e.stopPropagation()}
-                        className="border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
+                        className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
                       />
                     </div>
                   )}
@@ -1055,7 +1055,7 @@ function TaskRow({
                         onChange={e => setAdvPostLink(e.target.value)}
                         onClick={e => e.stopPropagation()}
                         placeholder="https://facebook.com/..."
-                        className="w-full border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
+                        className="w-full border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
                       />
                     </div>
                   )}
@@ -1065,14 +1065,14 @@ function TaskRow({
                 <button
                   onClick={e => { e.stopPropagation(); handleAdvance() }}
                   disabled={!!isActioning}
-                  className="text-xs font-semibold bg-[var(--color-success)] text-white px-4 py-2 rounded-xl hover:bg-[var(--color-success)] transition-colors disabled:opacity-40"
+                  className="text-xs font-semibold bg-[var(--color-success)] text-white px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-success)] transition-colors disabled:opacity-40"
                 >
                   {isActioning ? '...' : advLabel}
                 </button>
                 {showAdvanceForm && (
                   <button
                     onClick={e => { e.stopPropagation(); setShowAdvanceForm(false) }}
-                    className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] px-3 py-2 rounded-xl hover:bg-[var(--color-surface)]"
+                    className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] px-3 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)]"
                   >
                     ยกเลิก
                   </button>
@@ -1088,38 +1088,38 @@ function TaskRow({
                 <button
                   onClick={e => { e.stopPropagation(); onAdvance(task) }}
                   disabled={!!isActioning}
-                  className="text-xs font-semibold bg-[var(--color-success)] text-white px-4 py-2 rounded-xl hover:bg-[var(--color-success)] transition-colors disabled:opacity-40"
+                  className="text-xs font-semibold bg-[var(--color-success)] text-white px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-success)] transition-colors disabled:opacity-40"
                 >
                   {isActioning ? '...' : 'อนุมัติ'}
                 </button>
                 <button
                   onClick={e => { e.stopPropagation(); setShowRejectForm(!showRejectForm); setRejectIssues(task.issues || '') }}
-                  className="text-xs font-semibold bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] px-4 py-2 rounded-xl hover:bg-[var(--color-danger-soft)] transition-colors"
+                  className="text-xs font-semibold bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-danger-soft)] transition-colors"
                 >
                   ส่งกลับแก้ไข
                 </button>
               </div>
               {showRejectForm && (
-                <div className="bg-[var(--color-surface-raised)] border border-[var(--color-danger-soft)] rounded-xl p-3 space-y-2" onClick={e => e.stopPropagation()}>
+                <div className="bg-[var(--color-surface-raised)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] p-3 space-y-2" onClick={e => e.stopPropagation()}>
                   <label className="text-xs font-medium text-[var(--color-danger)]">ระบุข้อแก้ไข</label>
                   <textarea
                     value={rejectIssues}
                     onChange={e => setRejectIssues(e.target.value)}
                     rows={2}
                     placeholder="บอกสิ่งที่ต้องแก้ไข..."
-                    className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"
+                    className="w-full border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"
                   />
                   <div className="flex gap-2">
                     <button
                       onClick={() => { onReject(task, rejectIssues); setShowRejectForm(false) }}
                       disabled={!!isActioning}
-                      className="text-xs font-semibold bg-[var(--color-danger)] text-white px-4 py-1.5 rounded-lg hover:bg-[var(--color-danger)] disabled:opacity-40"
+                      className="text-xs font-semibold bg-[var(--color-danger)] text-white px-4 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-danger)] disabled:opacity-40"
                     >
                       {isActioning ? '...' : 'ส่งกลับ'}
                     </button>
                     <button
                       onClick={() => setShowRejectForm(false)}
-                      className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-surface)]"
+                      className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)]"
                     >
                       ยกเลิก
                     </button>
@@ -1212,7 +1212,7 @@ function InlineFieldUpdate({ label, value, placeholder, onSave }: {
         value={val}
         onChange={e => setVal(e.target.value)}
         placeholder={placeholder}
-        className="flex-1 border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
+        className="flex-1 border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)]"
         onKeyDown={e => {
           if (e.key === 'Enter')  { onSave(val); setEditing(false) }
           if (e.key === 'Escape') { setEditing(false) }
@@ -1239,7 +1239,7 @@ function ReassignPicker({ label, currentId, currentName, profiles, onSave }: {
           value={sel}
           onChange={e => setSel(e.target.value)}
           onClick={e => e.stopPropagation()}
-          className="flex-1 border border-[var(--color-border)] rounded-lg px-2 py-1.5 text-xs bg-[var(--color-surface-raised)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] min-w-0"
+          className="flex-1 border border-[var(--color-border)] rounded-[var(--radius-md)] px-2 py-1.5 text-xs bg-[var(--color-surface-raised)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] min-w-0"
         >
           <option value="">— ไม่ระบุ —</option>
           {profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -1251,7 +1251,7 @@ function ReassignPicker({ label, currentId, currentName, profiles, onSave }: {
               const name = profiles.find(p => p.id === sel)?.name || ''
               onSave(sel, name)
             }}
-            className="shrink-0 text-[10px] font-semibold bg-[var(--color-success)] text-white px-2 py-1.5 rounded-lg hover:bg-[var(--color-success)]"
+            className="shrink-0 text-[10px] font-semibold bg-[var(--color-success)] text-white px-2 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-success)]"
           >
             บันทึก
           </button>
@@ -1270,7 +1270,7 @@ function Chip({ label, value, color }: { label: string; value: number; color: st
     purple: 'bg-[var(--color-purple-soft)] border-[var(--color-purple-soft)] text-[var(--color-purple)]',
   }
   return (
-    <div className={`rounded-xl border px-4 py-2.5 flex items-center gap-2 shadow-sm ${colors[color] || colors.slate}`}>
+    <div className={`rounded-[var(--radius-md)] border px-4 py-2.5 flex items-center gap-2 shadow-sm ${colors[color] || colors.slate}`}>
       <span className="text-sm">{label}</span>
       <span className="text-sm font-bold tabular-nums">{value}</span>
     </div>
@@ -1281,7 +1281,7 @@ function TabBtn({ active, onClick, children }: { active: boolean; onClick: () =>
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${
+      className={`px-4 py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-colors flex items-center gap-1 ${
         active ? 'bg-[var(--color-surface-raised)] text-[var(--color-text)] shadow-sm' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
       }`}
     >
@@ -1301,7 +1301,7 @@ function InfoPair({ label, value, className }: { label: string; value: string; c
 
 function EmptyState({ message }: { message?: string }) {
   return (
-    <div className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-12 text-center">
+    <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-12 text-center">
       <p className="text-[var(--color-text-faint)] text-sm">{message ?? 'ยังไม่มีงานที่มอบหมายให้คุณ'}</p>
     </div>
   )

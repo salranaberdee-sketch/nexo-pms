@@ -52,7 +52,7 @@ export default function MultiPersonPicker({
             return (
               <span
                 key={id}
-                className="inline-flex items-center gap-1.5 bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] border border-[var(--color-accent-ring)] text-xs font-medium px-2.5 py-1 rounded-lg"
+                className="inline-flex items-center gap-1.5 bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] border border-[var(--color-accent-ring)] text-xs font-medium px-2.5 py-1 rounded-[var(--radius-md)]"
               >
                 {name}
                 <button
@@ -76,7 +76,7 @@ export default function MultiPersonPicker({
         <select
           value=""
           onChange={e => { if (e.target.value) add(e.target.value) }}
-          className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text-muted)]"
+          className="w-full border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text-muted)]"
         >
           <option value="">{placeholder}</option>
           {available.map(p => (

@@ -85,7 +85,6 @@ export default function Dashboard() {
     const todayRevenue = todayOrders.reduce((s: number, o: any) => s + Number(o.total_amount ?? 0), 0)
     const pendingRevenue = pendingOrders.reduce((s: number, o: any) => s + (Number(o.total_amount ?? 0) - Number(o.amount_paid ?? 0)), 0)
     setOrdersInfo({ todayRevenue, pendingRevenue, todayCount: todayOrders.length, pendingCount: pendingOrders.length })
-    ;(window as any).__dashboardOrdersInfo = { todayRevenue, pendingRevenue, todayCount: todayOrders.length, pendingCount: pendingOrders.length }
     setLastUpdated(new Date())
     setLoading(false)
     setRefreshing(false)
@@ -190,12 +189,12 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-[var(--color-success-soft)] rounded-xl p-4">
+            <div className="bg-[var(--color-success-soft)] rounded-[var(--radius-md)] p-4">
               <p className="text-xs text-[var(--color-text-muted)] mb-1">ยอดขายรวม</p>
               <p className="text-xl font-bold text-[var(--color-success)]">฿{totalActual.toLocaleString()}</p>
               <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{pct}% ของเป้า ฿{totalTarget.toLocaleString()}</p>
             </div>
-            <div className="bg-[var(--color-canvas)] rounded-xl p-4">
+            <div className="bg-[var(--color-canvas)] rounded-[var(--radius-md)] p-4">
               <p className="text-xs text-[var(--color-text-muted)] mb-1">ยังขาดอยู่</p>
               <p className="text-xl font-bold text-[var(--color-danger)]">฿{Math.max(0, totalTarget - totalActual).toLocaleString()}</p>
               <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{sales.length} product</p>
@@ -203,7 +202,7 @@ export default function Dashboard() {
           </div>
           {/* Lead-linked revenue summary */}
           {closedLeadsInfo.totalLeadRevenue > 0 && (
-            <div className="bg-[var(--color-accent-soft)] rounded-xl p-3.5 flex items-center justify-between">
+            <div className="bg-[var(--color-accent-soft)] rounded-[var(--radius-md)] p-3.5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-[var(--color-accent-text)]">มาจาก Leads</p>
                 <p className="text-xs text-[var(--color-accent-text)] mt-0.5">{closedLeadsInfo.linkedCount} leads ปิดการขาย</p>
@@ -221,7 +220,7 @@ export default function Dashboard() {
                 const rowPct = target > 0 ? Math.round((actual / target) * 100) : 0
                 const barColor = rowPct >= 80 ? 'bg-[var(--color-success)]' : rowPct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
                 return (
-                  <div key={s.product_id} className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-3.5">
+                  <div key={s.product_id} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)] p-3.5">
                     <div className="flex items-center justify-between mb-2">
                       <div>
                         <span className="font-semibold text-[var(--color-text)] text-sm">{prod?.name || s.product_id}</span>
@@ -250,12 +249,12 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-[var(--color-warning-soft)] rounded-xl p-4">
+            <div className="bg-[var(--color-warning-soft)] rounded-[var(--radius-md)] p-4">
               <p className="text-xs text-[var(--color-text-muted)] mb-1">งบทั้งหมด</p>
               <p className="text-xl font-bold text-[var(--color-warning)]">฿{totalBudget.toLocaleString()}</p>
               <p className="text-xs text-[var(--color-text-faint)] mt-0.5">ใช้ไป ฿{totalSpent.toLocaleString()}</p>
             </div>
-            <div className="bg-[var(--color-canvas)] rounded-xl p-4">
+            <div className="bg-[var(--color-canvas)] rounded-[var(--radius-md)] p-4">
               <p className="text-xs text-[var(--color-text-muted)] mb-1">คงเหลือ</p>
               <p className="text-xl font-bold text-[var(--color-text)]">฿{(totalBudget - totalSpent).toLocaleString()}</p>
               <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{totalBudget > 0 ? Math.round((totalBudget - totalSpent) / totalBudget * 100) : 0}%</p>
@@ -270,13 +269,13 @@ export default function Dashboard() {
                 const spentPct  = allocated > 0 ? Math.round(spent / allocated * 100) : 0
                 const over      = spent > allocated
                 return (
-                  <div key={a.id} className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-3.5">
+                  <div key={a.id} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)] p-3.5">
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="min-w-0">
                         <span className="font-semibold text-[var(--color-text)] text-sm truncate block">{a.campaign_name}</span>
                         <span className="text-xs text-[var(--color-text-faint)]">{a.product_id} · {a.month}</span>
                       </div>
-                      {over && <span className="shrink-0 text-xs bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-2 py-0.5 rounded-lg font-semibold ml-2">เกินงบ</span>}
+                      {over && <span className="shrink-0 text-xs bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-2 py-0.5 rounded-[var(--radius-md)] font-semibold ml-2">เกินงบ</span>}
                     </div>
                     <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)] mb-1.5">
                       <div className={`h-full rounded-full ${over ? 'bg-[var(--color-danger)]' : spentPct >= 80 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-accent-soft)]'}`}
@@ -301,12 +300,12 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-[var(--color-info-soft)] rounded-xl p-4">
+            <div className="bg-[var(--color-info-soft)] rounded-[var(--radius-md)] p-4">
               <p className="text-xs text-[var(--color-text-muted)] mb-1">Leads รวม (Ads)</p>
               <p className="text-xl font-bold text-[var(--color-info)]">{totalLeads.toLocaleString()}</p>
               <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{ads.length} campaigns</p>
             </div>
-            <div className="bg-[var(--color-canvas)] rounded-xl p-4">
+            <div className="bg-[var(--color-canvas)] rounded-[var(--radius-md)] p-4">
               <p className="text-xs text-[var(--color-text-muted)] mb-1">CPL เฉลี่ย</p>
               <p className="text-xl font-bold text-[var(--color-text)]">
                 ฿{totalLeads > 0 ? Math.round(totalSpent / totalLeads).toLocaleString() : '—'}
@@ -316,7 +315,7 @@ export default function Dashboard() {
           </div>
           {/* Leads CRM summary */}
           {closedLeadsInfo.totalClosed > 0 && (
-            <div className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-4 space-y-3">
+            <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)] p-4 space-y-3">
               <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide">ปิดการขาย (CRM Leads)</p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -329,7 +328,7 @@ export default function Dashboard() {
                 </div>
               </div>
               {closedLeadsInfo.unlinkedCount > 0 && (
-                <div className="flex items-center gap-2.5 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-lg px-3.5 py-2.5">
+                <div className="flex items-center gap-2.5 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-warning)] shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                   <p className="text-xs text-[var(--color-warning)]">
                     <span className="font-semibold">{closedLeadsInfo.unlinkedCount} Lead</span> ยังไม่เชื่อมกับ Sales — ไปกดปุ่ม "บันทึกยอดขาย" ที่หน้า Leads
@@ -345,7 +344,7 @@ export default function Dashboard() {
             ) : (
               <div className="space-y-2">
                 {sorted.map(a => (
-                  <div key={a.id} className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-3.5">
+                  <div key={a.id} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)] p-3.5">
                     <div className="flex items-center justify-between mb-2">
                       <div className="min-w-0">
                         <span className="font-semibold text-[var(--color-text)] text-sm truncate block">{a.campaign_name}</span>
@@ -380,7 +379,7 @@ export default function Dashboard() {
             <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">แยกตามสถานะ</p>
             <div className="grid grid-cols-2 gap-2">
               {STATUSES.map(s => (
-                <div key={s} className={`rounded-xl px-3.5 py-3 flex items-center justify-between ${contentStatusStyle[s] || 'bg-[var(--color-surface)]'}`}>
+                <div key={s} className={`rounded-[var(--radius-md)] px-3.5 py-3 flex items-center justify-between ${contentStatusStyle[s] || 'bg-[var(--color-surface)]'}`}>
                   <span className="text-xs font-medium">{s}</span>
                   <span className="text-sm font-bold tabular-nums">{countByStatus[s] || 0}</span>
                 </div>
@@ -396,7 +395,7 @@ export default function Dashboard() {
                   const daysLate = Math.round((TODAY_MS - new Date(c.deadline).getTime()) / 86400000)
                   return (
                     <Link key={c.id} href={`/contents?product=${c.product_id}`}
-                      className="flex items-center gap-2 px-3 py-2 bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-lg hover:bg-[var(--color-danger-soft)] transition-colors">
+                      className="flex items-center gap-2 px-3 py-2 bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] hover:bg-[var(--color-danger-soft)] transition-colors">
                       <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{c.product_id}</span>
                       <span className="text-sm text-[var(--color-text)] flex-1 truncate">{c.title}</span>
                       <span className="text-xs text-[var(--color-danger)] font-medium shrink-0">เลย {daysLate} วัน</span>
@@ -415,7 +414,7 @@ export default function Dashboard() {
                 <div className="space-y-1.5">
                   {unassigned.slice(0, 5).map(c => (
                     <Link key={c.id} href={`/contents?product=${c.product_id}`}
-                      className="flex items-center gap-2 px-3 py-2 bg-[var(--color-canvas)] border border-[var(--color-border-soft)] rounded-lg hover:bg-[var(--color-surface)] transition-colors">
+                      className="flex items-center gap-2 px-3 py-2 bg-[var(--color-canvas)] border border-[var(--color-border-soft)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">
                       <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{c.product_id}</span>
                       <span className="text-sm text-[var(--color-text)] flex-1 truncate">{c.title}</span>
                       <span className={`text-xs px-1.5 py-0.5 rounded-md shrink-0 ${contentStatusStyle[c.status] || ''}`}>{c.status}</span>
@@ -457,11 +456,11 @@ export default function Dashboard() {
 
           {/* Sales */}
           {productSales && (
-            <div className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-4">
+            <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)] p-4">
               <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-3">ยอดขาย</p>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-2xl font-bold text-[var(--color-text)]">฿{actual.toLocaleString()}</span>
-                <span className={`text-xs px-2 py-1 rounded-lg font-medium ${salesStatusStyle[productSales.status] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'}`}>{productSales.status}</span>
+                <span className={`text-xs px-2 py-1 rounded-[var(--radius-md)] font-medium ${salesStatusStyle[productSales.status] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'}`}>{productSales.status}</span>
               </div>
               <div className="w-full h-2 rounded-full overflow-hidden bg-[var(--color-surface)] mb-1.5">
                 <div className={`h-full rounded-full ${rowPct >= 80 ? 'bg-[var(--color-success)]' : rowPct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'}`}
@@ -477,7 +476,7 @@ export default function Dashboard() {
               <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Content ({productContents.length} ชิ้น)</p>
               <div className="grid grid-cols-2 gap-2 mb-3">
                 {STATUSES.filter(s => productContents.some((c: any) => c.status === s)).map(s => (
-                  <div key={s} className={`rounded-lg px-3 py-2 flex items-center justify-between ${contentStatusStyle[s] || 'bg-[var(--color-surface)]'}`}>
+                  <div key={s} className={`rounded-[var(--radius-md)] px-3 py-2 flex items-center justify-between ${contentStatusStyle[s] || 'bg-[var(--color-surface)]'}`}>
                     <span className="text-xs font-medium">{s}</span>
                     <span className="text-sm font-bold">{productContents.filter((c: any) => c.status === s).length}</span>
                   </div>
@@ -488,7 +487,7 @@ export default function Dashboard() {
                   const overdue = c.deadline && c.deadline < TODAY && c.status !== 'โพสต์แล้ว'
                   const daysLate = overdue ? Math.round((TODAY_MS - new Date(c.deadline).getTime()) / 86400000) : 0
                   return (
-                    <div key={c.id} className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${overdue ? 'bg-[var(--color-danger-soft)] border-[var(--color-danger-soft)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border-soft)]'}`}>
+                    <div key={c.id} className={`flex items-center gap-2 px-3 py-2 rounded-[var(--radius-md)] border ${overdue ? 'bg-[var(--color-danger-soft)] border-[var(--color-danger-soft)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border-soft)]'}`}>
                       <span className="text-xs text-[var(--color-text-faint)] tabular-nums shrink-0 w-5">#{c.seq}</span>
                       <span className="text-sm text-[var(--color-text)] flex-1 truncate">{c.title}</span>
                       <span className={`text-xs px-1.5 py-0.5 rounded-md shrink-0 ${contentStatusStyle[c.status] || 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>{c.status}</span>
@@ -506,7 +505,7 @@ export default function Dashboard() {
               <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Ads ({productAds.length} campaigns)</p>
               <div className="space-y-1.5">
                 {productAds.map((a: any) => (
-                  <div key={a.id} className="flex items-center gap-2 px-3 py-2 bg-[var(--color-surface-raised)] rounded-lg border border-[var(--color-border-soft)]">
+                  <div key={a.id} className="flex items-center gap-2 px-3 py-2 bg-[var(--color-surface-raised)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)]">
                     <span className="text-sm text-[var(--color-text)] flex-1 truncate">{a.campaign_name}</span>
                     <span className="text-xs text-[var(--color-text-faint)] shrink-0">{a.month}</span>
                     <span className="text-xs font-medium text-[var(--color-info)] shrink-0">{Number(a.leads).toLocaleString()} leads</span>
@@ -522,20 +521,20 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-[var(--color-accent-soft)] rounded-xl p-4">
+            <div className="bg-[var(--color-accent-soft)] rounded-[var(--radius-md)] p-4">
               <p className="text-xs text-[var(--color-text-muted)] mb-1">รายได้วันนี้</p>
               <p className="text-xl font-bold text-[var(--color-accent-text)]">฿{ordersInfo.todayRevenue.toLocaleString()}</p>
               <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{ordersInfo.todayCount} orders</p>
             </div>
-            <div className="bg-[var(--color-warning-soft)] rounded-xl p-4">
+            <div className="bg-[var(--color-warning-soft)] rounded-[var(--radius-md)] p-4">
               <p className="text-xs text-[var(--color-text-muted)] mb-1">รอรับเงิน</p>
               <p className="text-xl font-bold text-[var(--color-warning)]">฿{ordersInfo.pendingRevenue.toLocaleString()}</p>
               <p className="text-xs text-[var(--color-text-faint)] mt-0.5">{ordersInfo.pendingCount} orders</p>
             </div>
           </div>
-          <div className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-4 text-center">
+          <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)] p-4 text-center">
             <p className="text-sm text-[var(--color-text-muted)] mb-3">ดูรายการขายทั้งหมดได้ที่หน้า Orders</p>
-            <Link href="/orders" className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] hover:bg-[var(--color-accent-soft)] px-4 py-2 rounded-xl transition-colors">
+            <Link href="/orders" className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] hover:bg-[var(--color-accent-soft)] px-4 py-2 rounded-[var(--radius-md)] transition-colors">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
@@ -551,7 +550,7 @@ export default function Dashboard() {
       return (
         <div className="space-y-4">
           {/* Formula note */}
-          <div className="bg-[var(--color-canvas)] rounded-xl p-3.5 text-xs text-[var(--color-text-muted)] space-y-1">
+          <div className="bg-[var(--color-canvas)] rounded-[var(--radius-md)] p-3.5 text-xs text-[var(--color-text-muted)] space-y-1">
             <p className="font-semibold text-[var(--color-text)] mb-1.5">สูตร (First-touch Attribution)</p>
             <p>💰 ROI = Revenue – ต้นทุนผลิต – ส่วนแบ่งงบ Ads</p>
             <p>📊 Revenue = leads ที่ปิดการขายที่ link มาจาก content นี้</p>
@@ -561,11 +560,11 @@ export default function Dashboard() {
           {/* Summary */}
           {totalDealRevenue > 0 && (
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-[var(--color-success-soft)] rounded-xl p-3.5">
+              <div className="bg-[var(--color-success-soft)] rounded-[var(--radius-md)] p-3.5">
                 <p className="text-xs text-[var(--color-text-muted)] mb-1">Revenue รวม</p>
                 <p className="text-xl font-bold text-[var(--color-success)]">฿{totalDealRevenue.toLocaleString()}</p>
               </div>
-              <div className={`rounded-xl p-3.5 ${totalROI >= 0 ? 'bg-[var(--color-success-soft)]' : 'bg-[var(--color-danger-soft)]'}`}>
+              <div className={`rounded-[var(--radius-md)] p-3.5 ${totalROI >= 0 ? 'bg-[var(--color-success-soft)]' : 'bg-[var(--color-danger-soft)]'}`}>
                 <p className="text-xs text-[var(--color-text-muted)] mb-1">ROI รวม</p>
                 <p className={`text-xl font-bold ${totalROI >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-danger)]'}`}>
                   {totalROI >= 0 ? '+' : ''}฿{totalROI.toLocaleString()}
@@ -590,7 +589,7 @@ export default function Dashboard() {
                   const isPositive = roi > 0
                   const roiPct = r.roi_pct !== null ? Number(r.roi_pct) : null
                   return (
-                    <div key={r.content_id} className="bg-[var(--color-surface-raised)] rounded-xl border border-[var(--color-border-soft)] p-3.5">
+                    <div key={r.content_id} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)] p-3.5">
                       <div className="flex items-start gap-2.5">
                         {/* Rank */}
                         <span className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold
@@ -715,7 +714,7 @@ export default function Dashboard() {
               </div>
               <button onClick={() => openPanel(activePanel === 'roi' ? null : 'roi')}
                 className={`text-xs px-3 py-1.5 rounded-[var(--radius-md)] font-medium transition-[background-color,color] duration-150
-                  ${activePanel === 'roi' ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] hover:bg-[var(--color-accent-soft)]'}`}>
+                  ${activePanel === 'roi' ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] hover:bg-[var(--color-accent-hover)]'}`}>
                 {activePanel === 'roi' ? 'ปิด ✕' : 'ดูทั้งหมด →'}
               </button>
             </div>
@@ -863,9 +862,9 @@ export default function Dashboard() {
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end max-w-[120px] sm:max-w-none">
-                          {person.contents.length > 0 && <span className="text-xs text-violet-600 bg-violet-50 px-2 py-1 rounded-lg font-medium">{person.contents.length} content</span>}
-                          {person.ads.length > 0      && <span className="text-xs text-[var(--color-warning)] bg-[var(--color-warning-soft)] px-2 py-1 rounded-lg font-medium">{person.ads.length} ads</span>}
-                          {person.products.length > 0 && <span className="text-xs text-[var(--color-info)] bg-[var(--color-info-soft)] px-2 py-1 rounded-lg font-medium">{person.products.length} product</span>}
+                          {person.contents.length > 0 && <span className="text-xs text-[var(--color-purple)] bg-[var(--color-purple-soft)] px-2 py-1 rounded-[var(--radius-md)] font-medium">{person.contents.length} content</span>}
+                          {person.ads.length > 0      && <span className="text-xs text-[var(--color-warning)] bg-[var(--color-warning-soft)] px-2 py-1 rounded-[var(--radius-md)] font-medium">{person.ads.length} ads</span>}
+                          {person.products.length > 0 && <span className="text-xs text-[var(--color-info)] bg-[var(--color-info-soft)] px-2 py-1 rounded-[var(--radius-md)] font-medium">{person.products.length} product</span>}
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className={`text-[var(--color-text-faint)] transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`}><polyline points="6 9 12 15 18 9" /></svg>
                         </div>
                       </button>
@@ -886,7 +885,7 @@ export default function Dashboard() {
                                   const daysLate = overdue ? Math.round((TODAY_MS - new Date(c.deadline).getTime()) / 86400000) : 0
                                   return (
                                     <Link key={c.id} href={`/contents?product=${c.product_id}`}
-                                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition-colors hover:border-[var(--color-accent-soft)] hover:bg-[var(--color-surface-raised)] ${overdue ? 'bg-[var(--color-danger-soft)] border-[var(--color-danger-soft)]' : soon ? 'bg-[var(--color-warning-soft)] border-[var(--color-warning-soft)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border-soft)]'}`}>
+                                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-md)] border transition-colors hover:border-[var(--color-accent-soft)] hover:bg-[var(--color-surface-raised)] ${overdue ? 'bg-[var(--color-danger-soft)] border-[var(--color-danger-soft)]' : soon ? 'bg-[var(--color-warning-soft)] border-[var(--color-warning-soft)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border-soft)]'}`}>
                                       <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-md ${contentStatusStyle[c.status] || 'bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}>{c.status}</span>
                                       <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{c.product_id}</span>
                                       <span className="text-sm text-[var(--color-text)] flex-1 truncate">{c.title}</span>
@@ -904,7 +903,7 @@ export default function Dashboard() {
                               <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Ads</p>
                               <div className="space-y-2">
                                 {person.ads.map((a: any) => (
-                                  <Link key={a.id} href="/ads" className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-accent-soft)] transition-colors">
+                                  <Link key={a.id} href="/ads" className="flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-accent-soft)] transition-colors">
                                     <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{a.product_id}</span>
                                     <span className="text-sm text-[var(--color-text)] flex-1 truncate">{a.campaign_name}</span>
                                     <span className="text-xs text-[var(--color-text-faint)] shrink-0">{a.month}</span>
@@ -918,7 +917,7 @@ export default function Dashboard() {
                               <p className="text-xs font-semibold text-[var(--color-text-faint)] uppercase tracking-wide mb-2">Product</p>
                               <div className="space-y-2">
                                 {person.products.map((p: any) => (
-                                  <Link key={p.id} href="/products" className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-accent-soft)] transition-colors">
+                                  <Link key={p.id} href="/products" className="flex items-center gap-3 px-3.5 py-2.5 rounded-[var(--radius-md)] border border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-accent-soft)] transition-colors">
                                     <span className="font-mono text-xs text-[var(--color-text-faint)] shrink-0">{p.product_id}</span>
                                     <span className="text-sm text-[var(--color-text)] flex-1">{p.name}</span>
                                     <span className={`text-xs px-2 py-0.5 rounded-md font-medium ${productStatusStyle[p.status] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'}`}>{p.status}</span>
@@ -975,7 +974,7 @@ export default function Dashboard() {
                     const rowPct = target > 0 ? Math.round((actual / target) * 100) : 0
                     const barColor = rowPct >= 80 ? 'bg-[var(--color-success)]' : rowPct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
                     const adsSpent = adsForProduct.reduce((sum: number, a: any) => sum + Number(a.budget_spent || 0), 0)
-                    const TODAY_STR = new Date().toISOString().split('T')[0]
+                    const TODAY_STR = todayStr()
                     const overdueContents = c.filter((x: any) => x.status !== 'โพสต์แล้ว' && x.deadline && x.deadline < TODAY_STR)
                     const daysLeft = s?.period_end ? Math.max(0, Math.round((new Date(s.period_end).getTime() - TODAY_MS) / 86400000)) : null
                     const isActive = activePanel === 'product' && activePanelProduct === p.product_id
@@ -1042,7 +1041,7 @@ export default function Dashboard() {
                 const rowPct = target > 0 ? Math.round((actual / target) * 100) : 0
                 const barColor = rowPct >= 80 ? 'bg-[var(--color-success)]' : rowPct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
                 const adsSpent = adsForProduct.reduce((sum: number, a: any) => sum + Number(a.budget_spent || 0), 0)
-                const TODAY_STR = new Date().toISOString().split('T')[0]
+                const TODAY_STR = todayStr()
                 const overdueContents = c.filter((x: any) => x.status !== 'โพสต์แล้ว' && x.deadline && x.deadline < TODAY_STR)
                 const daysLeft = s?.period_end ? Math.max(0, Math.round((new Date(s.period_end).getTime() - TODAY_MS) / 86400000)) : null
                 const isActive = activePanel === 'product' && activePanelProduct === p.product_id

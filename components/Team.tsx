@@ -5,10 +5,10 @@ import { createClient } from '@/lib/supabase'
 import { useProfile, useCan } from '@/lib/profile-context'
 import StatusSelect from './StatusSelect'
 import SearchInput from './SearchInput'
-import { TableSkeleton, EmptyState } from './TableState'
+import { EmptyState, CardSkeleton } from './TableState'
 import { showToast } from './Toast'
 import { ConfirmModal } from './Modal'
-import { btnDanger, thCls, tdCls, tableWrapCls } from '@/lib/cx'
+import { btnDanger } from '@/lib/cx'
 import { IconTrash } from '@/lib/icons'
 import { roleStyle, approvalStatusStyle } from '@/lib/status-styles'
 import type { Tables } from '@/src/types/database'
@@ -239,7 +239,7 @@ export default function Team() {
           { key: 'rejected', label: 'ปฏิเสธ',      count: rejectedCount, color: 'text-[var(--color-danger)]',     ring: 'border-[var(--color-danger)] ring-[var(--color-danger-soft)]' },
         ].map(({ key, label, count, color, ring }) => (
           <button key={key} onClick={() => setFilter(filter === key ? 'all' : key)}
-            className={`bg-[var(--color-surface-raised)] rounded-2xl border p-5 text-left transition-all active:scale-[0.96] transition-[transform,background-color,box-shadow] shadow-[var(--shadow-sm)] ${filter === key ? `${ring} ring-2` : 'border-[var(--color-border-soft)] hover:border-[var(--color-border)]'}`}
+            className={`bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border p-5 text-left transition-all active:scale-[0.96] transition-[transform,background-color,box-shadow] shadow-[var(--shadow-sm)] ${filter === key ? `${ring} ring-2` : 'border-[var(--color-border-soft)] hover:border-[var(--color-border)]'}`}
           >
             <p className="text-xs text-[var(--color-text-faint)] mb-3">{label}</p>
             <p className={`text-2xl font-semibold leading-none tabular-nums ${color}`}>{count}</p>
@@ -249,27 +249,27 @@ export default function Team() {
       </div>
 
       {error && (
-        <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger)]/20 rounded-lg px-3.5 py-2.5">{error}</p>
+        <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger)]/20 rounded-[var(--radius-md)] px-3.5 py-2.5">{error}</p>
       )}
 
       {/* Suspend confirmation banner */}
       {confirmSuspend && (() => {
         const p = profiles.find(x => x.id === confirmSuspend)
         return (
-          <div className="bg-[var(--color-warning-soft)] border border-[var(--color-warning)]/30 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+          <div className="bg-[var(--color-warning-soft)] border border-[var(--color-warning)]/30 rounded-[var(--radius-md)] px-4 py-3 flex items-center justify-between gap-4">
             <p className="text-sm text-[var(--color-text)]">
               ยืนยันระงับสิทธิ์ <strong>{p?.name}</strong>? ผู้ใช้จะเข้าระบบไม่ได้จนกว่า admin จะอนุมัติใหม่
             </p>
             <div className="flex gap-2 shrink-0">
               <button
                 onClick={() => applyApproval(confirmSuspend, 'rejected')}
-                className="text-xs bg-[var(--color-danger)] text-white px-3 py-1.5 rounded-lg hover:bg-[var(--color-danger)]/90 active:scale-[0.96] transition-[transform,background-color] font-medium"
+                className="text-xs bg-[var(--color-danger)] text-white px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-danger)]/90 active:scale-[0.96] transition-[transform,background-color] font-medium"
               >
                 ระงับ
               </button>
               <button
                 onClick={() => setConfirmSuspend(null)}
-                className="text-xs text-[var(--color-text-muted)] px-3 py-1.5 rounded-lg hover:bg-[var(--color-border-soft)] active:scale-[0.96] transition-[transform,background-color]"
+                className="text-xs text-[var(--color-text-muted)] px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-border-soft)] active:scale-[0.96] transition-[transform,background-color]"
               >
                 ยกเลิก
               </button>
@@ -279,238 +279,110 @@ export default function Team() {
       })()}
 
       {/* ── Table ─────────────────────────────────────────────── */}
-      <div className={tableWrapCls}>
-        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2 flex-1 flex-wrap">
-            <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาชื่อหรืออีเมล..." />
-            <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">จาก</span>
-              <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
-              <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
-              <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
-              {(dateFrom || dateTo) && (
-                <button onClick={() => { setDateFrom(''); setDateTo('') }}
-                  className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] active:scale-[0.96] transition-[transform,color] px-1.5 py-1 rounded-lg hover:bg-[var(--color-danger-soft)]">✕</button>
-              )}
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs text-[var(--color-text-faint)] tabular-nums">{filtered.length} คน</span>
-            {filter !== 'all' && (
-              <button onClick={() => setFilter('all')} className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text)] active:scale-[0.96] transition-[transform,color]">
-                ดูทั้งหมด
-              </button>
+      {/* ── Toolbar: search + filters + count ─────────────────── */}
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
+          <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาชื่อหรืออีเมล..." />
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            <span className="text-xs text-[var(--color-text-faint)]">–</span>
+            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            {(dateFrom || dateTo) && (
+              <button onClick={() => { setDateFrom(''); setDateTo('') }}
+                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--color-danger-soft)] transition-colors">ล้างวันที่ ✕</button>
             )}
           </div>
         </div>
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-[var(--color-surface)]/60 border-b border-[var(--color-border-soft)]">
-                {['ชื่อ', 'อีเมล', 'บทบาท', 'สิทธิ์ Brand', 'สถานะ', 'วันที่สมัคร', ''].map(h => (
-                  <th key={h} className={thCls}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
-              {loading ? (
-                <TableSkeleton cols={7} />
-              ) : filtered.length === 0 ? (
-                <EmptyState message="ไม่พบสมาชิกที่ตรงเงื่อนไข" />
-              ) : filtered.slice(0, visibleCount).map(p => {
-                const isSelf = p.id === me.id
-                const displayApproval = approvalLabel[p.approval_status] || p.approval_status
-                return (
-                  <tr key={p.id} className="hover:bg-[var(--color-surface)]/60 transition-colors">
-                    {/* Name + avatar */}
-                    <td className={tdCls}>
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs shrink-0"
-                          style={{ background: 'linear-gradient(135deg, var(--color-accent-soft), var(--color-accent-soft))', color: 'var(--color-accent-text)' }}>
-                          {p.name?.[0]?.toUpperCase()}
-                        </div>
-                        {editingName === p.id ? (
-                          <input
-                            autoFocus
-                            value={nameDraft}
-                            onChange={e => setNameDraft(e.target.value)}
-                            onKeyDown={e => {
-                              if (e.key === 'Enter') saveName(p.id)
-                              if (e.key === 'Escape') setEditingName(null)
-                            }}
-                            onBlur={() => saveName(p.id)}
-                            disabled={savingName}
-                            className="font-semibold text-[var(--color-text)] text-sm border-b border-[var(--color-accent)] focus:outline-none bg-transparent w-36 disabled:opacity-50"
-                          />
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => startEditName(p)}
-                            title="คลิกเพื่อแก้ไขชื่อ"
-                            className="group flex items-center gap-1 font-semibold text-[var(--color-text)] hover:text-[var(--color-accent-text)] active:scale-[0.96] transition-[transform,color] text-left"
-                          >
-                            {p.name}
-                            <svg className="opacity-0 group-hover:opacity-40 transition-opacity shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                            </svg>
-                          </button>
-                        )}
-                        {isSelf && (
-                          <span className="text-[10px] text-[var(--color-text-faint)] bg-[var(--color-border-soft)] px-1.5 py-0.5 rounded">คุณ</span>
-                        )}
-                      </div>
-                    </td>
-                    {/* Email */}
-                    <td className={`${tdCls} text-sm text-[var(--color-text-faint)]`}>{p.email}</td>
-                    {/* Role */}
-                    <td className={tdCls}>
-                      <div className="relative inline-flex">
-                        <select value={p.role} onChange={e => changeRole(p.id, e.target.value)}
-                          disabled={isSelf}
-                          className={`appearance-none cursor-pointer text-xs font-medium pl-2 pr-6 py-1 rounded-lg border border-current/20 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] ${roleStyle[p.role] || 'bg-[var(--color-border-soft)] text-[var(--color-text-muted)]'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                          {ROLES.map(r => <option key={r} value={r} className="bg-[var(--color-surface-raised)] text-[var(--color-text)]">{r}</option>)}
-                        </select>
-                        {!isSelf && (
-                          <svg className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 opacity-60" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="6 9 12 15 18 9" />
-                          </svg>
-                        )}
-                      </div>
-                    </td>
-                    {/* Brand Access */}
-                    <td className={tdCls}>
-                      {p.role === 'editor' ? (
-                        <button type="button" onClick={() => openBrandAccess(p.id, p.brand_access || [])}
-                          className="flex items-center gap-1.5 active:scale-[0.96] transition-transform">
-                          {(p.brand_access || []).length === 0 ? (
-                            <span className="text-xs text-[var(--color-danger)] bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 px-2 py-1 rounded-lg font-medium hover:bg-[var(--color-danger)]/20 transition-colors">
-                              ไม่มีสิทธิ์ — ตั้งค่า
-                            </span>
-                          ) : (
-                            <span className="text-xs text-[var(--color-success)] bg-[var(--color-success-soft)] border border-[var(--color-success)]/20 px-2 py-1 rounded-lg font-medium hover:bg-[var(--color-success)]/20 transition-colors">
-                              {(p.brand_access || []).length} brand
-                              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="inline ml-1 opacity-60"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                            </span>
-                          )}
-                        </button>
-                      ) : (
-                        <span className="text-xs text-[var(--color-border)]">—</span>
-                      )}
-                    </td>
-                    {/* Approval status */}
-                    <td className={tdCls}>
-                      <StatusSelect value={displayApproval} options={APPROVAL_DISPLAY_OPTIONS}
-                        styleMap={approvalDisplayStyle} disabled={isSelf}
-                        onChange={v => changeApproval(p.id, v)} />
-                    </td>
-                    <td className={`${tdCls} text-sm text-[var(--color-text-faint)] whitespace-nowrap`}>
-                      {p.created_at
-                        ? new Date(p.created_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })
-                        : '—'}
-                    </td>
-                    {/* Delete */}
-                    <td className={`${tdCls} whitespace-nowrap`}>
-                      {canDelete && !isSelf ? (
-                        <button onClick={() => setConfirmDelete(p.id)} title="ลบสมาชิก" className={btnDanger}>
-                          <IconTrash />
-                        </button>
-                      ) : (
-                        <span className="text-xs text-[var(--color-border)]">—</span>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-          {visibleCount < filtered.length && (
-            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
-              <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent)] active:scale-[0.96] transition-[transform,color]">
-                ดูเพิ่มเติม ({filtered.length - visibleCount} คน)
-              </button>
-            </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs text-[var(--color-text-faint)] tabular-nums">{filtered.length} คน</span>
+          {filter !== 'all' && (
+            <button onClick={() => setFilter('all')} className="text-xs text-[var(--color-accent-text)] hover:text-[var(--color-accent)] transition-colors">
+              ดูทั้งหมด
+            </button>
           )}
         </div>
+      </div>
 
-        {/* Mobile card list */}
-        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
-          {loading ? (
-            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
-          ) : filtered.length === 0 ? (
-            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ไม่พบสมาชิก</div>
-          ) : filtered.slice(0, visibleCount).map(p => {
+      {/* ── Member card grid (desktop + mobile) ─────────────────── */}
+      {loading ? (
+        <CardSkeleton rows={4} />
+      ) : filtered.length === 0 ? (
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)]">
+          <EmptyState message="ไม่พบสมาชิกที่ตรงเงื่อนไข" />
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-card">
+          {filtered.slice(0, visibleCount).map(p => {
             const isSelf = p.id === me.id
             const displayApproval = approvalLabel[p.approval_status] || p.approval_status
             return (
-              <div key={p.id} className="p-4 space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div className="w-9 h-9 rounded-full flex items-center justify-center font-semibold text-sm shrink-0"
-                      style={{ background: 'linear-gradient(135deg, var(--color-accent-soft), var(--color-accent-soft))', color: 'var(--color-accent-text)' }}>
-                      {p.name?.[0]?.toUpperCase()}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {editingName === p.id ? (
-                          <input
-                            autoFocus
-                            value={nameDraft}
-                            onChange={e => setNameDraft(e.target.value)}
-                            onKeyDown={e => {
-                              if (e.key === 'Enter') saveName(p.id)
-                              if (e.key === 'Escape') setEditingName(null)
-                            }}
-                            onBlur={() => saveName(p.id)}
-                            disabled={savingName}
-                            className="font-semibold text-[var(--color-text)] text-sm border-b border-[var(--color-accent)] focus:outline-none bg-transparent w-36 disabled:opacity-50"
-                          />
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => startEditName(p)}
-                            title="คลิกเพื่อแก้ไขชื่อ"
-                            className="group flex items-center gap-1 font-semibold text-[var(--color-text)] text-sm hover:text-[var(--color-accent-text)] active:scale-[0.96] transition-[transform,color] text-left"
-                          >
-                            {p.name}
-                            <svg className="opacity-0 group-hover:opacity-40 transition-opacity shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                            </svg>
-                          </button>
-                        )}
-                        {isSelf && <span className="text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-1.5 py-0.5 rounded-full font-medium">คุณ</span>}
-                      </div>
-                      <p className="text-xs text-[var(--color-text-faint)] truncate">{p.email}</p>
-                    </div>
+              <div key={p.id}
+                className={`bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border p-5 flex flex-col gap-4 hover:shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] duration-150
+                  ${p.approval_status === 'pending' ? 'border-[var(--color-warning)]/40' : 'border-[var(--color-border-soft)] hover:border-[var(--color-accent-ring)]'}`}>
+
+                {/* ── Header: avatar + name + email ── */}
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm shrink-0 bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]">
+                    {p.name?.[0]?.toUpperCase()}
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className={`text-xs px-2 py-1 rounded-lg font-medium ${approvalStatusStyle[p.approval_status] || 'bg-[var(--color-border-soft)] text-[var(--color-text-muted)]'}`}>
-                      {displayApproval}
-                    </span>
-                    {canDelete && !isSelf && (
-                      <button onClick={() => setConfirmDelete(p.id)} className="p-1.5 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] active:scale-[0.96] transition-[transform,color,background-color] rounded-lg">
-                        <IconTrash />
+                  <div className="flex-1 min-w-0">
+                    {editingName === p.id ? (
+                      <input
+                        autoFocus
+                        value={nameDraft}
+                        onChange={e => setNameDraft(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') saveName(p.id)
+                          if (e.key === 'Escape') setEditingName(null)
+                        }}
+                        onBlur={() => saveName(p.id)}
+                        disabled={savingName}
+                        className="font-semibold text-[var(--color-text)] text-sm border-b border-[var(--color-accent)] focus:outline-none bg-transparent w-36 disabled:opacity-50"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => startEditName(p)}
+                        title="คลิกเพื่อแก้ไขชื่อ"
+                        className="group flex items-center gap-1 font-semibold text-[15px] text-[var(--color-text)] hover:text-[var(--color-accent-text)] active:scale-[0.96] transition-[transform,color] text-left"
+                      >
+                        {p.name}
+                        <svg className="opacity-0 group-hover:opacity-40 transition-opacity shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
                       </button>
                     )}
+                    {isSelf && <span className="ml-1.5 text-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] px-1.5 py-0.5 rounded-full font-medium">คุณ</span>}
+                    <p className="text-xs text-[var(--color-text-faint)] truncate mt-0.5">{p.email}</p>
+                    <p className="text-xs text-[var(--color-text-faint)] mt-0.5">
+                      สมัคร {p.created_at ? new Date(p.created_at).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}
+                    </p>
                   </div>
+                  {canDelete && !isSelf && (
+                    <button onClick={() => setConfirmDelete(p.id)} title="ลบสมาชิก"
+                      className="shrink-0 p-2 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] rounded-[var(--radius-sm)] transition-colors">
+                      <IconTrash />
+                    </button>
+                  )}
                 </div>
-                <div className="flex items-center gap-2 flex-wrap">
+
+                {/* ── Role + status ── */}
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="relative inline-flex">
                     <select value={p.role} onChange={e => changeRole(p.id, e.target.value)}
                       disabled={isSelf}
-                      className={`appearance-none cursor-pointer text-xs font-medium pl-2 pr-6 py-1 rounded-lg border border-current/20 focus:outline-none ${roleStyle[p.role] || 'bg-[var(--color-border-soft)] text-[var(--color-text-muted)]'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                      className={`appearance-none cursor-pointer text-xs font-medium pl-2.5 pr-6 py-1 rounded-[var(--radius-md)] border border-current/20 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] ${roleStyle[p.role] || 'bg-[var(--color-border-soft)] text-[var(--color-text-muted)]'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}`}>
                       {ROLES.map(r => <option key={r} value={r} className="bg-[var(--color-surface-raised)] text-[var(--color-text)]">{r}</option>)}
                     </select>
                     {!isSelf && (
                       <svg className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 opacity-60" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><polyline points="6 9 12 15 18 9"/></svg>
                     )}
                   </div>
-                  <StatusSelect value={displayApproval} options={APPROVAL_DISPLAY_OPTIONS} styleMap={approvalDisplayStyle}
-                    disabled={isSelf}
+                  <StatusSelect value={displayApproval} options={APPROVAL_DISPLAY_OPTIONS}
+                    styleMap={approvalDisplayStyle} disabled={isSelf}
                     onChange={v => {
                       const rawValue = thaiToApproval[v]
                       if (!rawValue) return
@@ -519,26 +391,33 @@ export default function Team() {
                       }
                       applyApproval(p.id, rawValue)
                     }} />
-                  {p.role === 'editor' && (
-                    <button type="button" onClick={() => openBrandAccess(p.id, p.brand_access || [])}
-                      className={`text-xs px-2 py-1 rounded-lg font-medium active:scale-[0.96] transition-[transform,background-color] ${(p.brand_access || []).length === 0 ? 'text-[var(--color-danger)] bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20' : 'text-[var(--color-success)] bg-[var(--color-success-soft)] border border-[var(--color-success)]/20'}`}>
-                      {(p.brand_access || []).length === 0 ? 'ไม่มีสิทธิ์ Brand' : `${(p.brand_access || []).length} brand`}
-                    </button>
-                  )}
                 </div>
+
+                {/* ── Brand access (editor only) ── */}
+                {p.role === 'editor' && (
+                  <button type="button" onClick={() => openBrandAccess(p.id, p.brand_access || [])}
+                    className={`self-start text-xs px-2.5 py-1 rounded-[var(--radius-md)] font-medium active:scale-[0.96] transition-[transform,background-color]
+                      ${(p.brand_access || []).length === 0
+                        ? 'text-[var(--color-danger)] bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20'
+                        : 'text-[var(--color-success)] bg-[var(--color-success-soft)] border border-[var(--color-success)]/20'}`}>
+                    {(p.brand_access || []).length === 0 ? 'ไม่มีสิทธิ์ Brand — ตั้งค่า' : `${(p.brand_access || []).length} brand — จัดการ`}
+                  </button>
+                )}
               </div>
             )
           })}
-          {visibleCount < filtered.length && (
-            <div className="p-4 text-center">
-              <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent)] active:scale-[0.96] transition-[transform,color]">
-                ดูเพิ่มเติม ({filtered.length - visibleCount} คน)
-              </button>
-            </div>
-          )}
         </div>
-      </div>
+      )}
+
+      {/* ── Pagination ────────────────────────────────────────── */}
+      {visibleCount < filtered.length && (
+        <div className="text-center">
+          <button onClick={() => setVisibleCount(v => v + 10)}
+            className="text-sm text-[var(--color-accent-text)] font-medium px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-soft)] transition-colors">
+            ดูเพิ่มเติม ({filtered.length - visibleCount} คน)
+          </button>
+        </div>
+      )}
 
       {/* ── DELETE confirm ─────────────────────────────────────── */}
       <ConfirmModal
@@ -558,7 +437,7 @@ export default function Team() {
         const target = profiles.find(p => p.id === editingBrandAccess)
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}>
-            <div className="bg-[var(--color-surface-raised)] rounded-2xl shadow-[var(--shadow-lg)] w-full max-w-md overflow-hidden">
+            <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] w-full max-w-md overflow-hidden">
               {/* Header */}
               <div className="px-6 py-5 border-b border-[var(--color-border-soft)] flex items-center justify-between">
                 <div>
@@ -584,7 +463,7 @@ export default function Team() {
                   return (
                     <label
                       key={brand}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors
+                      className={`flex items-center gap-3 px-4 py-3 rounded-[var(--radius-md)] border cursor-pointer transition-colors
                         ${checked
                           ? 'bg-[var(--color-success-soft)] border-[var(--color-success)]/30 text-[var(--color-success)]'
                           : 'bg-[var(--color-surface-raised)] border-[var(--color-border-soft)] text-[var(--color-text)] hover:bg-[var(--color-surface)]'
@@ -610,14 +489,14 @@ export default function Team() {
               {/* Summary */}
               <div className="px-6 pb-2">
                 {brandAccessDraft.length === 0 ? (
-                  <div className="flex items-center gap-2 px-3 py-2.5 bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-xl">
+                  <div className="flex items-center gap-2 px-3 py-2.5 bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-[var(--radius-md)]">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-[var(--color-danger)] shrink-0">
                       <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
                     <p className="text-xs text-[var(--color-danger)]">ไม่เลือก Brand ใดเลย — editor จะมองไม่เห็นข้อมูลใดๆ</p>
                   </div>
                 ) : (
-                  <div className="px-3 py-2.5 bg-[var(--color-success-soft)] border border-[var(--color-success)]/20 rounded-xl">
+                  <div className="px-3 py-2.5 bg-[var(--color-success-soft)] border border-[var(--color-success)]/20 rounded-[var(--radius-md)]">
                     <p className="text-xs text-[var(--color-success)]">
                       เข้าถึงได้: <span className="font-semibold">{brandAccessDraft.join(', ')}</span>
                     </p>
@@ -630,13 +509,13 @@ export default function Team() {
                 <button
                   onClick={saveBrandAccess}
                   disabled={savingBrandAccess}
-                  className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] active:scale-[0.96] transition-[transform,background-color]"
+                  className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] active:scale-[0.96] transition-[transform,background-color]"
                 >
                   {savingBrandAccess ? 'กำลังบันทึก...' : 'บันทึกสิทธิ์'}
                 </button>
                 <button
                   onClick={() => setEditingBrandAccess(null)}
-                  className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-border-soft)] active:scale-[0.96] transition-[transform,background-color]"
+                  className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-border-soft)] active:scale-[0.96] transition-[transform,background-color]"
                 >
                   ยกเลิก
                 </button>

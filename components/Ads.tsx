@@ -6,11 +6,11 @@ import { createClient } from '@/lib/supabase'
 import { useCan } from '@/lib/profile-context'
 import ProfilePicker from './ProfilePicker'
 import SearchInput from './SearchInput'
-import { TableSkeleton, EmptyState } from './TableState'
+import { EmptyState, CardSkeleton } from './TableState'
 import InlinePersonPicker, { type ProfileOption } from './InlinePersonPicker'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
-import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, thCls, thRightCls, tdCls, tdRightCls, tableWrapCls, sectionLabelCls } from '@/lib/cx'
+import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, sectionLabelCls } from '@/lib/cx'
 import { useSettings } from '@/lib/app-settings'
 import AdsSettingsPanel from './AdsSettingsPanel'
 import { IconPlus, IconPencil, IconTrash } from '@/lib/icons'
@@ -324,7 +324,7 @@ export default function Ads() {
       {/* ── Tab: รายการ ────────────────────────────────────── */}
       {activeTab === 'list' && (<>
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-2xl px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
           <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
           <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
         </div>
@@ -337,10 +337,10 @@ export default function Ads() {
             { label: 'งบทั้งหมด',   value: `฿${totalBudget.toLocaleString()}`, meta: `${ads.length} campaigns`, color: 'bg-[var(--color-accent-soft)]' },
             { label: 'ใช้จ่ายแล้ว', value: `฿${totalSpent.toLocaleString()}`,  meta: `${spentPct}% ของงบ`,    color: 'bg-[var(--color-warning)]' },
             { label: 'Reach รวม',   value: totalReach.toLocaleString(),         meta: 'impressions',              color: 'bg-[var(--color-info)]' },
-            { label: 'Leads รวม',   value: totalLeads.toLocaleString(),         meta: 'leads',                    color: 'bg-violet-500' },
+            { label: 'Leads รวม',   value: totalLeads.toLocaleString(),         meta: 'leads',                    color: 'bg-[var(--color-purple)]' },
           ] as const
         ).map(({ label, value, meta, color }) => (
-          <div key={label} className="bg-[var(--color-surface-raised)] rounded-2xl border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
+          <div key={label} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-5 shadow-sm relative overflow-hidden">
             <div className={`absolute top-0 left-0 right-0 h-0.5 ${color}`} />
             <p className="text-xs text-[var(--color-text-faint)] mb-2.5 mt-1">{label}</p>
             <p className="text-2xl font-semibold text-[var(--color-text)] leading-none">{value}</p>
@@ -350,223 +350,157 @@ export default function Ads() {
       </div>
 
       {/* ── Table ─────────────────────────────────────────────── */}
-      <div className={tableWrapCls}>
-        {/* Toolbar */}
-        <div className="px-4 py-3 border-b border-[var(--color-border-soft)] flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2 flex-1 flex-wrap">
-            <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาแคมเปญ, Product, ช่องทาง..." />
-            {months.length > 0 && (
-              <select value={filterMonth} onChange={e => setFilterMonth(e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] shrink-0">
-                <option value="all">ทุกเดือน</option>
-                {months.map(m => <option key={m} value={m}>{m}</option>)}
-              </select>
-            )}
-            <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap">วันเริ่ม Campaign จาก</span>
-              <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
-              <span className="text-xs text-[var(--color-text-faint)]">ถึง</span>
-              <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-                className="border border-[var(--color-border)] rounded-xl px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-32" />
-              {(dateFrom || dateTo) && (
-                <button onClick={() => { setDateFrom(''); setDateTo('') }}
-                  className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] transition-colors px-1.5 py-1 rounded-lg hover:bg-[var(--color-danger-soft)]">✕</button>
-              )}
-            </div>
-          </div>
-          <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filtered.length} รายการ</span>
-        </div>
-
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-[var(--color-canvas)]/60 border-b border-[var(--color-border-soft)]">
-                <th className={thCls}>Product</th>
-                <th className={thCls}>เดือน</th>
-                <th className={thCls}>Campaign</th>
-                <th className={thCls}>ช่องทาง</th>
-                <th className={thCls}>Content</th>
-                <th className={thCls}>ผู้ดูแล</th>
-                <th className={thRightCls}>งบอนุมัติ</th>
-                <th className={thRightCls}>งบจัดสรร</th>
-                <th className={thRightCls}>ใช้จริง</th>
-                <th className={thRightCls}>คงเหลือ</th>
-                <th className={thRightCls}>Reach</th>
-                <th className={thRightCls}>Clicks</th>
-                <th className={thRightCls}>Leads</th>
-                <th className={thRightCls}>CPL</th>
-                <th className={thRightCls}>ROAS</th>
-                <th className={thRightCls}>ยอดขาย Ads</th>
-                <th className={thCls}></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border-soft)]/60">
-              {loading ? (
-                <TableSkeleton cols={17} />
-              ) : filtered.length === 0 ? (
-                <EmptyState message="ยังไม่มีแคมเปญ" />
-              ) : filtered.slice(0, visibleCount).map(a => {
-                const allocated = Number(a.budget_allocated || 0)
-                const spent = Number(a.budget_spent || 0)
-                const over = spent > allocated
-                const roas = Number(a.roas || 0)
-                const roasColor = roas >= 2 ? 'text-[var(--color-success)] font-semibold' : roas >= 1 ? 'text-[var(--color-text)]' : roas > 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-text-faint)]'
-                const linkedContentIds = adContentsMap.get(a.id) || []
-                const linkedContent = linkedContentIds.length > 0 ? contentMap.get(linkedContentIds[0]) : null
-                const contentDisplay = linkedContent
-                  ? `#${linkedContent.seq} ${linkedContent.title}`
-                  : a.content_ref || null
-                return (
-                  <tr key={a.id} className="hover:bg-[var(--color-canvas)]/60 transition-colors">
-                    <td className={tdCls}>
-                      <span className="font-mono text-xs font-medium bg-[var(--color-surface)] text-[var(--color-text-muted)] px-2 py-1 rounded-md">{a.product_id}</span>
-                    </td>
-                    <td className={`${tdCls} text-sm text-[var(--color-text-muted)] whitespace-nowrap`}>{a.month}</td>
-                    <td className={`${tdCls} font-semibold text-[var(--color-text)] max-w-[160px]`}>
-                      <span className="truncate block" title={a.campaign_name}>{a.campaign_name}</span>
-                    </td>
-                    <td className={`${tdCls} text-sm text-[var(--color-text-muted)]`}>{a.channel}</td>
-                    <td className={`${tdCls} max-w-[140px]`}>
-                      {contentDisplay
-                        ? <span className="text-xs text-[var(--color-accent-text)] truncate block" title={contentDisplay}>{contentDisplay}</span>
-                        : <span className="text-[var(--color-text-faint)] text-xs">—</span>}
-                      {linkedContent && (
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-medium mt-0.5 inline-block
-                          ${linkedContent.status === 'โพสต์แล้ว' ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
-                            : linkedContent.status === 'รอผลิต' ? 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'
-                            : 'bg-[var(--color-info-soft)] text-[var(--color-info)]'}`}>
-                          {linkedContent.status}
-                        </span>
-                      )}
-                    </td>
-                    <td className={tdCls}>
-                      <InlinePersonPicker value={a.managed_by_id || ''} display={a.managed_by || ''}
-                        profiles={profileOptions} disabled={!canUpdate}
-                        onChange={(id, name) => updateManager(a.id, id, name)} />
-                    </td>
-                    <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)]`}>฿{Number(a.budget_total ?? 0).toLocaleString()}</td>
-                    <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)]`}>฿{allocated.toLocaleString()}</td>
-                    <td className={`${tdRightCls} ${over ? 'bg-[var(--color-danger-soft)]/50' : ''}`}>
-                      <div className="flex items-center justify-end gap-1.5">
-                        <span className={`text-sm ${over ? 'text-[var(--color-danger)] font-semibold' : 'text-[var(--color-text-muted)]'}`}>฿{spent.toLocaleString()}</span>
-                        {over && <span className="text-[10px] bg-[var(--color-danger-soft)] text-[var(--color-danger)] px-1.5 py-0.5 rounded-md font-medium">เกินงบ</span>}
-                      </div>
-                    </td>
-                    <td className={`${tdRightCls} text-sm text-[var(--color-success)] font-medium`}>฿{Number(a.budget_remaining).toLocaleString()}</td>
-                    <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)]`}>{Number(a.reach).toLocaleString()}</td>
-                    <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)]`}>{Number(a.clicks).toLocaleString()}</td>
-                    <td className={`${tdRightCls} text-sm font-semibold text-[var(--color-text)]`}>{Number(a.leads).toLocaleString()}</td>
-                    <td className={`${tdRightCls} text-sm text-[var(--color-text-muted)]`}>฿{Number(a.cpl).toLocaleString()}</td>
-                    <td className={`${tdRightCls} text-sm ${roasColor}`}>
-                      {roas > 0 ? `${roas.toFixed(2)}×` : '—'}
-                    </td>
-                    <td className={`${tdRightCls} text-sm text-[var(--color-success)] font-medium`}>
-                      {Number(a.sales_amount) > 0 ? `฿${Number(a.sales_amount).toLocaleString()}` : <span className="text-[var(--color-text-faint)]">—</span>}
-                    </td>
-                    <td className={`${tdCls} whitespace-nowrap`}>
-                      <div className="flex items-center gap-1">
-                        {canUpdate && (
-                          <button onClick={() => openEdit(a)} title="บันทึกผล" className={btnSecondary}>
-                            <IconPencil />บันทึกผล
-                          </button>
-                        )}
-                        {canDelete && (
-                          <button onClick={() => setConfirmDelete(a.id)} title="ลบ" className={btnDanger}>
-                            <IconTrash />
-                          </button>
-                        )}
-                        {!canUpdate && !canDelete && <span className="text-xs text-[var(--color-text-faint)]">—</span>}
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-          {visibleCount < filtered.length && (
-            <div className="px-4 py-4 border-t border-[var(--color-border-soft)] text-center">
-              <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
-                ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
-              </button>
-            </div>
+      {/* ── Toolbar: search + filters + count ─────────────────── */}
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
+          <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาแคมเปญ, Product, ช่องทาง..." />
+          {months.length > 0 && (
+            <select value={filterMonth} onChange={e => setFilterMonth(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] shrink-0">
+              <option value="all">ทุกเดือน</option>
+              {months.map(m => <option key={m} value={m}>{m}</option>)}
+            </select>
           )}
+          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            <span className="text-xs text-[var(--color-text-faint)]">–</span>
+            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+            {(dateFrom || dateTo) && (
+              <button onClick={() => { setDateFrom(''); setDateTo('') }}
+                className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--color-danger-soft)] transition-colors">ล้างวันที่ ✕</button>
+            )}
+          </div>
         </div>
+        <span className="text-xs text-[var(--color-text-faint)] whitespace-nowrap tabular-nums">{filtered.length} แคมเปญ</span>
+      </div>
 
-        {/* Mobile card list */}
-        <div className="md:hidden divide-y divide-[var(--color-border-soft)]">
-          {loading ? (
-            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">กำลังโหลด...</div>
-          ) : filtered.length === 0 ? (
-            <div className="p-6 text-center text-sm text-[var(--color-text-faint)]">ยังไม่มีแคมเปญ</div>
-          ) : filtered.slice(0, visibleCount).map(a => {
+      {/* ── Campaign card grid (desktop + mobile) ────────────────── */}
+      {loading ? (
+        <CardSkeleton rows={4} />
+      ) : filtered.length === 0 ? (
+        <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)]">
+          <EmptyState message="ยังไม่มีแคมเปญ" />
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-card">
+          {filtered.slice(0, visibleCount).map(a => {
             const allocated = Number(a.budget_allocated || 0)
             const spent = Number(a.budget_spent || 0)
             const spentPctRow = allocated > 0 ? Math.round(spent / allocated * 100) : 0
             const over = spent > allocated
             const roas = Number(a.roas || 0)
+            const roasColor = roas >= 2 ? 'text-[var(--color-success)] font-semibold' : roas >= 1 ? 'text-[var(--color-text)]' : roas > 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-text-faint)]'
             const linkedContentIds = adContentsMap.get(a.id) || []
             const linkedContent = linkedContentIds.length > 0 ? contentMap.get(linkedContentIds[0]) : null
             const contentDisplay = linkedContent ? `#${linkedContent.seq} ${linkedContent.title}` : a.content_ref || null
             return (
-              <div key={a.id} className="p-4 space-y-3">
+              <div key={a.id}
+                className={`bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border p-5 flex flex-col gap-4 hover:shadow-[var(--shadow-sm)] transition-[border-color,box-shadow] duration-150
+                  ${over ? 'border-[var(--color-danger)]/40' : 'border-[var(--color-border-soft)] hover:border-[var(--color-accent-ring)]'}`}>
+
+                {/* ── Header ── */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-[var(--color-text)] text-sm leading-snug">{a.campaign_name}</p>
-                    <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="font-mono text-xs text-[var(--color-text-faint)] bg-[var(--color-surface)] px-1.5 py-0.5 rounded">{a.product_id}</span>
-                      <span className="text-xs text-[var(--color-text-faint)]">{a.month}</span>
-                      {a.channel && <span className="text-xs text-[var(--color-text-faint)]">{a.channel}</span>}
+                    <p className="font-semibold text-[15px] text-[var(--color-text)] leading-snug truncate" title={a.campaign_name}>{a.campaign_name}</p>
+                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                      <span className="font-mono text-xs text-[var(--color-text-faint)]">{a.product_id}</span>
+                      <span className="text-xs text-[var(--color-text-faint)]">· {a.month}</span>
+                      {a.channel && <span className="text-xs text-[var(--color-text-faint)] bg-[var(--color-canvas)] border border-[var(--color-border-soft)] px-1.5 py-0.5 rounded-[var(--radius-sm)]">{a.channel}</span>}
                     </div>
                     {contentDisplay && (
-                      <p className="text-xs text-[var(--color-accent-text)] mt-1 truncate">{contentDisplay}</p>
+                      <div className="flex items-center gap-1.5 mt-1.5">
+                        <p className="text-xs text-[var(--color-accent-text)] truncate max-w-[200px]">{contentDisplay}</p>
+                        {linkedContent && (
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-medium shrink-0
+                            ${linkedContent.status === 'โพสต์แล้ว' ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
+                              : linkedContent.status === 'รอผลิต' ? 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'
+                              : 'bg-[var(--color-info-soft)] text-[var(--color-info)]'}`}>
+                            {linkedContent.status}
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {canUpdate && (
-                      <button onClick={() => openEdit(a)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] rounded-xl transition-colors">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                      <button onClick={() => openEdit(a)} title="บันทึกผล" className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] rounded-[var(--radius-sm)] transition-colors">
+                        <IconPencil />
                       </button>
                     )}
                     {canDelete && (
-                      <button onClick={() => setConfirmDelete(a.id)} className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] rounded-xl transition-colors">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                      <button onClick={() => setConfirmDelete(a.id)} title="ลบ" className="p-2 text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] rounded-[var(--radius-sm)] transition-colors">
+                        <IconTrash />
                       </button>
                     )}
                   </div>
                 </div>
-                {/* Budget bar */}
+
+                {/* ── Manager ── */}
+                <InlinePersonPicker value={a.managed_by_id || ''} display={a.managed_by || ''}
+                  profiles={profileOptions} disabled={!canUpdate}
+                  onChange={(id, name) => updateManager(a.id, id, name)} />
+
+                {/* ── Budget bar ── */}
                 <div>
                   <div className="flex justify-between text-xs mb-1.5">
                     <span className="text-[var(--color-text-muted)]">ใช้จ่าย <span className={`font-semibold ${over ? 'text-[var(--color-danger)]' : 'text-[var(--color-text)]'}`}>฿{spent.toLocaleString()}</span></span>
                     <span className="text-[var(--color-text-faint)]">จัดสรร ฿{allocated.toLocaleString()}</span>
                   </div>
                   <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--color-surface)]">
-                    <div className={`h-full rounded-full ${over ? 'bg-[var(--color-danger)]' : spentPctRow >= 80 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-accent-soft)]'}`}
+                    <div className={`h-full rounded-full transition-all ${over ? 'bg-[var(--color-danger)]' : spentPctRow >= 80 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-accent)]'}`}
                       style={{ width: `${Math.min(spentPctRow, 100)}%` }} />
                   </div>
+                  <div className="flex justify-between text-xs mt-1">
+                    <span className="text-[var(--color-text-faint)]">งบอนุมัติ ฿{Number(a.budget_total ?? 0).toLocaleString()}</span>
+                    <span className="text-[var(--color-success)] font-medium">คงเหลือ ฿{Number(a.budget_remaining).toLocaleString()}</span>
+                  </div>
+                  {over && <p className="text-xs text-[var(--color-danger)] font-semibold mt-1">⚠ เกินงบที่จัดสรร</p>}
                 </div>
-                {/* Stats row */}
-                <div className="flex items-center gap-3 flex-wrap text-xs">
-                  {Number(a.leads) > 0 && <span className="text-[var(--color-info)] font-medium">{Number(a.leads).toLocaleString()} Leads</span>}
-                  {Number(a.clicks) > 0 && <span className="text-[var(--color-text-muted)]">{Number(a.clicks).toLocaleString()} Clicks</span>}
-                  {roas > 0 && <span className={roas >= 2 ? 'text-[var(--color-success)] font-semibold' : roas >= 1 ? 'text-[var(--color-text)]' : 'text-[var(--color-danger)]'}>ROAS {roas.toFixed(2)}×</span>}
-                  {Number(a.cpl) > 0 && <span className="text-[var(--color-text-faint)]">CPL ฿{Math.round(Number(a.cpl)).toLocaleString()}</span>}
+
+                {/* ── Metrics grid ── */}
+                <div className="grid grid-cols-3 gap-x-3 gap-y-2.5 text-xs">
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">Reach</p>
+                    <p className="text-[var(--color-text-muted)] font-medium tabular-nums">{Number(a.reach).toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">Clicks</p>
+                    <p className="text-[var(--color-text-muted)] font-medium tabular-nums">{Number(a.clicks).toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">Leads</p>
+                    <p className="text-[var(--color-info)] font-semibold tabular-nums">{Number(a.leads).toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">CPL</p>
+                    <p className="text-[var(--color-text-muted)] font-medium tabular-nums">{Number(a.cpl) > 0 ? `฿${Math.round(Number(a.cpl)).toLocaleString()}` : '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">ROAS</p>
+                    <p className={`font-medium tabular-nums ${roasColor}`}>{roas > 0 ? `${roas.toFixed(2)}×` : '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-[var(--color-text-faint)]">ยอดขาย Ads</p>
+                    <p className="text-[var(--color-success)] font-medium tabular-nums">{Number(a.sales_amount) > 0 ? `฿${Number(a.sales_amount).toLocaleString()}` : '—'}</p>
+                  </div>
                 </div>
               </div>
             )
           })}
-          {visibleCount < filtered.length && (
-            <div className="p-4 text-center">
-              <button onClick={() => setVisibleCount(v => v + 10)}
-                className="text-sm text-[var(--color-accent-text)] font-medium hover:text-[var(--color-accent-text)] transition-colors">
-                ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
-              </button>
-            </div>
-          )}
         </div>
-      </div>
+      )}
+
+      {/* ── Pagination ────────────────────────────────────────── */}
+      {visibleCount < filtered.length && (
+        <div className="text-center">
+          <button onClick={() => setVisibleCount(v => v + 10)}
+            className="text-sm text-[var(--color-accent-text)] font-medium px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-soft)] transition-colors">
+            ดูเพิ่มเติม ({filtered.length - visibleCount} รายการ)
+          </button>
+        </div>
+      )}
 
       {/* ── DELETE confirm ─────────────────────────────────────── */}
       <ConfirmModal
@@ -637,13 +571,13 @@ export default function Ads() {
             </Field>
           </div>
         </div>
-        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{addError}</p>}
+        {addError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{addError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveAdd} disabled={saving || !addForm.product_id || !addForm.campaign_name || !addForm.month}
-            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-colors">
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
-          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
+          <button onClick={() => setShowAdd(false)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
         </div>
       </Modal>
 
@@ -729,17 +663,17 @@ export default function Ads() {
               <input placeholder="หมายเหตุเพิ่มเติม" value={editVal.result_notes} onChange={e => setEditVal(v => ({ ...v, result_notes: e.target.value }))} className={inputCls} />
             </Field>
           </div>
-          <div className="col-span-2 bg-[var(--color-canvas)] rounded-xl px-4 py-3 text-xs text-[var(--color-text-muted)]">
+          <div className="col-span-2 bg-[var(--color-canvas)] rounded-[var(--radius-md)] px-4 py-3 text-xs text-[var(--color-text-muted)]">
             CPL และ ROAS จะคำนวณอัตโนมัติหลังบันทึก
           </div>
         </div>
-        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-xl px-3.5 py-2.5 mt-4">{editError}</p>}
+        {editError && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{editError}</p>}
         <div className="flex gap-2 mt-6">
           <button onClick={saveEdit} disabled={savingEdit || !editVal.product_id || !editVal.campaign_name || !editVal.month}
-            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-soft)] transition-colors">
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-colors">
             {savingEdit ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
           </button>
-          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-xl hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
+          <button onClick={() => setEditingRow(null)} className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-colors">ยกเลิก</button>
         </div>
       </Modal>
       </>

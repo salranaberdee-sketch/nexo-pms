@@ -102,7 +102,7 @@ export default function CustomerPicker({
   // Show selected customer as a chip
   if (value) {
     return (
-      <div className={`flex items-center gap-2 border border-[var(--color-border)] rounded-xl px-3 py-2 bg-[var(--color-surface-raised)] ${className}`}>
+      <div className={`flex items-center gap-2 border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 bg-[var(--color-surface-raised)] ${className}`}>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             {value.hn && (
@@ -128,7 +128,7 @@ export default function CustomerPicker({
         <button
           onClick={clear}
           type="button"
-          className="shrink-0 w-6 h-6 flex items-center justify-center rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors"
+          className="shrink-0 w-6 h-6 flex items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors"
           title="เปลี่ยนลูกค้า"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -154,25 +154,25 @@ export default function CustomerPicker({
           onChange={onInput}
           onFocus={() => query && setOpen(true)}
           placeholder={placeholder}
-          className="w-full border border-[var(--color-border)] rounded-xl pl-9 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)]"
+          className="w-full border border-[var(--color-border)] rounded-[var(--radius-md)] pl-9 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)]"
           autoComplete="off"
         />
         {searching && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            <div className="w-3.5 h-3.5 border-2 border-[var(--color-border)] border-t-indigo-500 rounded-full animate-spin" />
+            <div className="w-3.5 h-3.5 border-2 border-[var(--color-border)] border-t-[var(--color-accent)] rounded-full animate-spin" />
           </div>
         )}
       </div>
 
       {/* Dropdown results */}
       {open && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-2xl shadow-xl overflow-hidden">
+        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[var(--radius-lg)] shadow-xl overflow-hidden">
           {results.length === 0 ? (
             <div className="px-4 py-3 text-sm text-[var(--color-text-faint)] text-center">
               {query.length < 2 ? 'พิมพ์อย่างน้อย 2 ตัวอักษร' : `ไม่พบ "${query}"`}
             </div>
           ) : (
-            <div className="max-h-64 overflow-y-auto divide-y divide-slate-50">
+            <div className="max-h-64 overflow-y-auto divide-y divide-[var(--color-border-soft)]">
               {results.map(c => (
                 <button
                   key={c.id}

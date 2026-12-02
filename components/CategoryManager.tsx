@@ -121,12 +121,12 @@ export default function CategoryManager({ onClose }: { onClose?: () => void }) {
             onChange={e => setNewName(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && addCategory()}
             placeholder="ชื่อหมวดหมู่ใหม่..."
-            className="flex-1 border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] placeholder:text-[var(--color-text-faint)] bg-[var(--color-surface-raised)]"
+            className="flex-1 border border-[var(--color-border)] rounded-[var(--radius-md)] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] placeholder:text-[var(--color-text-faint)] bg-[var(--color-surface-raised)]"
           />
           <button
             onClick={addCategory}
             disabled={saving || !newName.trim()}
-            className="bg-[var(--color-accent)] text-[var(--color-accent-text)] px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-[transform,background-color] disabled:opacity-40 active:scale-[0.96]"
+            className="bg-[var(--color-accent)] text-[var(--color-accent-text)] px-4 py-2.5 rounded-[var(--radius-md)] text-sm font-semibold hover:bg-[var(--color-accent-hover)] transition-[transform,background-color] disabled:opacity-40 active:scale-[0.96]"
           >
             เพิ่ม
           </button>
@@ -136,7 +136,7 @@ export default function CategoryManager({ onClose }: { onClose?: () => void }) {
       {/* List */}
       {loading ? (
         <div className="space-y-2">
-          {[...Array(3)].map((_, i) => <div key={i} className="h-12 bg-[var(--color-border)] rounded-xl animate-pulse" />)}
+          {[...Array(3)].map((_, i) => <div key={i} className="h-12 bg-[var(--color-border)] rounded-[var(--radius-md)] animate-pulse" />)}
         </div>
       ) : categories.length === 0 ? (
         <p className="text-sm text-[var(--color-text-faint)] text-center py-6">ยังไม่มีหมวดหมู่</p>
@@ -155,7 +155,7 @@ export default function CategoryManager({ onClose }: { onClose?: () => void }) {
                 onDragOver={e => onDragOver(e, cat.id)}
                 onDrop={() => onDrop(cat.id)}
                 onDragEnd={onDragEnd}
-                className={`flex items-center gap-3 px-3.5 py-3 rounded-xl border transition-all
+                className={`flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-md)] border transition-all
                   ${isDragging  ? 'opacity-40 scale-95' : ''}
                   ${isDragOver  ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] shadow-[var(--shadow-md)]' : 'bg-[var(--color-surface-raised)] border-[var(--color-border)]'}
                   ${canManage ? 'cursor-grab active:cursor-grabbing' : ''}`}
@@ -178,7 +178,7 @@ export default function CategoryManager({ onClose }: { onClose?: () => void }) {
                     onChange={e => setEditName(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') saveRename(cat.id); if (e.key === 'Escape') setEditingId(null) }}
                     autoFocus
-                    className="flex-1 border border-[var(--color-accent)] rounded-lg px-2.5 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]"
+                    className="flex-1 border border-[var(--color-accent)] rounded-[var(--radius-md)] px-2.5 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)]"
                   />
                 ) : (
                   <span className="flex-1 text-sm font-medium text-[var(--color-text)]">{cat.name}</span>
@@ -191,13 +191,13 @@ export default function CategoryManager({ onClose }: { onClose?: () => void }) {
                       <>
                         <button
                           onClick={() => saveRename(cat.id)}
-                          className="text-xs bg-[var(--color-accent)] text-[var(--color-accent-text)] px-2.5 py-1 rounded-lg hover:bg-[var(--color-accent-hover)] transition-[transform,background-color] font-medium active:scale-[0.96]"
+                          className="text-xs bg-[var(--color-accent)] text-[var(--color-accent-text)] px-2.5 py-1 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-hover)] transition-[transform,background-color] font-medium active:scale-[0.96]"
                         >
                           บันทึก
                         </button>
                         <button
                           onClick={() => setEditingId(null)}
-                          className="text-xs text-[var(--color-text-faint)] px-2 py-1 rounded-lg hover:bg-[var(--color-border-soft)] transition-colors active:scale-[0.96]"
+                          className="text-xs text-[var(--color-text-faint)] px-2 py-1 rounded-[var(--radius-md)] hover:bg-[var(--color-border-soft)] transition-colors active:scale-[0.96]"
                         >
                           ยกเลิก
                         </button>
@@ -205,7 +205,7 @@ export default function CategoryManager({ onClose }: { onClose?: () => void }) {
                     ) : (
                       <button
                         onClick={() => { setEditingId(cat.id); setEditName(cat.name) }}
-                        className="text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] p-1.5 rounded-lg hover:bg-[var(--color-accent-soft)] transition-colors active:scale-[0.96]"
+                        className="text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-soft)] transition-colors active:scale-[0.96]"
                         title="แก้ไขชื่อ"
                       >
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -218,7 +218,7 @@ export default function CategoryManager({ onClose }: { onClose?: () => void }) {
                   {isAdmin && !isEditing && (
                     <button
                       onClick={() => deleteCategory(cat.id, cat.name)}
-                      className="text-[var(--color-border)] hover:text-[var(--color-danger)] p-1.5 rounded-lg hover:bg-[var(--color-danger-soft)] transition-colors active:scale-[0.96]"
+                      className="text-[var(--color-border)] hover:text-[var(--color-danger)] p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-danger-soft)] transition-colors active:scale-[0.96]"
                       title="ลบ"
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

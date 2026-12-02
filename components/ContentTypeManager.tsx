@@ -184,7 +184,7 @@ export default function ContentTypeManager() {
             onDragOver={e => { e.preventDefault(); setDragOverId(t.id) }}
             onDrop={() => handleDrop(t.id)}
             onDragEnd={() => { setDraggingId(null); setDragOverId(null) }}
-            className={`flex items-center gap-3 p-2.5 rounded-xl border transition-all ${
+            className={`flex items-center gap-3 p-2.5 rounded-[var(--radius-md)] border transition-all ${
               dragOverId === t.id
                 ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
                 : 'border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-border)]'
@@ -210,7 +210,7 @@ export default function ContentTypeManager() {
                 <select
                   value={editColor}
                   onChange={e => setEditColor(e.target.value)}
-                  className="text-xs border border-[var(--color-border)] rounded-lg px-2 py-1 bg-[var(--color-surface-raised)] text-[var(--color-text)]"
+                  className="text-xs border border-[var(--color-border)] rounded-[var(--radius-md)] px-2 py-1 bg-[var(--color-surface-raised)] text-[var(--color-text)]"
                 >
                   {COLOR_PRESETS.map(c => (
                     <option key={c.value} value={c.value}>{c.label}</option>
@@ -219,13 +219,13 @@ export default function ContentTypeManager() {
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${editColor}`}>{editName || 'ตัวอย่าง'}</span>
                 <button
                   onClick={() => saveEdit(t.id)}
-                  className="text-xs text-[var(--color-accent-text)] bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] px-3 py-1 rounded-lg font-medium active:scale-[0.96] transition-[transform,background-color]"
+                  className="text-xs text-[var(--color-accent-text)] bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] px-3 py-1 rounded-[var(--radius-md)] font-medium active:scale-[0.96] transition-[transform,background-color]"
                 >
                   บันทึก
                 </button>
                 <button
                   onClick={() => setEditingId(null)}
-                  className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-2 py-1 rounded-lg active:scale-[0.96] transition-[transform,color]"
+                  className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-2 py-1 rounded-[var(--radius-md)] active:scale-[0.96] transition-[transform,color]"
                 >
                   ยกเลิก
                 </button>
@@ -243,7 +243,7 @@ export default function ContentTypeManager() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => { setEditingId(t.id); setEditName(t.name); setEditColor(t.color) }}
-                      className="p-1.5 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] transition-colors active:scale-[0.96]"
+                      className="p-1.5 rounded-[var(--radius-md)] text-[var(--color-text-faint)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] transition-colors active:scale-[0.96]"
                       title="แก้ไข"
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -253,7 +253,7 @@ export default function ContentTypeManager() {
                     </button>
                     <button
                       onClick={() => deleteType(t.id, t.name)}
-                      className="p-1.5 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors active:scale-[0.96]"
+                      className="p-1.5 rounded-[var(--radius-md)] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors active:scale-[0.96]"
                       title="ลบ"
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -282,7 +282,7 @@ export default function ContentTypeManager() {
           <select
             value={newColor}
             onChange={e => setNewColor(e.target.value)}
-            className="text-xs border border-[var(--color-border)] rounded-xl px-2.5 py-1.5 bg-[var(--color-surface-raised)] text-[var(--color-text)]"
+            className="text-xs border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 bg-[var(--color-surface-raised)] text-[var(--color-text)]"
           >
             {COLOR_PRESETS.map(c => (
               <option key={c.value} value={c.value}>{c.label}</option>

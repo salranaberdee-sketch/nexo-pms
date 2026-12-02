@@ -77,7 +77,7 @@ function PriceCell({
             if (e.key === 'Enter') commit()
             if (e.key === 'Escape') { setEditing(false); setVal(String(price || '')) }
           }}
-          className="w-24 border border-[var(--color-accent)] rounded-lg px-2 py-1 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] tabular-nums"
+          className="w-24 border border-[var(--color-accent)] rounded-[var(--radius-md)] px-2 py-1 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] tabular-nums"
         />
       </div>
     )
@@ -87,7 +87,7 @@ function PriceCell({
     <button
       onClick={() => setEditing(true)}
       title="คลิกเพื่อแก้ราคา"
-      className={`text-sm tabular-nums font-semibold rounded-lg px-2.5 py-1 transition-colors group
+      className={`text-sm tabular-nums font-semibold rounded-[var(--radius-md)] px-2.5 py-1 transition-colors group
         ${price > 0
           ? 'text-[var(--color-text)] hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent-text)]'
           : 'text-[var(--color-text-faint)] hover:bg-[var(--color-warning-soft)] hover:text-[var(--color-warning)]'
@@ -140,7 +140,7 @@ function NameCell({
           if (e.key === 'Enter') commit()
           if (e.key === 'Escape') { setEditing(false); setVal(name) }
         }}
-        className="flex-1 border border-[var(--color-accent)] rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] min-w-0"
+        className="flex-1 border border-[var(--color-accent)] rounded-[var(--radius-md)] px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] min-w-0"
       />
     )
   }
@@ -249,7 +249,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
   if (loading) {
     return (
       <div className="py-8 flex items-center justify-center gap-2 text-[var(--color-text-faint)]">
-        <div className="w-4 h-4 border-2 border-[var(--color-border)] border-t-indigo-500 rounded-full animate-spin" />
+        <div className="w-4 h-4 border-2 border-[var(--color-border)] border-t-[var(--color-accent)] rounded-full animate-spin" />
         <span className="text-sm">กำลังโหลด...</span>
       </div>
     )
@@ -286,7 +286,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder={`ค้นหาใน ${presets.length} รายการ...`}
-            className="w-full border border-[var(--color-border)] rounded-xl pl-8 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)]"
+            className="w-full border border-[var(--color-border)] rounded-[var(--radius-md)] pl-8 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)]"
           />
           {search && (
             <button onClick={() => setSearch('')}
@@ -338,7 +338,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
             onDragOver={e => !search && onDragOver(e, i)}
             onDrop={() => !search && onDrop(i)}
             onDragEnd={() => { setDragging(null); setDragOver(null) }}
-            className={`grid grid-cols-[24px_1fr_120px_32px] gap-2 items-center px-3 py-2.5 rounded-xl border transition-all
+            className={`grid grid-cols-[24px_1fr_120px_32px] gap-2 items-center px-3 py-2.5 rounded-[var(--radius-md)] border transition-all
               ${dragging === i ? 'opacity-40' : ''}
               ${dragOver === i ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] shadow-sm' : 'border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-border)] hover:shadow-sm'}
               ${canManage && !search ? 'cursor-default' : ''}`}
@@ -375,7 +375,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
             {canManage ? (
               <button
                 onClick={() => remove(i)}
-                className="flex items-center justify-center w-7 h-7 rounded-lg text-[var(--color-border)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors"
+                className="flex items-center justify-center w-7 h-7 rounded-[var(--radius-md)] text-[var(--color-border)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] transition-colors"
                 title="ลบ"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -391,7 +391,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
 
         {/* ── Add row (inline) ── */}
         {adding && (
-          <div className="grid grid-cols-[24px_1fr_120px_auto] gap-2 items-center px-3 py-2.5 rounded-xl border-2 border-[var(--color-accent)] bg-[var(--color-accent-soft)]/40">
+          <div className="grid grid-cols-[24px_1fr_120px_auto] gap-2 items-center px-3 py-2.5 rounded-[var(--radius-md)] border-2 border-[var(--color-accent)] bg-[var(--color-accent-soft)]/40">
             <span className="flex items-center justify-center">
               <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)]" />
             </span>
@@ -405,7 +405,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
               }}
               placeholder="ชื่อบริการ"
               autoFocus
-              className="border border-[var(--color-accent)] rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)]"
+              className="border border-[var(--color-accent)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)]"
             />
             <div className="flex items-center gap-1 justify-end">
               <span className="text-xs text-[var(--color-text-faint)]">฿</span>
@@ -418,14 +418,14 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
                   if (e.key === 'Escape') { setAdding(false); setNewName(''); setNewPrice('') }
                 }}
                 placeholder="0"
-                className="w-20 border border-[var(--color-accent)] rounded-lg px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)] tabular-nums"
+                className="w-20 border border-[var(--color-accent)] rounded-[var(--radius-md)] px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] placeholder:text-[var(--color-text-faint)] tabular-nums"
               />
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={add}
                 disabled={!newName.trim()}
-                className="flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-30 transition-colors"
+                className="flex items-center justify-center w-7 h-7 rounded-[var(--radius-md)] bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-30 transition-colors"
                 title="เพิ่ม (Enter)"
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -434,7 +434,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
               </button>
               <button
                 onClick={() => { setAdding(false); setNewName(''); setNewPrice('') }}
-                className="flex items-center justify-center w-7 h-7 rounded-lg text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] transition-colors"
+                className="flex items-center justify-center w-7 h-7 rounded-[var(--radius-md)] text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] transition-colors"
                 title="ยกเลิก (Esc)"
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -450,7 +450,7 @@ export default function ServicePresetsManager({ canManage }: { canManage: boolea
       {canManage && !adding && !search && (
         <button
           onClick={() => { setAdding(true); setNewName(''); setNewPrice('') }}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-[var(--color-border)] text-sm text-[var(--color-text-faint)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] transition-all"
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-sm text-[var(--color-text-faint)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent-soft)] transition-all"
         >
           <IconPlus size={13} />
           เพิ่มบริการ
