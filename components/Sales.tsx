@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useCan } from '@/lib/profile-context'
 import SearchInput from './SearchInput'
-import { EmptyState, CardSkeleton } from './TableState'
+import { EmptyStateBlock, CardSkeleton } from './TableState'
 import { todayStr } from '@/lib/utils'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
@@ -480,7 +480,7 @@ export default function Sales() {
         <CardSkeleton rows={4} />
       ) : filteredAndSearched.length === 0 ? (
         <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)]">
-          <EmptyState message="ยังไม่มีเป้ายอดขาย" />
+          <EmptyStateBlock message="ยังไม่มีเป้ายอดขาย" />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-card">

@@ -7,7 +7,7 @@ import { useCan } from '@/lib/profile-context'
 import ProfilePicker from './ProfilePicker'
 import MultiPersonPicker from './MultiPersonPicker'
 import SearchInput from './SearchInput'
-import { EmptyState, CardSkeleton } from './TableState'
+import { EmptyStateBlock, CardSkeleton } from './TableState'
 import StatusSelect from './StatusSelect'
 import { type ProfileOption } from './InlinePersonPicker'
 import InlineMultiPersonPicker from './InlineMultiPersonPicker'
@@ -377,7 +377,7 @@ export default function Products() {
         <CardSkeleton rows={6} />
       ) : paginated.length === 0 ? (
         <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)]">
-          <EmptyState message="ยังไม่มี Product ที่ตรงเงื่อนไข" />
+          <EmptyStateBlock message="ยังไม่มี Product ที่ตรงเงื่อนไข" />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-card">

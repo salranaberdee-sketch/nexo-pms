@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase'
 import { useProfile, useCan } from '@/lib/profile-context'
 import StatusSelect from './StatusSelect'
 import SearchInput from './SearchInput'
-import { EmptyState, CardSkeleton } from './TableState'
+import { EmptyStateBlock, CardSkeleton } from './TableState'
 import { showToast } from './Toast'
 import { ConfirmModal } from './Modal'
 import { btnDanger } from '@/lib/cx'
@@ -310,7 +310,7 @@ export default function Team() {
         <CardSkeleton rows={4} />
       ) : filtered.length === 0 ? (
         <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)]">
-          <EmptyState message="ไม่พบสมาชิกที่ตรงเงื่อนไข" />
+          <EmptyStateBlock message="ไม่พบสมาชิกที่ตรงเงื่อนไข" />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-card">

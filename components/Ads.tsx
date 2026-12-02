@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { useCan } from '@/lib/profile-context'
 import ProfilePicker from './ProfilePicker'
 import SearchInput from './SearchInput'
-import { EmptyState, CardSkeleton } from './TableState'
+import { EmptyStateBlock, CardSkeleton } from './TableState'
 import InlinePersonPicker, { type ProfileOption } from './InlinePersonPicker'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
@@ -381,7 +381,7 @@ export default function Ads() {
         <CardSkeleton rows={4} />
       ) : filtered.length === 0 ? (
         <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)]">
-          <EmptyState message="ยังไม่มีแคมเปญ" />
+          <EmptyStateBlock message="ยังไม่มีแคมเปญ" />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger-card">

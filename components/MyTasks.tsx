@@ -8,6 +8,7 @@ import { useProfile } from '@/lib/profile-context'
 import { todayStr } from '@/lib/utils'
 import { showToast } from './Toast'
 import ContentAssets, { type ContentAsset } from './ContentAssets'
+import { EmptyStateBlock } from './TableState'
 import { contentStatusStyle as statusStyle } from '@/lib/status-styles'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -651,7 +652,7 @@ export default function MyTasks() {
       {/* ── Mine tab ─────────────────────────────────────────── */}
       {activeTab === 'mine' && (
         filtered.length === 0
-          ? <EmptyState />
+          ? <EmptyStateBlock message="ยังไม่มีงานที่มอบหมายให้คุณ" />
           : <div className="space-y-5">
               {(
                 [
@@ -720,7 +721,7 @@ export default function MyTasks() {
       {/* ── Team tab ─────────────────────────────────────────── */}
       {activeTab === 'team' && (
         teamGroups.length === 0
-          ? <EmptyState message="ไม่มีงานที่กำลังดำเนินการในทีม" />
+          ? <EmptyStateBlock message="ไม่มีงานที่กำลังดำเนินการในทีม" />
           : <div className="space-y-4">
               {teamGroups.map(group => (
                 <div key={group.person_id} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border)] overflow-hidden shadow-sm">
@@ -1299,13 +1300,6 @@ function InfoPair({ label, value, className }: { label: string; value: string; c
   )
 }
 
-function EmptyState({ message }: { message?: string }) {
-  return (
-    <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] p-12 text-center">
-      <p className="text-[var(--color-text-faint)] text-sm">{message ?? 'ยังไม่มีงานที่มอบหมายให้คุณ'}</p>
-    </div>
-  )
-}
 
 function fmtDate(d: string) {
   return new Date(d).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })
