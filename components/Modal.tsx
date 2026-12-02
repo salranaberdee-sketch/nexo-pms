@@ -87,8 +87,8 @@ export function Field({
   required?: boolean
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide font-ibm">
+    <div className="flex flex-col gap-1">
+      <label className="text-xs font-medium text-[var(--color-text-muted)] font-ibm">
         {label}{required && <span className="text-[var(--color-danger)] ml-0.5">*</span>}
       </label>
       {children}

@@ -125,13 +125,12 @@ export default function Sidebar({
     return (
       <>
         {/* ── Logo ── */}
-        <div className={`border-b border-[var(--color-border-soft)] flex items-center ${
-          collapsed ? 'px-3 py-[14px] justify-center' : 'px-4 py-[14px] justify-between'
+        <div className={`flex items-center ${
+          collapsed ? 'px-3 pt-4 pb-3 justify-center' : 'px-4 pt-5 pb-4 justify-between'
         }`}>
-          <Link href="/dashboard" className="flex items-center gap-3 min-w-0 group/logo">
-            {/* Logo mark — shows uploaded logo or fallback letter */}
-            <div className="size-8 rounded-[var(--radius-md)] bg-[var(--color-accent)] flex items-center justify-center shrink-0 overflow-hidden transition-[transform,box-shadow] duration-150 group-hover/logo:scale-[1.05] group-active/logo:scale-[0.93]"
-              style={{ boxShadow: '0 2px 8px var(--color-accent-ring)' }}>
+          <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0 group/logo">
+            {/* Logo mark */}
+            <div className="size-8 rounded-[var(--radius-md)] bg-[var(--color-accent)] flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-150 group-hover/logo:scale-[1.04] group-active/logo:scale-[0.94]">
               {companyLogo
                 ? <img src={companyLogo} alt="logo" className="w-full h-full object-contain" />
                 : <span className="text-white font-bold text-sm leading-none select-none font-ibm">N</span>
@@ -139,8 +138,8 @@ export default function Sidebar({
             </div>
             {!collapsed && (
               <div className="min-w-0 overflow-hidden">
-                <p className="font-semibold text-[var(--color-text)] text-[13px] leading-none whitespace-nowrap font-ibm">{companyName}</p>
-                <p className="text-[11px] text-[var(--color-text-faint)] mt-1 truncate leading-none">{companyTagline}</p>
+                <p className="font-semibold text-[var(--color-text)] text-[13px] leading-tight whitespace-nowrap font-ibm truncate">{companyName}</p>
+                <p className="text-[10px] text-[var(--color-text-faint)] mt-0.5 truncate leading-none tracking-wide">{companyTagline}</p>
               </div>
             )}
           </Link>
@@ -148,12 +147,13 @@ export default function Sidebar({
             <button
               onClick={() => setCollapsed(true)}
               title="ย่อ sidebar"
-              className="shrink-0 ml-1 size-6 rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] hover:bg-[var(--color-canvas)] active:scale-[0.88] transition-[transform,background-color,color] duration-150"
+              className="shrink-0 ml-2 size-6 rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--color-border)] hover:text-[var(--color-text-faint)] hover:bg-[var(--color-canvas)] active:scale-[0.88] transition-[transform,background-color,color] duration-150"
             >
               <IconChevronLeft />
             </button>
           )}
         </div>
+        <div className={`mx-4 border-b border-[var(--color-border-soft)] ${collapsed ? 'hidden' : ''}`} />
 
         {collapsed && (
           <button

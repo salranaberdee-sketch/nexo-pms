@@ -512,74 +512,103 @@ export default function Products() {
         open={showForm}
         onClose={() => { setShowForm(false); resetForm() }}
         title={editingId ? 'แก้ไขสินค้า' : 'เพิ่มสินค้าใหม่'}
-        width="max-w-2xl"
+        width="max-w-xl"
       >
-        {/* ── Basic info ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label="Product ID" hint="รูปแบบ XXX-YYY-NNN" required={!editingId}>
-            <input
-              placeholder="เช่น MED-PSY-002"
-              value={form.product_id}
-              disabled={!!editingId}
-              onChange={e => setForm({ ...form, product_id: e.target.value })}
-              className={`${inputCls} ${editingId ? 'bg-[var(--color-surface)] text-[var(--color-text-faint)] cursor-not-allowed' : ''} ${pidInvalid ? 'border-[var(--color-danger)] focus:ring-[var(--color-danger)]' : ''}`}
-            />
-          </Field>
-          <Field label="ชื่อสินค้า" required>
-            <input placeholder="ชื่อสินค้า" value={form.name}
-              onChange={e => setForm({ ...form, name: e.target.value })}
-              className={inputCls} />
-          </Field>
-          <Field label="ประเภทธุรกิจ">
-            <input
-              list="business-type-options"
-              placeholder="เลือกหรือพิมพ์หมวดหมู่"
-              value={form.business_type}
-              onChange={e => setForm({ ...form, business_type: e.target.value })}
-              className={inputCls}
-            />
-            <datalist id="business-type-options">
-              {categories.map(c => <option key={c.id} value={c.name} />)}
-            </datalist>
-          </Field>
-          <Field label="ประเภทสินค้า">
-            <input
-              list="product-type-options"
-              placeholder="เช่น หลักสูตร"
-              value={form.product_type}
-              onChange={e => setForm({ ...form, product_type: e.target.value })}
-              className={inputCls}
-            />
-            <datalist id="product-type-options">
-              {settingProductTypes.length > 0
-                ? settingProductTypes.map(pt => <option key={pt} value={pt} />)
-                : [...new Set(products.map(p => p.product_type).filter(Boolean) as string[])].sort().map(pt => (
-                    <option key={pt} value={pt} />
-                  ))}
-            </datalist>
-          </Field>
-          <Field label="แบรนด์">
-            <input
-              list="brand-options"
-              placeholder="เช่น REBORN"
-              value={form.brand}
-              onChange={e => setForm({ ...form, brand: e.target.value })}
-              className={inputCls}
-            />
-            <datalist id="brand-options">
-              {settingBrands.length > 0
-                ? settingBrands.map(b => <option key={b} value={b} />)
-                : [...new Set(products.map(p => p.brand).filter(Boolean) as string[])].sort().map(b => (
-                    <option key={b} value={b} />
-                  ))}
-            </datalist>
-          </Field>
-          <Field label="ผู้รับผิดชอบหลัก">
-            <ProfilePicker value={form.owner_id} profiles={profileOptions}
-              onChange={(id, name) => setForm({ ...form, owner_id: id, owner: name })} placeholder="เลือกผู้รับผิดชอบ" />
-          </Field>
-          <div className="col-span-2">
-            <Field label="ผู้รับผิดชอบเพิ่มเติม" hint="เพิ่มได้หลายคน — ทุกคนเห็น Product นี้ใน Dashboard 'งานของฉัน'">
+        <div className="space-y-5">
+
+          {/* ── Section: ข้อมูลหลัก ── */}
+          <div className="space-y-3">
+            <Field label="ชื่อสินค้า" required>
+              <input placeholder="ชื่อสินค้า" value={form.name}
+                onChange={e => setForm({ ...form, name: e.target.value })}
+                className={inputCls} autoFocus={!editingId} />
+            </Field>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Product ID" hint="รูปแบบ XXX-YYY-NNN" required={!editingId}>
+                <input
+                  placeholder="เช่น MED-PSY-002"
+                  value={form.product_id}
+                  disabled={!!editingId}
+                  onChange={e => setForm({ ...form, product_id: e.target.value.toUpperCase() })}
+                  className={`${inputCls} font-mono ${editingId ? 'bg-[var(--color-canvas)] text-[var(--color-text-faint)] cursor-not-allowed' : ''} ${pidInvalid ? 'border-[var(--color-danger)] focus:ring-[var(--color-danger)]' : ''}`}
+                />
+              </Field>
+              <Field label="วันที่เริ่มต้น">
+                <input type="date" value={form.start_date}
+                  onChange={e => setForm({ ...form, start_date: e.target.value })}
+                  className={inputCls} />
+              </Field>
+            </div>
+          </div>
+
+          {/* ── Divider ── */}
+          <div className="border-t border-[var(--color-border-soft)]" />
+
+          {/* ── Section: จัดหมวดหมู่ ── */}
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="แบรนด์">
+              <input
+                list="brand-options"
+                placeholder="เช่น REBORN"
+                value={form.brand}
+                onChange={e => setForm({ ...form, brand: e.target.value })}
+                className={inputCls}
+              />
+              <datalist id="brand-options">
+                {settingBrands.length > 0
+                  ? settingBrands.map(b => <option key={b} value={b} />)
+                  : [...new Set(products.map(p => p.brand).filter(Boolean) as string[])].sort().map(b => (
+                      <option key={b} value={b} />
+                    ))}
+              </datalist>
+            </Field>
+            <Field label="สถานะ">
+              <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}
+                className={selectCls}>
+                {STATUS_OPTIONS.map(s => <option key={s}>{s}</option>)}
+              </select>
+            </Field>
+            <Field label="ประเภทธุรกิจ">
+              <input
+                list="business-type-options"
+                placeholder="เช่น การศึกษา"
+                value={form.business_type}
+                onChange={e => setForm({ ...form, business_type: e.target.value })}
+                className={inputCls}
+              />
+              <datalist id="business-type-options">
+                {categories.map(c => <option key={c.id} value={c.name} />)}
+              </datalist>
+            </Field>
+            <Field label="ประเภทสินค้า">
+              <input
+                list="product-type-options"
+                placeholder="เช่น หลักสูตร"
+                value={form.product_type}
+                onChange={e => setForm({ ...form, product_type: e.target.value })}
+                className={inputCls}
+              />
+              <datalist id="product-type-options">
+                {settingProductTypes.length > 0
+                  ? settingProductTypes.map(pt => <option key={pt} value={pt} />)
+                  : [...new Set(products.map(p => p.product_type).filter(Boolean) as string[])].sort().map(pt => (
+                      <option key={pt} value={pt} />
+                    ))}
+              </datalist>
+            </Field>
+          </div>
+
+          {/* ── Divider ── */}
+          <div className="border-t border-[var(--color-border-soft)]" />
+
+          {/* ── Section: ทีมรับผิดชอบ ── */}
+          <div className="space-y-3">
+            <Field label="ผู้รับผิดชอบหลัก">
+              <ProfilePicker value={form.owner_id} profiles={profileOptions}
+                onChange={(id, name) => setForm({ ...form, owner_id: id, owner: name })} placeholder="เลือกผู้รับผิดชอบ" />
+            </Field>
+            <Field label="ผู้รับผิดชอบเพิ่มเติม" hint="ทุกคนเห็น Product นี้ใน Dashboard งานของฉัน">
               <MultiPersonPicker
                 selectedIds={form.extra_owner_ids}
                 selectedNames={form.extra_owners}
@@ -590,116 +619,110 @@ export default function Products() {
               />
             </Field>
           </div>
-          <Field label="สถานะ">
-            <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}
-              className={selectCls}>
-              {STATUS_OPTIONS.map(s => <option key={s}>{s}</option>)}
-            </select>
-          </Field>
-          <Field label="วันที่เริ่มต้น">
-            <input type="date" value={form.start_date}
-              onChange={e => setForm({ ...form, start_date: e.target.value })}
-              className={inputCls} />
-          </Field>
+
+          {/* ── Section: หมายเหตุ ── */}
           <Field label="หมายเหตุ">
-            <input placeholder="หมายเหตุเพิ่มเติม" value={form.notes}
+            <input placeholder="หมายเหตุเพิ่มเติม (ไม่บังคับ)" value={form.notes}
               onChange={e => setForm({ ...form, notes: e.target.value })}
               className={inputCls} />
           </Field>
-        </div>
 
-        {/* ── คุณสมบัติสินค้า ──────────────────────────────── */}
-        <div className="mt-5 border border-[var(--color-accent-ring)] rounded-[var(--radius-md)] bg-[var(--color-accent-soft)]/40 px-4 pt-4 pb-3">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-semibold text-[var(--color-accent)]">✦ คุณสมบัติสินค้า</p>
-            <span className="text-[10px] text-[var(--color-accent)]/60">อธิบายจุดเด่นให้ลูกค้าทราบ</span>
-          </div>
-
-          {formFeatures.length > 0 && (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
-              {formFeatures.map((f, i) => (
-                <div key={i} className="flex items-center gap-1.5 group/feat">
-                  <input
-                    value={f.label}
-                    onChange={e => setFormFeatures(prev => prev.map((x, j) => j === i ? { ...x, label: e.target.value } : x))}
-                    placeholder="หัวข้อ"
-                    className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] flex-1 min-w-0 placeholder:text-[var(--color-text-faint)]"
-                  />
-                  <span className="text-[var(--color-border)] text-xs shrink-0">:</span>
-                  <input
-                    value={f.value}
-                    onChange={e => setFormFeatures(prev => prev.map((x, j) => j === i ? { ...x, value: e.target.value } : x))}
-                    placeholder="ค่า"
-                    className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] w-24 shrink-0 placeholder:text-[var(--color-text-faint)]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setFormFeatures(prev => prev.filter((_, j) => j !== i))}
-                    className="opacity-0 group-hover/feat:opacity-100 transition-[opacity,transform] active:scale-[0.96] text-[var(--color-text-faint)] hover:text-[var(--color-danger)] p-0.5 rounded shrink-0"
-                  >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
-                  </button>
-                </div>
-              ))}
+          {/* ── Section: คุณสมบัติสินค้า ── */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-[var(--color-text-muted)] font-ibm">คุณสมบัติสินค้า</p>
+              <span className="text-[11px] text-[var(--color-text-faint)]">อธิบายจุดเด่น (ไม่บังคับ)</span>
             </div>
-          )}
 
-          {/* Add row */}
-          <div className="flex items-center gap-2">
-            <input
-              value={formFeatLabel}
-              onChange={e => setFormFeatLabel(e.target.value)}
-              placeholder="+ หัวข้อใหม่ เช่น จำนวนบทเรียน"
-              onKeyDown={e => {
-                if (e.key === 'Enter' && formFeatLabel.trim()) {
-                  e.preventDefault()
+            {formFeatures.length > 0 && (
+              <div className="bg-[var(--color-canvas)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)] divide-y divide-[var(--color-border-soft)]">
+                {formFeatures.map((f, i) => (
+                  <div key={i} className="flex items-center gap-2 px-3 py-2 group/feat">
+                    <input
+                      value={f.label}
+                      onChange={e => setFormFeatures(prev => prev.map((x, j) => j === i ? { ...x, label: e.target.value } : x))}
+                      placeholder="หัวข้อ"
+                      className="text-xs text-[var(--color-text-muted)] bg-transparent focus:outline-none flex-1 min-w-0 placeholder:text-[var(--color-border)]"
+                    />
+                    <span className="text-[var(--color-border)] text-xs shrink-0">·</span>
+                    <input
+                      value={f.value}
+                      onChange={e => setFormFeatures(prev => prev.map((x, j) => j === i ? { ...x, value: e.target.value } : x))}
+                      placeholder="ค่า"
+                      className="text-xs text-[var(--color-text)] bg-transparent focus:outline-none w-28 shrink-0 placeholder:text-[var(--color-border)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setFormFeatures(prev => prev.filter((_, j) => j !== i))}
+                      className="opacity-0 group-hover/feat:opacity-100 transition-opacity text-[var(--color-text-faint)] hover:text-[var(--color-danger)] p-0.5 rounded shrink-0"
+                    >
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                      </svg>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 bg-[var(--color-canvas)] rounded-[var(--radius-md)] border border-[var(--color-border-soft)] px-3 py-2">
+              <input
+                value={formFeatLabel}
+                onChange={e => setFormFeatLabel(e.target.value)}
+                placeholder="เพิ่มหัวข้อ เช่น จำนวนบทเรียน"
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && formFeatLabel.trim()) {
+                    e.preventDefault()
+                    setFormFeatures(prev => [...prev, { label: formFeatLabel.trim(), value: formFeatValue.trim() }])
+                    setFormFeatLabel(''); setFormFeatValue('')
+                  }
+                }}
+                className="text-xs bg-transparent focus:outline-none flex-1 placeholder:text-[var(--color-text-faint)] text-[var(--color-text-muted)]"
+              />
+              <span className="text-[var(--color-border)] text-xs shrink-0">·</span>
+              <input
+                value={formFeatValue}
+                onChange={e => setFormFeatValue(e.target.value)}
+                placeholder="ค่า"
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && formFeatLabel.trim()) {
+                    e.preventDefault()
+                    setFormFeatures(prev => [...prev, { label: formFeatLabel.trim(), value: formFeatValue.trim() }])
+                    setFormFeatLabel(''); setFormFeatValue('')
+                  }
+                }}
+                className="text-xs bg-transparent focus:outline-none w-24 shrink-0 placeholder:text-[var(--color-text-faint)] text-[var(--color-text)]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!formFeatLabel.trim()) return
                   setFormFeatures(prev => [...prev, { label: formFeatLabel.trim(), value: formFeatValue.trim() }])
                   setFormFeatLabel(''); setFormFeatValue('')
-                }
-              }}
-              className="border border-dashed border-[var(--color-accent-ring)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] flex-1 placeholder:text-[var(--color-accent)]/40"
-            />
-            <span className="text-[var(--color-border)] text-xs shrink-0">:</span>
-            <input
-              value={formFeatValue}
-              onChange={e => setFormFeatValue(e.target.value)}
-              placeholder="ค่า"
-              onKeyDown={e => {
-                if (e.key === 'Enter' && formFeatLabel.trim()) {
-                  e.preventDefault()
-                  setFormFeatures(prev => [...prev, { label: formFeatLabel.trim(), value: formFeatValue.trim() }])
-                  setFormFeatLabel(''); setFormFeatValue('')
-                }
-              }}
-              className="border border-dashed border-[var(--color-accent-ring)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] w-28 shrink-0 placeholder:text-[var(--color-accent)]/40"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                if (!formFeatLabel.trim()) return
-                setFormFeatures(prev => [...prev, { label: formFeatLabel.trim(), value: formFeatValue.trim() }])
-                setFormFeatLabel(''); setFormFeatValue('')
-              }}
-              disabled={!formFeatLabel.trim()}
-              className="shrink-0 text-xs font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-hover)] disabled:opacity-30 transition-[transform,colors] active:scale-[0.96]"
-            >
-              + เพิ่ม
-            </button>
+                }}
+                disabled={!formFeatLabel.trim()}
+                className="shrink-0 text-[11px] font-medium text-[var(--color-accent-text)] bg-[var(--color-accent-soft)] px-2.5 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--color-accent-soft)]/80 disabled:opacity-30 transition-colors"
+              >
+                + เพิ่ม
+              </button>
+            </div>
           </div>
+
         </div>
 
         {error && <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger)]/20 rounded-[var(--radius-md)] px-3.5 py-2.5 mt-4">{error}</p>}
-        <div className="flex gap-2 mt-6">
+
+        {/* ── Action buttons ── */}
+        <div className="flex gap-2 mt-6 pt-4 border-t border-[var(--color-border-soft)]">
+          <button
+            onClick={() => { setShowForm(false); resetForm() }}
+            className="px-4 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-canvas)] transition-colors">
+            ยกเลิก
+          </button>
           <button onClick={save}
             disabled={saving || (!editingId && (!form.product_id || !form.name)) || (!!editingId && !form.name)}
-            className="flex-1 bg-[var(--color-accent)] text-[var(--color-accent-text)] py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-[transform,colors] active:scale-[0.96]">
-            {saving ? 'กำลังบันทึก...' : editingId ? 'บันทึกการแก้ไข' : 'บันทึก'}
-          </button>
-          <button onClick={() => { setShowForm(false); resetForm() }}
-            className="px-5 py-2.5 text-sm text-[var(--color-text-muted)] rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] transition-[transform,colors] active:scale-[0.96]">
-            ยกเลิก
+            className="flex-1 bg-[var(--color-accent)] text-white py-2.5 rounded-[var(--radius-md)] text-sm font-semibold disabled:opacity-40 hover:bg-[var(--color-accent-hover)] transition-colors active:scale-[0.98]">
+            {saving ? 'กำลังบันทึก...' : editingId ? 'บันทึกการแก้ไข' : 'เพิ่มสินค้า'}
           </button>
         </div>
       </Modal>
