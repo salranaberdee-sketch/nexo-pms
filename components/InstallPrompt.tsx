@@ -98,7 +98,7 @@ export default function InstallPrompt() {
       {showInstallBanner && !isInstalled && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm">
 
-          {/* LINE IAB */}
+          {/* LINE IAB — #06C755 is LINE's official brand green, not a system design token */}
           {platform === "line" && (
             <div className="bg-[#06C755]/10 border border-[#06C755]/40 rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] p-4
                             flex gap-3 items-start backdrop-blur">

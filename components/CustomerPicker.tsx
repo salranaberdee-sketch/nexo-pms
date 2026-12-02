@@ -166,7 +166,7 @@ export default function CustomerPicker({
 
       {/* Dropdown results */}
       {open && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[var(--radius-lg)] shadow-xl overflow-hidden">
+        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[var(--radius-lg)] shadow-[var(--shadow-md)] overflow-hidden">
           {results.length === 0 ? (
             <div className="px-4 py-3 text-sm text-[var(--color-text-faint)] text-center">
               {query.length < 2 ? 'พิมพ์อย่างน้อย 2 ตัวอักษร' : `ไม่พบ "${query}"`}

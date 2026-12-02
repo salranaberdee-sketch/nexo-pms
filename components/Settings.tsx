@@ -438,7 +438,7 @@ function InstallSection() {
         >
           <div className="space-y-3">
 
-            {/* LINE IAB */}
+            {/* LINE IAB — #06C755 is LINE's official brand green, not a system design token */}
             {platform === 'line' && (
               <div className="rounded-[var(--radius-md)] border border-[#06C755]/30 bg-[#06C755]/5 p-4 space-y-2">
                 <p className="text-sm font-medium text-[var(--color-text)]">🟢 เปิดใน Browser ก่อน</p>

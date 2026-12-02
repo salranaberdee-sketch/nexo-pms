@@ -1107,7 +1107,7 @@ function TaskRow({
                     onChange={e => setRejectIssues(e.target.value)}
                     rows={2}
                     placeholder="บอกสิ่งที่ต้องแก้ไข..."
-                    className="w-full border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"
+                    className="w-full border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-danger)] resize-none"
                   />
                   <div className="flex gap-2">
                     <button

@@ -436,7 +436,7 @@ export default function Team() {
       {editingBrandAccess && (() => {
         const target = profiles.find(p => p.id === editingBrandAccess)
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'var(--color-overlay)' }}>
             <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] w-full max-w-md overflow-hidden">
               {/* Header */}
               <div className="px-6 py-5 border-b border-[var(--color-border-soft)] flex items-center justify-between">
