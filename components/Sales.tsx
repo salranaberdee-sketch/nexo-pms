@@ -11,10 +11,11 @@ import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
 import { useCategories } from './CategoryManager'
 import StatusSelect from './StatusSelect'
-import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger } from '@/lib/cx'
+import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, pagePadCls, dateInputCls } from '@/lib/cx'
 import SalesSettingsPanel from './SalesSettingsPanel'
 import { IconPlus, IconPencil, IconTrash } from '@/lib/icons'
 import { salesStatusStyle } from '@/lib/status-styles'
+import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
 
 const SALES_STATUS_OPTIONS = ['ยังไม่เปิดขาย', 'ยังไม่เริ่ม', 'กำลังขาย', 'ปิดเป้า']
@@ -309,26 +310,20 @@ export default function Sales() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-5">
+    <div className={pagePadCls}>
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">ยอดขาย</p>
-          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Sales</h1>
-          {daysLeft > 0 && (
-            <p className="text-xs text-[var(--color-text-faint)] mt-1">เหลือ {daysLeft} วัน ถึงสิ้นรอบ</p>
-          )}
-        </div>
-        {activeTab === 'list' && canInsert && (
-          <div className="shrink-0 mt-0.5">
-            <button onClick={() => { setAddForm({ product_id: '', period_start: '', period_end: '', sales_target_amount: '', sales_target_count: '', status: 'ยังไม่เปิดขาย' }); setAddError(''); setShowAdd(true) }}
-              className={btnPrimary}>
-              <IconPlus />เพิ่มเป้ายอดขาย
-            </button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="ยอดขาย"
+        title="Sales"
+        sub={daysLeft > 0 ? `เหลือ ${daysLeft} วัน ถึงสิ้นรอบ` : undefined}
+        action={activeTab === 'list' && canInsert ? (
+          <button onClick={() => { setAddForm({ product_id: '', period_start: '', period_end: '', sales_target_amount: '', sales_target_count: '', status: 'ยังไม่เปิดขาย' }); setAddError(''); setShowAdd(true) }}
+            className={btnPrimary}>
+            <IconPlus />เพิ่มเป้ายอดขาย
+          </button>
+        ) : undefined}
+      />
 
       {/* ── Tabs ───────────────────────────────────────────── */}
       <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
@@ -462,10 +457,10 @@ export default function Sales() {
           <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาด้วย Product ID หรือชื่อสินค้า..." />
           <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
             <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+              className={dateInputCls} />
             <span className="text-xs text-[var(--color-text-faint)]">–</span>
             <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+              className={dateInputCls} />
             {(dateFrom || dateTo) && (
               <button onClick={() => { setDateFrom(''); setDateTo('') }}
                 className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--color-danger-soft)] transition-colors">ล้างวันที่ ✕</button>

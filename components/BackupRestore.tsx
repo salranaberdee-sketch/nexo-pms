@@ -4,7 +4,8 @@ import { useState, useRef, useCallback } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useProfile } from '@/lib/profile-context'
 import { showToast } from './Toast'
-import { btnPrimary, btnSecondary, btnDanger, tableWrapCls } from '@/lib/cx'
+import { btnPrimary, btnSecondary, btnDanger, tableWrapCls, pagePadCls } from '@/lib/cx'
+import PageHeader from './PageHeader'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -774,11 +775,12 @@ function ImportSection() {
 
 export default function BackupRestore() {
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-5 max-w-3xl">
-      <div>
-        <h1 className="text-lg md:text-xl font-semibold text-[var(--color-text)]">สำรอง / กู้คืนข้อมูล</h1>
-        <p className="text-sm text-[var(--color-text-faint)] mt-0.5">Export ข้อมูลทั้งหมดเป็น JSON และ Import กลับได้ทุกเมื่อ</p>
-      </div>
+    <div className={`${pagePadCls} max-w-3xl`}>
+      <PageHeader
+        eyebrow="จัดการ"
+        title="สำรอง / กู้คืนข้อมูล"
+        sub="Export ข้อมูลทั้งหมดเป็น JSON และ Import กลับได้ทุกเมื่อ"
+      />
 
       {/* Security notice */}
       <div className="flex items-start gap-3 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-[var(--radius-lg)] px-4 py-3.5">

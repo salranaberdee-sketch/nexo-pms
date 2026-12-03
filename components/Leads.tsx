@@ -13,9 +13,10 @@ import StatusSelect from './StatusSelect'
 import { showToast } from './Toast'
 import Modal, { Field, ConfirmModal } from './Modal'
 import type { ProfileOption } from './InlinePersonPicker'
-import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, thCls, tdCls, tableWrapCls, sectionLabelCls } from '@/lib/cx'
+import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, thCls, tdCls, tableWrapCls, sectionLabelCls, pagePadCls } from '@/lib/cx'
 import { IconPlus, IconPencil, IconTrash } from '@/lib/icons'
 import { leadStatusStyle } from '@/lib/status-styles'
+import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
 import LeadsSettingsPanel from './LeadsSettingsPanel'
 
@@ -393,22 +394,18 @@ export default function Leads() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-5">
+    <div className={pagePadCls}>
       {/* ── Page header ── */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">การตลาด</p>
-          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Leads</h1>
-        </div>
-        {activeTab === 'list' && canInsert && (
-          <div className="shrink-0 mt-0.5">
-            <button onClick={() => { setAddForm({ ...EMPTY_FORM }); setAddError(''); setShowAdd(true) }}
-              className={btnPrimary}>
-              <IconPlus />เพิ่ม Lead
-            </button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="การตลาด"
+        title="Leads"
+        action={activeTab === 'list' && canInsert ? (
+          <button onClick={() => { setAddForm({ ...EMPTY_FORM }); setAddError(''); setShowAdd(true) }}
+            className={btnPrimary}>
+            <IconPlus />เพิ่ม Lead
+          </button>
+        ) : undefined}
+      />
 
       {/* ── Tabs ───────────────────────────────────────────── */}
       <div className="flex gap-1 border-b border-[var(--color-border-soft)]">

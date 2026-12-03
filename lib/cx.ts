@@ -102,6 +102,24 @@ export const sectionLabelCls =
 // ── Mobile-safe page padding ─────────────────────────────────────────────────
 export const pagePadCls = 'p-4 md:p-6 space-y-4 md:space-y-6'
 
+// ── Date range input ──────────────────────────────────────────────────────────
+// Compact date picker used in toolbar filter rows (smaller than inputCls).
+export const dateInputCls =
+  'border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs ' +
+  'bg-[var(--color-surface-raised)] text-[var(--color-text)] ' +
+  'focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] w-30 ' +
+  'transition-[border-color,box-shadow] duration-150'
+
+// ── Input with leading icon (login form) ─────────────────────────────────────
+// Same as inputCls but with pl-10 for a 15px icon absolutely positioned left.
+export const inputIconCls =
+  'w-full border border-[var(--color-border)] rounded-[var(--radius-md)] ' +
+  'px-4 py-2.5 pl-10 text-[13px] ' +
+  'bg-[var(--color-surface-raised)] text-[var(--color-text)] ' +
+  'placeholder:text-[var(--color-text-faint)] ' +
+  'focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:border-[var(--color-accent)] ' +
+  'transition-[border-color,box-shadow] duration-150'
+
 // ── Mobile card ──────────────────────────────────────────────────────────────
 export const mobileCardCls =
   'bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] ' +

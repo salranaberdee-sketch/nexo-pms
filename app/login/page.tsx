@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, CheckCircle } from 'lucide-react'
+import { inputIconCls } from '@/lib/cx'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type BrandState = { name: string; tagline: string; logo: string }
@@ -57,19 +58,9 @@ const TEST_ACCOUNTS = [
 
 type Mode = 'login' | 'register' | 'forgot' | 'registered'
 
-// Shared input style
-const inputCls =
-  'w-full border border-[var(--color-border)] rounded-[var(--radius-md)] ' +
-  'px-4 py-2.5 pl-10 text-[13px] ' +
-  'bg-[var(--color-surface-raised)] text-[var(--color-text)] ' +
-  'placeholder:text-[var(--color-text-faint)] ' +
-  'focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] focus:border-[var(--color-accent)] ' +
-  'transition-[border-color,box-shadow] duration-150'
-
 export default function LoginPage() {
   const router = useRouter()
   const supabase = createClient()
-
   const [mounted, setMounted]       = useState(false)  // suppress SSR mismatch
   const [mode, setMode]             = useState<Mode>('login')
   const [email, setEmail]           = useState('admin@nexo.dev')
@@ -301,7 +292,7 @@ export default function LoginPage() {
                   <input
                     type="email" value={email} onChange={e => setEmail(e.target.value)} required
                     placeholder="your@email.com"
-                    className={inputCls}
+                    className={inputIconCls}
                   />
                 </div>
               </div>
@@ -426,7 +417,7 @@ export default function LoginPage() {
                   <input
                     type="text" value={name} onChange={e => setName(e.target.value)} required
                     placeholder="ชื่อนามสกุล"
-                    className={inputCls}
+                    className={inputIconCls}
                   />
                 </div>
               </div>
@@ -440,7 +431,7 @@ export default function LoginPage() {
                 <input
                   type="email" value={email} onChange={e => setEmail(e.target.value)} required
                   placeholder="your@email.com"
-                  className={inputCls}
+                  className={inputIconCls}
                 />
               </div>
             </div>
@@ -457,7 +448,7 @@ export default function LoginPage() {
                   required
                   minLength={6}
                   placeholder={isRegister ? 'อย่างน้อย 6 ตัวอักษร' : '••••••••'}
-                  className={`${inputCls} pr-10`}
+                  className={`${inputIconCls} pr-10`}
                 />
                 <button
                   type="button"

@@ -8,9 +8,10 @@ import SearchInput from './SearchInput'
 import { EmptyStateBlock, CardSkeleton } from './TableState'
 import { showToast } from './Toast'
 import { ConfirmModal } from './Modal'
-import { btnDanger } from '@/lib/cx'
+import { btnDanger, pagePadCls, dateInputCls } from '@/lib/cx'
 import { IconTrash } from '@/lib/icons'
-import { roleStyle, approvalStatusStyle } from '@/lib/status-styles'
+import { roleStyle, approvalStatusStyle, approvalStatusStyleThai } from '@/lib/status-styles'
+import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
 
 type ProfileRow = Tables<'profiles'>
@@ -25,15 +26,10 @@ const approvalLabel: Record<string, string> = {
 
 
 const APPROVAL_DISPLAY_OPTIONS = ['รออนุมัติ', 'อนุมัติแล้ว', 'ปฏิเสธ']
-const approvalDisplayStyle: Record<string, string> = {
-  'รออนุมัติ':  'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',
-  'อนุมัติแล้ว': 'bg-[var(--color-success-soft)] text-[var(--color-success)]',
-  'ปฏิเสธ':    'bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
-}
 const thaiToApproval: Record<string, string> = {
-  'รออนุมัติ':  'pending',
+  'รออนุมัติ':   'pending',
   'อนุมัติแล้ว': 'approved',
-  'ปฏิเสธ':    'rejected',
+  'ปฏิเสธ':     'rejected',
 }
 
 export default function Team() {
@@ -222,14 +218,14 @@ export default function Team() {
   useEffect(() => { setVisibleCount(10) }, [filter, search, dateFrom, dateTo])
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-5">
+    <div className={pagePadCls}>
 
       {/* Header */}
-      <div>
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">จัดการ</p>
-        <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">ทีม</h1>
-        <p className="text-xs text-[var(--color-text-faint)] mt-1">อนุมัติ ปฏิเสธ และกำหนดบทบาทของผู้ใช้</p>
-      </div>
+      <PageHeader
+        eyebrow="จัดการ"
+        title="ทีม"
+        sub="อนุมัติ ปฏิเสธ และกำหนดบทบาทของผู้ใช้"
+      />
 
       {/* ── Summary cards ─────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
@@ -249,7 +245,10 @@ export default function Team() {
       </div>
 
       {error && (
-        <p className="text-sm bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger)]/20 rounded-[var(--radius-md)] px-3.5 py-2.5">{error}</p>
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+          <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {error}</span>
+          <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0 active:scale-[0.96] transition-transform">ลองใหม่</button>
+        </div>
       )}
 
       {/* Suspend confirmation banner */}
@@ -285,10 +284,10 @@ export default function Team() {
           <SearchInput value={search} onChange={setSearch} placeholder="ค้นหาชื่อหรืออีเมล..." />
           <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
             <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+              className={dateInputCls} />
             <span className="text-xs text-[var(--color-text-faint)]">–</span>
             <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+              className={dateInputCls} />
             {(dateFrom || dateTo) && (
               <button onClick={() => { setDateFrom(''); setDateTo('') }}
                 className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] px-2 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--color-danger-soft)] transition-colors">ล้างวันที่ ✕</button>
@@ -382,7 +381,7 @@ export default function Team() {
                     )}
                   </div>
                   <StatusSelect value={displayApproval} options={APPROVAL_DISPLAY_OPTIONS}
-                    styleMap={approvalDisplayStyle} disabled={isSelf}
+                    styleMap={approvalStatusStyleThai} disabled={isSelf}
                     onChange={v => {
                       const rawValue = thaiToApproval[v]
                       if (!rawValue) return

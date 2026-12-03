@@ -4,10 +4,11 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useProfile } from '@/lib/profile-context'
 import { showToast } from './Toast'
-import { inputCls, btnPrimary, btnSecondary, tableWrapCls } from '@/lib/cx'
+import { inputCls, btnPrimary, btnSecondary, tableWrapCls, pagePadCls } from '@/lib/cx'
 import { usePwa } from '@/lib/use-pwa'
 import { THEMES, applyTheme, DEFAULT_THEME_KEY } from '@/lib/theme'
 import { useSettings } from '@/lib/app-settings'
+import PageHeader from './PageHeader'
 
 type Setting = { key: string; value: string; description: string; updated_at: string }
 type SettingsMap = Record<string, string>
@@ -641,15 +642,13 @@ export default function Settings() {
   ]
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-5 max-w-3xl">
+    <div className={`${pagePadCls} max-w-3xl`}>
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">จัดการ</p>
-          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">ตั้งค่าระบบ</h1>
-        </div>
-        {isDirty && (
+      <PageHeader
+        eyebrow="จัดการ"
+        title="ตั้งค่าระบบ"
+        action={isDirty ? (
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-[var(--color-warning-soft)] border border-[var(--color-warning-soft)] rounded-[var(--radius-lg)] px-4 py-2.5 shadow-[var(--shadow-sm)]">
             <span className="text-xs text-[var(--color-warning)] font-medium">มีการเปลี่ยนแปลงที่ยังไม่บันทึก</span>
             <button onClick={discard}
@@ -661,8 +660,8 @@ export default function Settings() {
               {saving ? 'กำลังบันทึก...' : 'บันทึก'}
             </button>
           </div>
-        )}
-      </div>
+        ) : undefined}
+      />
 
       {loadError && (
         <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">

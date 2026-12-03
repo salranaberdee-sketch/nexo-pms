@@ -6,7 +6,7 @@ import { useProfile, useCan, useIsAdmin } from '@/lib/profile-context'
 import { showToast } from './Toast'
 import EmailSettings from './EmailSettings'
 import Modal, { Field, ConfirmModal } from './Modal'
-import { btnPrimary, btnSecondary, btnDanger, tableWrapCls, sectionLabelCls, inputCls, selectCls } from '@/lib/cx'
+import { btnPrimary, btnSecondary, btnDanger, tableWrapCls, sectionLabelCls, inputCls, selectCls, pagePadCls } from '@/lib/cx'
 import { todayStr } from '@/lib/utils'
 import { IconPlus, IconTrash, IconPencil, IconDownload, IconMail, IconSend, IconClock, IconToggle, IconBarChart2 } from '@/lib/icons'
 
@@ -744,7 +744,7 @@ export default function Report() {
   const deleteTarget = confirmDelete !== null ? schedules.find(s => s.id === confirmDelete) : null
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+    <div className={pagePadCls}>
       {/* ── Page Header ── */}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>

@@ -7,9 +7,7 @@ import { useProfile } from '@/lib/profile-context'
 import { EmptyState } from './TableState'
 import { showToast } from './Toast'
 import { productStatusStyle, contentStatusStyle, salesStatusStyle } from '@/lib/status-styles'
-import { todayStr } from '@/lib/utils'
-
-const SOON_DAYS = 3
+import { todayStr, SOON_DAYS } from '@/lib/utils'
 
 type PanelType = 'sales' | 'ads' | 'leads' | 'contents' | 'product' | 'roi' | 'orders' | null
 
@@ -660,7 +658,7 @@ export default function Dashboard() {
     <div className="flex h-full">
       {/* ── Main content ─────────────────────────────────────── */}
       <div className={`flex-1 overflow-y-auto transition-all duration-300 ${activePanel ? 'md:mr-[380px]' : ''}`}>
-        <div className="p-4 md:p-6 space-y-5 md:space-y-6">
+        <div className="p-4 md:p-6 space-y-4 md:space-y-6">
 
           {/* Page header */}
           <div className="flex items-start justify-between gap-3">
@@ -1215,7 +1213,7 @@ function KPICard({ label, value, sub, pct, accent, icon, active, onClick }: {
 
 function Loading() {
   return (
-    <div className="p-4 md:p-6 space-y-5">
+    <div className="p-4 md:p-6 space-y-4 md:space-y-6">
       <div className="space-y-1.5">
         <div className="h-3 skeleton rounded w-16" />
         <div className="h-6 skeleton rounded w-28" />

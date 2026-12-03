@@ -8,7 +8,7 @@ import ProfilePicker from './ProfilePicker'
 import MultiPersonPicker from './MultiPersonPicker'
 import SearchInput from './SearchInput'
 import { TableSkeleton, EmptyState } from './TableState'
-import { todayStr } from '@/lib/utils'
+import { todayStr, SOON_DAYS } from '@/lib/utils'
 import StatusSelect from './StatusSelect'
 import InlinePersonPicker, { type ProfileOption } from './InlinePersonPicker'
 import InlineMultiPersonPicker from './InlineMultiPersonPicker'
@@ -19,9 +19,10 @@ import { useContentTypes, type ContentType } from './ContentTypeManager'
 import ContentTypeManager from './ContentTypeManager'
 import ContentSettingsPanel from './ContentSettingsPanel'
 import { useSettings } from '@/lib/app-settings'
-import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, thCls, tdCls, tableWrapCls } from '@/lib/cx'
+import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, thCls, tdCls, tableWrapCls, pagePadCls, dateInputCls } from '@/lib/cx'
 import { IconPlus, IconPencil, IconTrash, IconChevronDown } from '@/lib/icons'
 import { contentStatusStyle as statusStyle } from '@/lib/status-styles'
+import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -38,7 +39,6 @@ function typeStyleOf(contentTypes: ContentType[], name: string): string {
 const DONE_STATUS = 'โพสต์แล้ว'
 const TODAY = todayStr()
 const TODAY_MS = new Date(TODAY).getTime()
-const SOON_DAYS = 3
 
 const EMPTY_ADD_FORM = {
   product_id: '', seq: '', type: '', title: '',
@@ -116,7 +116,6 @@ export default function Contents() {
   const canInsert = useCan('insert', 'contents')
   const canUpdate = useCan('update', 'contents')
   const canDelete = useCan('delete', 'contents')
-  const canManageAssets = useCan('insert', 'contents') // editor+ can add assets
   const supabase = createClient()
   const { channels: settingChannels, defaultChannel, objectives: settingObjectives = [] } = useSettings()
 
@@ -513,23 +512,19 @@ export default function Contents() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-5">
+    <div className={pagePadCls}>
 
       {/* ── Page header ── */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">Content</p>
-          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Content Pipeline</h1>
-        </div>
-        {activeTab === 'list' && canInsert && (
-          <div className="shrink-0 mt-0.5">
-            <button onClick={() => { setAddForm({ ...EMPTY_ADD_FORM }); setAddError(''); setShowAdd(true) }}
-              className={btnPrimary}>
-              <IconPlus />เพิ่ม Content
-            </button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="Content"
+        title="Content Pipeline"
+        action={activeTab === 'list' && canInsert ? (
+          <button onClick={() => { setAddForm({ ...EMPTY_ADD_FORM }); setAddError(''); setShowAdd(true) }}
+            className={btnPrimary}>
+            <IconPlus />เพิ่ม Content
+          </button>
+        ) : undefined}
+      />
 
       {/* ── Tabs ──────────────────────────────────────────────── */}
       <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
@@ -600,10 +595,10 @@ export default function Contents() {
           </select>
           <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
             <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+              className={dateInputCls} />
             <span className="text-xs text-[var(--color-text-faint)]">–</span>
             <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+              className={dateInputCls} />
           </div>
           {hasFilters && (
             <button onClick={() => { setFilterProduct('all'); setFilterStatus('all'); setSearch(''); setDateFrom(''); setDateTo('') }}
@@ -811,7 +806,7 @@ export default function Contents() {
                           <ContentAssets
                             contentId={c.id}
                             assets={assetsMap[c.id] || []}
-                            canWrite={canManageAssets}
+                            canWrite={canInsert}
                             canDelete={me.role === 'admin' || me.role === 'manager'}
                             onAssetsChange={updated => {
                               setAssetsMap(prev => ({ ...prev, [c.id]: updated }))

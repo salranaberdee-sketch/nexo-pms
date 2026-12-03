@@ -123,3 +123,11 @@ export function parseCSV(raw: string | null | undefined): string[] {
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
 }
+
+// ─── UI constants ─────────────────────────────────────────────────────────────
+
+/**
+ * Number of days before a deadline to show a "coming soon" warning.
+ * Used in Contents and Dashboard.
+ */
+export const SOON_DAYS = 3

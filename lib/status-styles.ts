@@ -54,6 +54,16 @@ export const approvalStatusStyle: Record<string, string> = {
   rejected: 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
 }
 
+/**
+ * Same palette but keyed by Thai display labels.
+ * Used by Team.tsx StatusSelect which shows Thai strings as option values.
+ */
+export const approvalStatusStyleThai: Record<string, string> = {
+  'รออนุมัติ':   approvalStatusStyle.pending,
+  'อนุมัติแล้ว': approvalStatusStyle.approved,
+  'ปฏิเสธ':     approvalStatusStyle.rejected,
+}
+
 /** orders.payment_status */
 export const orderPaymentStatusStyle: Record<string, string> = {
   pending:  'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',

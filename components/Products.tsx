@@ -16,9 +16,10 @@ import Modal, { Field, ConfirmModal } from './Modal'
 import CategoryManager, { useCategories } from './CategoryManager'
 import { useSettings } from '@/lib/app-settings'
 import ProductSettingsPanel from './ProductSettingsPanel'
-import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, pillActive, pillInactive } from '@/lib/cx'
+import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, pillActive, pillInactive, pagePadCls, dateInputCls } from '@/lib/cx'
 import { IconPlus, IconPencil, IconTrash, IconCopy } from '@/lib/icons'
 import { productStatusStyle as statusStyle } from '@/lib/status-styles'
+import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
 
 const STATUS_OPTIONS = ['กำลังพัฒนา', 'เตรียมเปิดตัว', 'เปิดขาย', 'หยุดขาย']
@@ -269,22 +270,18 @@ export default function Products() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-5">
+    <div className={pagePadCls}>
 
       {/* Page header */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">สินค้า</p>
-          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Products</h1>
-        </div>
-        {activeTab === 'list' && canInsert && (
-          <div className="flex items-center gap-2 mt-1">
-            <button onClick={openAdd} className={btnPrimary}>
-              <IconPlus />เพิ่มสินค้า
-            </button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="สินค้า"
+        title="Products"
+        action={activeTab === 'list' && canInsert ? (
+          <button onClick={openAdd} className={btnPrimary}>
+            <IconPlus />เพิ่มสินค้า
+          </button>
+        ) : undefined}
+      />
 
       {/* ── Tabs ───────────────────────────────────────────── */}
       <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
@@ -359,10 +356,10 @@ export default function Products() {
           <SearchInput value={search} onChange={setSearch} placeholder="ค้นหา Product ID, ชื่อ, แบรนด์..." />
           <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
             <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+              className={dateInputCls} />
             <span className="text-xs text-[var(--color-text-faint)]">–</span>
             <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-              className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] w-30" />
+              className={dateInputCls} />
             {(dateFrom || dateTo) && (
               <button onClick={() => { setDateFrom(''); setDateTo('') }}
                 className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] px-2 py-1 rounded-[var(--radius-sm)] transition-colors">ล้างวันที่ ✕</button>

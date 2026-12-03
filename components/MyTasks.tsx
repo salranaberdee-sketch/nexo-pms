@@ -9,7 +9,9 @@ import { todayStr } from '@/lib/utils'
 import { showToast } from './Toast'
 import ContentAssets, { type ContentAsset } from './ContentAssets'
 import { EmptyStateBlock } from './TableState'
+import { pagePadCls } from '@/lib/cx'
 import { contentStatusStyle as statusStyle } from '@/lib/status-styles'
+import PageHeader from './PageHeader'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -579,25 +581,25 @@ export default function MyTasks() {
   )
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-5">
+    <div className={pagePadCls}>
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">งานของฉัน</p>
-          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">งานของฉัน</h1>
-          <p className="text-xs text-[var(--color-text-faint)] mt-1">{me.name} · {me.role}</p>
-        </div>
-        <button onClick={load}
-          className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] border border-[var(--color-border)] transition-colors shrink-0 mt-0.5">
-          <RefreshIcon />
-          รีเฟรช
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="งานของฉัน"
+        title="งานของฉัน"
+        sub={`${me.name} · ${me.role}`}
+        action={
+          <button onClick={load}
+            className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-3 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)] border border-[var(--color-border)] transition-colors">
+            <RefreshIcon />
+            รีเฟรช
+          </button>
+        }
+      />
 
       {loadError && (
-        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-2">
-          {loadError}
-          <button onClick={load} className="underline">ลองใหม่</button>
+        <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+          <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
+          <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0 active:scale-[0.96] transition-transform">ลองใหม่</button>
         </div>
       )}
 
