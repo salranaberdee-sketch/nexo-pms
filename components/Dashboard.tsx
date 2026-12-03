@@ -56,6 +56,9 @@ const V = {
 } as const
 
 export default function Dashboard() {
+  const CACHE_KEY = 'nexo-dashboard-cache'
+  const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
+
   const [products, setProducts] = useState<any[]>([])
   const [sales, setSales] = useState<any[]>([])
   const [contents, setContents] = useState<any[]>([])
@@ -107,33 +110,79 @@ export default function Dashboard() {
     ])
     const err = p.error || s.error || c.error || a.error || pr.error
     if (err) { setLoadError(err.message); setRefreshing(false); setLoading(false); return }
-    setProducts(p.data || [])
-    setSales(s.data || [])
-    setContents(c.data || [])
-    setAds(a.data || [])
-    setProfiles(pr.data || [])
-    // roi view may not exist yet (before migration) — ignore error gracefully
-    if (!roi.error) setRoiData(roi.data || [])
-    // leads — same (table just got new cols)
+    
+    const productsData = p.data || []
+    const salesData = s.data || []
+    const contentsData = c.data || []
+    const adsData = a.data || []
+    const profilesData = pr.data || []
+    const roiDataRaw = roi.data || []
     const closedLeads = ld.data || []
+    const orders = ord.data || []
+    
+    setProducts(productsData)
+    setSales(salesData)
+    setContents(contentsData)
+    setAds(adsData)
+    setProfiles(profilesData)
+    if (!roi.error) setRoiData(roiDataRaw)
+    
     const linkedCount = closedLeads.filter((l: any) => l.sales_id !== null).length
     const unlinkedCount = closedLeads.length - linkedCount
     const totalLeadRevenue = closedLeads.filter((l: any) => l.sales_id).reduce((s: number, l: any) => s + Number(l.deal_amount || 0), 0)
     setClosedLeadsInfo({ linkedCount, unlinkedCount, totalLeadRevenue, totalClosed: closedLeads.length })
-    // orders
-    const orders = ord.data || []
+    
     const todayOrders = orders.filter((o: any) => o.order_date === TODAY)
     const pendingOrders = orders.filter((o: any) => o.payment_status === 'pending' || o.payment_status === 'partial')
     const todayRevenue = todayOrders.reduce((s: number, o: any) => s + Number(o.total_amount ?? 0), 0)
     const pendingRevenue = pendingOrders.reduce((s: number, o: any) => s + (Number(o.total_amount ?? 0) - Number(o.amount_paid ?? 0)), 0)
     setOrdersInfo({ todayRevenue, pendingRevenue, todayCount: todayOrders.length, pendingCount: pendingOrders.length })
+    
     setLastUpdated(new Date())
     setLoading(false)
     setRefreshing(false)
+    
+    // Save to localStorage for next visit
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        timestamp: Date.now(),
+        products: productsData,
+        sales: salesData,
+        contents: contentsData,
+        ads: adsData,
+        profiles: profilesData,
+        roiData: roiDataRaw,
+        closedLeadsInfo: { linkedCount, unlinkedCount, totalLeadRevenue, totalClosed: closedLeads.length },
+        ordersInfo: { todayRevenue, pendingRevenue, todayCount: todayOrders.length, pendingCount: pendingOrders.length },
+      }))
+    } catch {} // ignore quota exceeded
+    
     if (!silent) showToast('อัปเดตข้อมูลแล้ว', 'info')
   }
 
-  useEffect(() => { load(true) }, [])
+  // Hydrate from cache on mount (Stale-While-Revalidate pattern)
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem(CACHE_KEY)
+      if (cached) {
+        const data = JSON.parse(cached)
+        const age = Date.now() - data.timestamp
+        if (age < CACHE_TTL) {
+          setProducts(data.products || [])
+          setSales(data.sales || [])
+          setContents(data.contents || [])
+          setAds(data.ads || [])
+          setProfiles(data.profiles || [])
+          setRoiData(data.roiData || [])
+          setClosedLeadsInfo(data.closedLeadsInfo || { linkedCount: 0, unlinkedCount: 0, totalLeadRevenue: 0, totalClosed: 0 })
+          setOrdersInfo(data.ordersInfo || { todayRevenue: 0, pendingRevenue: 0, todayCount: 0, pendingCount: 0 })
+          setLoading(false) // show stale data immediately
+        }
+      }
+    } catch {}
+    // Always fetch fresh data in background
+    load(true)
+  }, [])
 
   const salesByProduct = useMemo(() => new Map(sales.map(s => [s.product_id, s])), [sales])
   const contentsByProduct = useMemo(() => contents.reduce((m, c) => {

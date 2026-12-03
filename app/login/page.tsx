@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { applyTheme, getCachedThemeKey } from '@/lib/theme'
 import {
-  Eye, EyeOff, AlertCircle, CheckCircle,
-  Shield, Users, TrendingUp, Zap, ChevronDown, ChevronUp,
-} from 'lucide-react'
+  IconEye, IconEyeOff, IconAlertCircle, IconCheckCircle,
+  IconShield, IconUsers, IconTrendingUp, IconZap, IconChevronDown, IconChevronUp,
+} from '@/lib/icons'
 
 /* ─────────────────────────────────────────────────
    CSS VARIABLE REFERENCES
@@ -57,10 +57,10 @@ const TEST_ACCOUNTS = [
 ]
 
 const FEATURES = [
-  { Icon: Shield,     text: 'ระบบรักษาความปลอดภัยระดับ Enterprise' },
-  { Icon: Users,      text: 'จัดการทีมและสิทธิ์การเข้าถึง 4 ระดับ' },
-  { Icon: TrendingUp, text: 'วิเคราะห์ยอดขายและ Ads แบบ Real-time' },
-  { Icon: Zap,        text: 'รวม Content · Ads · Sales ไว้ที่เดียว' },
+  { Icon: IconShield,     text: 'ระบบรักษาความปลอดภัยระดับ Enterprise' },
+  { Icon: IconUsers,      text: 'จัดการทีมและสิทธิ์การเข้าถึง 4 ระดับ' },
+  { Icon: IconTrendingUp, text: 'วิเคราะห์ยอดขายและ Ads แบบ Real-time' },
+  { Icon: IconZap,        text: 'รวม Content · Ads · Sales ไว้ที่เดียว' },
 ]
 
 /* ─────────────────────────────────────────────────
@@ -206,14 +206,15 @@ export default function LoginPage() {
           background: V.surface, borderRadius: V.rLg,
           padding: '48px 40px', maxWidth: 400, width: '100%',
           boxShadow: V.shadowSm, textAlign: 'center',
-          animation: 'fadeUp 300ms ease both',
+          animation: 'fade-up 300ms ease both',
         }}>
           <div style={{
             width: 56, height: 56, borderRadius: '50%',
             background: V.successSoft, margin: '0 auto 24px',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: V.success,
           }}>
-            <CheckCircle size={26} strokeWidth={1.5} style={{ color: V.success }} />
+            <IconCheckCircle size={26} />
           </div>
           <h2 style={{ fontFamily: V.fontH, fontSize: 22, fontWeight: 600, color: V.text, marginBottom: 10 }}>
             สมัครสำเร็จ! 🎉
@@ -246,7 +247,7 @@ export default function LoginPage() {
         <div style={{
           background: V.surface, borderRadius: V.rLg,
           padding: '48px 40px', maxWidth: 420, width: '100%',
-          boxShadow: V.shadowSm, animation: 'fadeUp 250ms ease both',
+          boxShadow: V.shadowSm, animation: 'fade-up 250ms ease both',
         }}>
           <LogoMark brand={brand} />
           <div style={{ marginTop: 32, marginBottom: 28 }}>
@@ -330,9 +331,9 @@ export default function LoginPage() {
             {/* Features */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {FEATURES.map(({ Icon, text }, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, animation: `fadeUp 400ms ${80 + i * 60}ms ease both` }}>
-                  <div style={{ width: 34, height: 34, borderRadius: V.rSm, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <Icon size={15} strokeWidth={1.75} style={{ color: 'rgba(255,255,255,0.9)' }} />
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, animation: `fade-up 400ms ${80 + i * 60}ms ease both` }}>
+                  <div style={{ width: 34, height: 34, borderRadius: V.rSm, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'rgba(255,255,255,0.9)' }}>
+                    <Icon size={15} />
                   </div>
                   <span style={{ fontFamily: V.fontBody, fontSize: 14, color: 'rgba(255,255,255,0.8)' }}>{text}</span>
                 </div>
@@ -364,10 +365,10 @@ export default function LoginPage() {
             onMouseEnter={e => { e.currentTarget.style.color = V.textMuted; e.currentTarget.style.background = V.border }}
             onMouseLeave={e => { e.currentTarget.style.color = V.textFaint; e.currentTarget.style.background = 'transparent' }}
           >
-            Dev Tools {devOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            Dev Tools {devOpen ? <IconChevronUp size={12} /> : <IconChevronDown size={12} />}
           </button>
 
-          <div style={{ width: '100%', maxWidth: 400, animation: 'fadeUp 280ms ease both' }}>
+          <div style={{ width: '100%', maxWidth: 400, animation: 'fade-up 280ms ease both' }}>
             {/* Mobile-only logo */}
             <div className="mobile-logo" style={{ display: 'none', marginBottom: 32 }}>
               <LogoMark brand={brand} />
@@ -429,7 +430,7 @@ export default function LoginPage() {
                       onMouseEnter={e => { e.currentTarget.style.color = V.textMuted }}
                       onMouseLeave={e => { e.currentTarget.style.color = V.textFaint }}
                     >
-                      {showPw ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
+                      {showPw ? <IconEyeOff size={16} /> : <IconEye size={16} />}
                     </button>
                   }
                 />
@@ -469,7 +470,7 @@ export default function LoginPage() {
 
             {/* Dev Tools panel — quick-fill for testing */}
             {devOpen && (
-              <div style={{ marginTop: 12, background: V.surface, border: `1px solid ${V.border}`, borderRadius: V.rMd, padding: '16px 20px', animation: 'fadeUp 180ms ease both' }}>
+              <div style={{ marginTop: 12, background: V.surface, border: `1px solid ${V.border}`, borderRadius: V.rMd, padding: '16px 20px', animation: 'fade-up 180ms ease both' }}>
                 <p style={{ fontFamily: V.fontH, fontSize: 11, fontWeight: 600, color: V.textFaint, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 12 }}>
                   🛠 Developer Quick-fill
                 </p>
@@ -528,11 +529,6 @@ function PageShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <style>{`
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(12px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) {
           * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
@@ -632,9 +628,11 @@ function InputField({
 
 function ErrorBanner({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, background: V.dangerSoft, border: `1px solid ${V.danger}22`, borderRadius: V.rMd, padding: '12px 14px' }}>
-      <AlertCircle size={15} strokeWidth={1.75} style={{ color: V.danger, flexShrink: 0, marginTop: 1 }} />
-      <span style={{ fontFamily: V.fontBody, fontSize: 13.5, lineHeight: 1.55, color: V.danger }}>
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, background: V.dangerSoft, border: `1px solid ${V.danger}22`, borderRadius: V.rMd, padding: '12px 14px', color: V.danger }}>
+      <div style={{ flexShrink: 0, marginTop: 1 }}>
+        <IconAlertCircle size={15} />
+      </div>
+      <span style={{ fontFamily: V.fontBody, fontSize: 13.5, lineHeight: 1.55 }}>
         {children}
       </span>
     </div>
@@ -644,12 +642,11 @@ function ErrorBanner({ children }: { children: React.ReactNode }) {
 function StatusBanner({ type, children }: { type: 'success' | 'error'; children: React.ReactNode }) {
   const isSuccess = type === 'success'
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, background: isSuccess ? V.successSoft : V.dangerSoft, border: `1px solid ${isSuccess ? V.success : V.danger}22`, borderRadius: V.rMd, padding: '14px 16px' }}>
-      {isSuccess
-        ? <CheckCircle size={16} strokeWidth={1.75} style={{ color: V.success, flexShrink: 0, marginTop: 1 }} />
-        : <AlertCircle size={16} strokeWidth={1.75} style={{ color: V.danger, flexShrink: 0, marginTop: 1 }} />
-      }
-      <span style={{ fontFamily: V.fontBody, fontSize: 14, lineHeight: 1.6, color: isSuccess ? V.success : V.danger }}>
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, background: isSuccess ? V.successSoft : V.dangerSoft, border: `1px solid ${isSuccess ? V.success : V.danger}22`, borderRadius: V.rMd, padding: '14px 16px', color: isSuccess ? V.success : V.danger }}>
+      <div style={{ flexShrink: 0, marginTop: 1 }}>
+        {isSuccess ? <IconCheckCircle size={16} /> : <IconAlertCircle size={16} />}
+      </div>
+      <span style={{ fontFamily: V.fontBody, fontSize: 14, lineHeight: 1.6 }}>
         {children}
       </span>
     </div>

@@ -81,6 +81,44 @@ export default function ContentAssets({
   const [editLabel, setEditLabel]         = useState('')
   const [lightboxUrl, setLightboxUrl]     = useState<string | null>(null)
 
+  // ── Image compression (browser-native Canvas → WebP) ───────
+  // Resizes images >1800px wide and converts to WebP at 85% quality.
+  // Falls back to original file if browser doesn't support WebP output.
+
+  async function compressImage(file: File): Promise<File> {
+    if (!file.type.startsWith('image/') || file.type === 'image/gif') return file
+    const MAX_WIDTH = 1800
+    const QUALITY   = 0.85
+
+    return new Promise(resolve => {
+      const img = new Image()
+      const url = URL.createObjectURL(file)
+      img.onload = () => {
+        URL.revokeObjectURL(url)
+        const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1
+        const w = Math.round(img.width  * scale)
+        const h = Math.round(img.height * scale)
+
+        const canvas = document.createElement('canvas')
+        canvas.width  = w
+        canvas.height = h
+        canvas.getContext('2d')!.drawImage(img, 0, 0, w, h)
+
+        canvas.toBlob(
+          blob => {
+            if (!blob) { resolve(file); return }
+            const name = file.name.replace(/\.[^.]+$/, '.webp')
+            resolve(new File([blob], name, { type: 'image/webp' }))
+          },
+          'image/webp',
+          QUALITY,
+        )
+      }
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file) }
+      img.src = url
+    })
+  }
+
   // ── Upload files ────────────────────────────────────────────
 
   async function uploadFiles(files: FileList | File[], category: ContentAsset['category']) {
@@ -88,7 +126,8 @@ export default function ContentAssets({
     setUploading(true)
     const newAssets: ContentAsset[] = []
 
-    for (const file of Array.from(files)) {
+    for (const rawFile of Array.from(files)) {
+      const file = await compressImage(rawFile)
       const ext = file.name.split('.').pop()
       const path = `${contentId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
       setUploadProgress(p => ({ ...p, [file.name]: 0 }))

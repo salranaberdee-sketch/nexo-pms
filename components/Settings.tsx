@@ -100,7 +100,7 @@ function LogoUploadSection({ currentLogoUrl, onLogoChange }: {
         canvas.height = h
         const ctx = canvas.getContext('2d')!
         ctx.drawImage(img, 0, 0, w, h)
-        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/png', 0.92)
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/webp', 0.85)
       }
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image load failed')) }
       img.src = url
@@ -126,8 +126,8 @@ function LogoUploadSection({ currentLogoUrl, onLogoChange }: {
     if (file.type !== 'image/svg+xml') {
       try {
         uploadBlob = await resizeImage(file)
-        uploadMime = 'image/png'
-        ext = 'png'
+        uploadMime = 'image/webp'
+        ext = 'webp'
       } catch {
         showToast('ไม่สามารถ resize รูปได้ กรุณาลองใหม่', 'error')
         setUploading(false)
@@ -137,7 +137,7 @@ function LogoUploadSection({ currentLogoUrl, onLogoChange }: {
 
     const path = `company-logo/logo.${ext}`
     // Remove old file first (ignore error if not exist)
-    await supabase.storage.from('avatars').remove([`company-logo/logo.png`, `company-logo/logo.jpg`, `company-logo/logo.jpeg`, `company-logo/logo.svg`])
+    await supabase.storage.from('avatars').remove([`company-logo/logo.png`, `company-logo/logo.jpg`, `company-logo/logo.jpeg`, `company-logo/logo.webp`, `company-logo/logo.svg`])
 
     const { error: uploadError } = await supabase.storage
       .from('avatars')
