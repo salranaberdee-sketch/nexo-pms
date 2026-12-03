@@ -9,10 +9,39 @@ import Sidebar from '@/components/Sidebar'
 import { ProfileProvider, useIsAdmin, type Profile } from '@/lib/profile-context'
 import { AppSettingsProvider } from '@/lib/app-settings'
 import { ToastContainer } from '@/components/Toast'
+import { openCache } from '@/lib/offline-cache'
 import {
   IconDashboard, IconBox, IconFileText, IconBarChart,
   IconTrendingUp, IconCheckSquare, IconUser,
 } from '@/lib/icons'
+
+// ── Offline status chip ───────────────────────────────────────────────────────
+// A compact, non-blocking indicator that sits in the mobile top-bar when offline.
+// It does NOT replace the full offline banner from InstallPrompt (which covers the
+// top of the page and is shown/hidden by usePwa). This chip is only visible inside
+// the authenticated app layout and is scoped to the top-bar on mobile.
+function OfflineChip() {
+  const [online, setOnline] = useState(true)
+  useEffect(() => {
+    setOnline(navigator.onLine)
+    const on  = () => setOnline(true)
+    const off = () => setOnline(false)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) }
+  }, [])
+  if (online) return null
+  return (
+    <span
+      className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0"
+      style={{ background: 'var(--color-warning-soft)', color: 'var(--color-warning)' }}
+      aria-label="ออฟไลน์อยู่"
+    >
+      <span className="size-1.5 rounded-full bg-current opacity-80" />
+      ออฟไลน์
+    </span>
+  )
+}
 
 // ─── Page label map ───────────────────────────────────────────────────────────
 const PAGE_LABELS: Record<string, string> = {
@@ -163,6 +192,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event: AuthChangeEvent, session: Session | null) => {
         if (event === 'SIGNED_OUT' || !session?.user) {
+          // Clear IDB cache for the previous user before the next login
+          if (profile) {
+            openCache().then(idb => idb?.clearForUser(profile.id)).catch(() => {})
+          }
           // Reset the guard so the next login attempt in this tab can run init()
           initializing.current = false
           router.replace('/login')
@@ -223,6 +256,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               {(profile.name?.[0] || user.email?.[0] || '?').toUpperCase()}
             </div>
           </Link>
+          <OfflineChip />
         </header>
 
         <div className="flex h-dvh overflow-hidden bg-[var(--color-canvas)]">

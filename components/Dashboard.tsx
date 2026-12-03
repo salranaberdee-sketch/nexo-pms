@@ -8,6 +8,7 @@ import { EmptyState } from './TableState'
 import { showToast } from './Toast'
 import { productStatusStyle, contentStatusStyle, salesStatusStyle } from '@/lib/status-styles'
 import { todayStr, SOON_DAYS } from '@/lib/utils'
+import { useOfflineCache } from '@/lib/offline-cache'
 
 type PanelType = 'sales' | 'ads' | 'leads' | 'contents' | 'product' | 'roi' | 'orders' | null
 
@@ -56,8 +57,10 @@ const V = {
 } as const
 
 export default function Dashboard() {
-  const CACHE_KEY = 'nexo-dashboard-cache'
-  const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
+  // IDB cache: 5 min TTL online, serve stale indefinitely offline
+  const CACHE_STORE = 'dashboard'
+  const CACHE_TTL   = 5 * 60 * 1000
+  const idb = useOfflineCache()
 
   const [products, setProducts] = useState<any[]>([])
   const [sales, setSales] = useState<any[]>([])
@@ -141,48 +144,49 @@ export default function Dashboard() {
     setLastUpdated(new Date())
     setLoading(false)
     setRefreshing(false)
-    
-    // Save to localStorage for next visit
-    try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({
-        timestamp: Date.now(),
-        products: productsData,
-        sales: salesData,
-        contents: contentsData,
-        ads: adsData,
-        profiles: profilesData,
-        roiData: roiDataRaw,
-        closedLeadsInfo: { linkedCount, unlinkedCount, totalLeadRevenue, totalClosed: closedLeads.length },
-        ordersInfo: { todayRevenue, pendingRevenue, todayCount: todayOrders.length, pendingCount: pendingOrders.length },
-      }))
-    } catch {} // ignore quota exceeded
-    
+
+    // Persist to IDB — keyed by userId so users never see each other's data
+    const payload = {
+      products: productsData, sales: salesData, contents: contentsData,
+      ads: adsData, profiles: profilesData, roiData: roiDataRaw,
+      closedLeadsInfo: { linkedCount, unlinkedCount, totalLeadRevenue, totalClosed: closedLeads.length },
+      ordersInfo: { todayRevenue, pendingRevenue, todayCount: todayOrders.length, pendingCount: pendingOrders.length },
+    }
+    idb?.set(CACHE_STORE, profile.id, payload).catch(() => {})
+
     if (!silent) showToast('อัปเดตข้อมูลแล้ว', 'info')
   }
 
-  // Hydrate from cache on mount (Stale-While-Revalidate pattern)
+  // Stale-while-revalidate: show IDB cache immediately, fetch fresh in background.
+  // Online: serve cache only if < TTL, then background-refresh.
+  // Offline: serve cache regardless of age (stale=true from IDB is fine).
   useEffect(() => {
-    try {
-      const cached = localStorage.getItem(CACHE_KEY)
-      if (cached) {
-        const data = JSON.parse(cached)
-        const age = Date.now() - data.timestamp
-        if (age < CACHE_TTL) {
-          setProducts(data.products || [])
-          setSales(data.sales || [])
-          setContents(data.contents || [])
-          setAds(data.ads || [])
-          setProfiles(data.profiles || [])
-          setRoiData(data.roiData || [])
-          setClosedLeadsInfo(data.closedLeadsInfo || { linkedCount: 0, unlinkedCount: 0, totalLeadRevenue: 0, totalClosed: 0 })
-          setOrdersInfo(data.ordersInfo || { todayRevenue: 0, pendingRevenue: 0, todayCount: 0, pendingCount: 0 })
-          setLoading(false) // show stale data immediately
-        }
+    async function bootstrap() {
+      const hit = await idb?.get<{
+        products: any[]; sales: any[]; contents: any[]; ads: any[]; profiles: any[]
+        roiData: any[]; closedLeadsInfo: any; ordersInfo: any
+      }>(CACHE_STORE, profile.id, CACHE_TTL)
+
+      if (hit) {
+        setProducts(hit.data.products || [])
+        setSales(hit.data.sales || [])
+        setContents(hit.data.contents || [])
+        setAds(hit.data.ads || [])
+        setProfiles(hit.data.profiles || [])
+        setRoiData(hit.data.roiData || [])
+        setClosedLeadsInfo(hit.data.closedLeadsInfo || { linkedCount: 0, unlinkedCount: 0, totalLeadRevenue: 0, totalClosed: 0 })
+        setOrdersInfo(hit.data.ordersInfo || { todayRevenue: 0, pendingRevenue: 0, todayCount: 0, pendingCount: 0 })
+        setLoading(false) // show cached data immediately
+
+        // If fresh enough and offline, skip the network call
+        if (hit.stale === false && !navigator.onLine) return
       }
-    } catch {}
-    // Always fetch fresh data in background
-    load(true)
-  }, [])
+
+      // Always attempt network refresh (silent if we already have cached data)
+      load(!!hit)
+    }
+    bootstrap()
+  }, [idb]) // re-run once idb is ready (goes from null → instance)
 
   const salesByProduct = useMemo(() => new Map(sales.map(s => [s.product_id, s])), [sales])
   const contentsByProduct = useMemo(() => contents.reduce((m, c) => {

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { useCan } from '@/lib/profile-context'
+import { useProfile } from '@/lib/profile-context'
 import ProfilePicker from './ProfilePicker'
 import MultiPersonPicker from './MultiPersonPicker'
 import SearchInput from './SearchInput'
@@ -21,6 +22,7 @@ import { IconPlus, IconPencil, IconTrash, IconCopy } from '@/lib/icons'
 import { productStatusStyle as statusStyle } from '@/lib/status-styles'
 import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
+import { useOfflineCache } from '@/lib/offline-cache'
 
 // ─────────────────────────────────────────────────────────────
 //  CSS Variable Tokens (Design System v2.0)
@@ -87,6 +89,10 @@ export default function Products() {
   const canDelete = useCan('delete', 'products')
   // product_features has its own RLS (editor can insert/update, manager can delete)
   const supabase = createClient()
+  const me = useProfile()
+  const idb = useOfflineCache()
+  const CACHE_STORE = 'products'
+  const CACHE_TTL   = 10 * 60 * 1000 // 10 min — products change less often than dashboard
 
   const [formFeatures, setFormFeatures] = useState<{ label: string; value: string }[]>([])
   const [formFeatLabel, setFormFeatLabel] = useState('')
@@ -108,9 +114,26 @@ export default function Products() {
     setProducts(p.data || [])
     setProfileOptions(pr.data || [])
     setLoading(false)
+    // Persist fresh data to IDB
+    idb?.set(CACHE_STORE, me.id, { products: p.data || [], profiles: pr.data || [] }).catch(() => {})
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    async function bootstrap() {
+      const hit = await idb?.get<{ products: Product[]; profiles: ProfileOption[] }>(
+        CACHE_STORE, me.id, CACHE_TTL
+      )
+      if (hit) {
+        setProducts(hit.data.products || [])
+        setProfileOptions(hit.data.profiles || [])
+        setLoading(false)
+        // If offline and cache fresh enough, skip network call
+        if (!hit.stale && !navigator.onLine) return
+      }
+      load()
+    }
+    bootstrap()
+  }, [idb])
 
   function resetForm() {
     setForm({ ...EMPTY_FORM })

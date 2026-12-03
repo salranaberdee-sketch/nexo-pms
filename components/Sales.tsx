@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
-import { useCan } from '@/lib/profile-context'
+import { useCan, useProfile } from '@/lib/profile-context'
 import SearchInput from './SearchInput'
 import { EmptyStateBlock, CardSkeleton } from './TableState'
 import { todayStr } from '@/lib/utils'
@@ -17,6 +17,7 @@ import { IconPlus, IconPencil, IconTrash } from '@/lib/icons'
 import { salesStatusStyle } from '@/lib/status-styles'
 import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
+import { useOfflineCache } from '@/lib/offline-cache'
 
 // ─────────────────────────────────────────────────────────────
 //  CSS Variable Tokens (Design System v2.0)
@@ -113,6 +114,10 @@ export default function Sales() {
   const canUpdate = useCan('update', 'sales')
   const canDelete = useCan('delete', 'sales')
   const supabase = createClient()
+  const me = useProfile()
+  const idb = useOfflineCache()
+  const CACHE_STORE = 'sales'
+  const CACHE_TTL   = 10 * 60 * 1000 // 10 min
 
   // Categories from DB (same source as Products page)
   const { categories } = useCategories()
@@ -130,9 +135,32 @@ export default function Sales() {
     setProducts(p.data || [])
     setOrders(ord.data || [])
     setLoading(false)
+    // Persist to IDB
+    idb?.set(CACHE_STORE, me.id, {
+      sales: s.data || [],
+      products: p.data || [],
+      orders: ord.data || [],
+    }).catch(() => {})
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    async function bootstrap() {
+      const hit = await idb?.get<{
+        sales: SaleFetched[]
+        products: Product[]
+        orders: Tables<'orders'>[]
+      }>(CACHE_STORE, me.id, CACHE_TTL)
+      if (hit) {
+        setSales(hit.data.sales || [])
+        setProducts(hit.data.products || [])
+        setOrders(hit.data.orders || [])
+        setLoading(false)
+        if (!hit.stale && !navigator.onLine) return
+      }
+      load()
+    }
+    bootstrap()
+  }, [idb])
 
   // ── Add ──────────────────────────────────────────────────────
   async function saveAdd() {

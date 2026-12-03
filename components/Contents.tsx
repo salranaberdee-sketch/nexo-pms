@@ -63,6 +63,8 @@ const V = {
   shadowMd: 'var(--shadow-md)',
 } as const
 
+import { useOfflineCache } from '@/lib/offline-cache'
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type Content = Tables<'contents'>
@@ -155,6 +157,9 @@ export default function Contents() {
   const canUpdate = useCan('update', 'contents')
   const canDelete = useCan('delete', 'contents')
   const supabase = createClient()
+  const idb = useOfflineCache()
+  const CACHE_STORE = 'contents'
+  const CACHE_TTL   = 5 * 60 * 1000 // 5 min — contents change frequently
   const { channels: settingChannels, defaultChannel, objectives: settingObjectives = [] } = useSettings()
 
   // Expanded row state — shows assets panel
@@ -210,9 +215,32 @@ export default function Contents() {
     setAssetCounts(assetCounts)
     setWorkOrderCounts(workOrderCounts)
     setLoading(false)
+    // Persist to IDB — asset counts excluded (derived, re-fetched every time)
+    idb?.set(CACHE_STORE, me.id, {
+      contents: c.data || [],
+      products: p.data || [],
+      profiles: pr.data || [],
+    }).catch(() => {})
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    async function bootstrap() {
+      const hit = await idb?.get<{
+        contents: Content[]
+        products: Tables<'products'>[]
+        profiles: ProfileOption[]
+      }>(CACHE_STORE, me.id, CACHE_TTL)
+      if (hit) {
+        setContents(hit.data.contents || [])
+        setProducts(hit.data.products || [])
+        setProfileOptions(hit.data.profiles || [])
+        setLoading(false)
+        if (!hit.stale && !navigator.onLine) return
+      }
+      load()
+    }
+    bootstrap()
+  }, [idb])
 
   useEffect(() => {
     const p = searchParams.get('product')
