@@ -11,6 +11,50 @@ import { todayStr, SOON_DAYS } from '@/lib/utils'
 
 type PanelType = 'sales' | 'ads' | 'leads' | 'contents' | 'product' | 'roi' | 'orders' | null
 
+// ─────────────────────────────────────────────────────────────
+//  CSS Variable Tokens (Design System v2.0)
+// ─────────────────────────────────────────────────────────────
+const V = {
+  // Text colors
+  text: 'var(--color-text)',
+  textMuted: 'var(--color-text-muted)',
+  textFaint: 'var(--color-text-faint)',
+  // Surface colors
+  canvas: 'var(--color-canvas)',
+  surface: 'var(--color-surface)',
+  surfaceRaised: 'var(--color-surface-raised)',
+  // Border colors
+  border: 'var(--color-border)',
+  borderSoft: 'var(--color-border-soft)',
+  // Accent colors
+  accent: 'var(--color-accent)',
+  accentSoft: 'var(--color-accent-soft)',
+  accentText: 'var(--color-accent-text)',
+  accentHover: 'var(--color-accent-hover)',
+  // Semantic colors
+  success: 'var(--color-success)',
+  successSoft: 'var(--color-success-soft)',
+  warning: 'var(--color-warning)',
+  warningSoft: 'var(--color-warning-soft)',
+  danger: 'var(--color-danger)',
+  dangerSoft: 'var(--color-danger-soft)',
+  info: 'var(--color-info)',
+  infoSoft: 'var(--color-info-soft)',
+  purple: 'var(--color-purple)',
+  purpleSoft: 'var(--color-purple-soft)',
+  orange: 'var(--color-orange)',
+  orangeSoft: 'var(--color-orange-soft)',
+  // Border radius
+  radiusSm: 'var(--radius-sm)',
+  radiusMd: 'var(--radius-md)',
+  radiusLg: 'var(--radius-lg)',
+  radiusXl: 'var(--radius-xl)',
+  // Shadows
+  shadowSm: 'var(--shadow-sm)',
+  shadowMd: 'var(--shadow-md)',
+  shadowLg: 'var(--shadow-lg)',
+} as const
+
 export default function Dashboard() {
   const [products, setProducts] = useState<any[]>([])
   const [sales, setSales] = useState<any[]>([])
@@ -1159,51 +1203,76 @@ function KPICard({ label, value, sub, pct, accent, icon, active, onClick }: {
   accent: 'emerald' | 'amber' | 'blue' | 'violet' | 'indigo'; icon: 'baht' | 'ads' | 'trending' | 'edit' | 'cart'
   active: boolean; onClick: () => void
 }) {
-  const accentMap = {
-    emerald: { bar: 'var(--color-success)',  bg: 'var(--color-success-soft)',  fg: 'var(--color-success)' },
-    amber:   { bar: 'var(--color-warning)',  bg: 'var(--color-warning-soft)',  fg: 'var(--color-warning)' },
-    blue:    { bar: 'var(--color-info)',     bg: 'var(--color-info-soft)',     fg: 'var(--color-info)' },
-    violet:  { bar: 'var(--color-purple)',   bg: 'var(--color-purple-soft)',   fg: 'var(--color-purple)' },
-    indigo:  { bar: 'var(--color-accent)',   bg: 'var(--color-accent-soft)',   fg: 'var(--color-accent-text)' },
+  const accentMap: Record<string, { bar: string; bg: string; fg: string }> = {
+    emerald: { bar: V.success,     bg: V.successSoft, fg: V.success },
+    amber:   { bar: V.warning,     bg: V.warningSoft, fg: V.warning },
+    blue:    { bar: V.info,        bg: V.infoSoft,    fg: V.info },
+    violet:  { bar: V.purple,      bg: V.purpleSoft,  fg: V.purple },
+    indigo:  { bar: V.accent,      bg: V.accentSoft,  fg: V.accentText },
   }
   const a = accentMap[accent]
   const barColor = pct !== undefined
-    ? (pct >= 80 ? 'var(--color-success)' : pct >= 40 ? 'var(--color-warning)' : 'var(--color-info)')
+    ? (pct >= 80 ? V.success : pct >= 40 ? V.warning : V.info)
     : a.bar
 
   return (
-    <button type="button" onClick={onClick}
-      className={`text-left bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] border p-5 w-full relative overflow-hidden
-        hover:-translate-y-px hover:shadow-[var(--shadow-md)] active:scale-[0.98]
-        transition-[transform,box-shadow,border-color] duration-150
+    <button
+      type="button"
+      onClick={onClick}
+      className={`
+        text-left rounded-[var(--radius-lg)] border p-5 w-full relative overflow-hidden
+        hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] active:scale-[0.98]
+        transition-[transform,box-shadow,border-color,background-color] duration-150 cursor-pointer
         ${active
-          ? 'border-[var(--color-accent)] shadow-[var(--shadow-sm)]'
-          : 'border-[var(--color-border-soft)] hover:border-[var(--color-border)]'
-        }`}>
-      {/* Top accent stripe */}
-      <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-[var(--radius-lg)]" style={{ backgroundColor: a.bar }} />
-      {/* Icon badge */}
-      <div className="flex items-center justify-between mb-4 mt-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-faint)] font-ibm">{label}</p>
-        <div className="size-7 rounded-[var(--radius-sm)] flex items-center justify-center shrink-0" style={{ backgroundColor: a.bg }}>
-          {icon === 'baht'    && <span className="text-xs font-bold font-ibm" style={{ color: a.fg }}>฿</span>}
-          {icon === 'ads'     && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>}
+          ? 'border-[var(--color-accent)] shadow-[var(--shadow-sm)] bg-[var(--color-surface-raised)]'
+          : 'border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] hover:border-[var(--color-border)] hover:bg-[var(--color-surface)]'
+        }
+      `}
+    >
+      {/* Top accent stripe — 2px taller on active */}
+      <div
+        className={`absolute top-0 left-0 right-0 rounded-t-[var(--radius-lg)] transition-all duration-200 ${active ? 'h-[4px]' : 'h-[3px]'}`}
+        style={{ backgroundColor: a.bar }}
+      />
+
+      {/* Label + icon */}
+      <div className="flex items-start justify-between mb-4 mt-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wide font-ibm" style={{ color: V.textFaint }}>{label}</p>
+        <div
+          className="size-7 rounded-[var(--radius-sm)] flex items-center justify-center shrink-0"
+          style={{ backgroundColor: a.bg }}
+        >
+          {icon === 'baht'     && <span className="text-xs font-bold font-ibm" style={{ color: a.fg }}>฿</span>}
+          {icon === 'ads'      && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>}
           {icon === 'trending' && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>}
-          {icon === 'edit'    && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>}
-          {icon === 'cart'    && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>}
+          {icon === 'edit'     && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>}
+          {icon === 'cart'     && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>}
         </div>
       </div>
+
       {/* Value */}
-      <p className="text-[22px] font-semibold text-[var(--color-text)] leading-none font-ibm tabular-nums">{value}</p>
-      <p className="text-xs text-[var(--color-text-faint)] mt-2 leading-relaxed">{sub}</p>
+      <p className="text-[22px] font-semibold leading-none font-ibm tabular-nums" style={{ color: V.text }}>{value}</p>
+      <p className="text-xs mt-2 leading-relaxed" style={{ color: V.textFaint }}>{sub}</p>
+
       {/* Progress bar */}
       {pct !== undefined && (
         <div className="mt-3.5">
-          <div className="w-full h-1 rounded-full overflow-hidden bg-[var(--color-border-soft)]">
-            <div className="h-full rounded-full transition-all duration-500"
-              style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: barColor }} />
+          <div className="w-full h-1 rounded-full overflow-hidden" style={{ backgroundColor: V.borderSoft }}>
+            <div
+              className="h-full rounded-full transition-[width] duration-700 ease-out"
+              style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: barColor }}
+            />
           </div>
-          <p className="text-[10px] font-semibold text-[var(--color-text-faint)] mt-1.5 font-ibm tabular-nums">{pct}% ของเป้า</p>
+          <p className="text-[10px] font-semibold mt-1.5 font-ibm tabular-nums" style={{ color: V.textFaint }}>{pct}% ของเป้า</p>
+        </div>
+      )}
+
+      {/* Active indicator chevron */}
+      {active && (
+        <div className="absolute bottom-3 right-3 opacity-50">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={a.fg} strokeWidth="2.5" strokeLinecap="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
         </div>
       )}
     </button>
@@ -1213,24 +1282,37 @@ function KPICard({ label, value, sub, pct, accent, icon, active, onClick }: {
 function Loading() {
   return (
     <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+      {/* Header skeleton */}
       <div className="space-y-1.5">
-        <div className="h-3 skeleton rounded w-16" />
+        <div className="h-2.5 skeleton rounded w-16" />
         <div className="h-6 skeleton rounded w-28" />
       </div>
+      {/* KPI cards skeleton */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] h-32 border border-[var(--color-border-soft)] overflow-hidden">
+          <div
+            key={i}
+            className="rounded-[var(--radius-lg)] h-32 border overflow-hidden"
+            style={{ backgroundColor: V.surfaceRaised, borderColor: V.borderSoft }}
+          >
             <div className="h-[3px] skeleton w-full" />
             <div className="p-5 space-y-3">
-              <div className="h-3 skeleton rounded w-20" />
+              <div className="h-2.5 skeleton rounded w-20" />
               <div className="h-6 skeleton rounded w-24" />
-              <div className="h-2.5 skeleton rounded w-full" />
+              <div className="h-2 skeleton rounded w-full" />
             </div>
           </div>
         ))}
       </div>
-      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] h-56 skeleton border border-[var(--color-border-soft)]" />
-      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] h-64 skeleton border border-[var(--color-border-soft)]" />
+      {/* Table skeleton */}
+      <div
+        className="rounded-[var(--radius-lg)] h-56 skeleton border"
+        style={{ borderColor: V.borderSoft }}
+      />
+      <div
+        className="rounded-[var(--radius-lg)] h-64 skeleton border"
+        style={{ borderColor: V.borderSoft }}
+      />
     </div>
   )
 }

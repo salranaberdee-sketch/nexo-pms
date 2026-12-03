@@ -15,6 +15,38 @@ import {
 } from '@/lib/icons'
 import { roleStyle } from '@/lib/status-styles'
 
+// ─────────────────────────────────────────────────────────────
+//  CSS Variable Tokens (Design System v2.0)
+// ─────────────────────────────────────────────────────────────
+const V = {
+  // Text colors
+  text: 'var(--color-text)',
+  textMuted: 'var(--color-text-muted)',
+  textFaint: 'var(--color-text-faint)',
+  // Surface colors
+  canvas: 'var(--color-canvas)',
+  surface: 'var(--color-surface)',
+  surfaceRaised: 'var(--color-surface-raised)',
+  // Border colors
+  border: 'var(--color-border)',
+  borderSoft: 'var(--color-border-soft)',
+  // Accent colors
+  accent: 'var(--color-accent)',
+  accentSoft: 'var(--color-accent-soft)',
+  accentText: 'var(--color-accent-text)',
+  // Semantic colors
+  danger: 'var(--color-danger)',
+  dangerSoft: 'var(--color-danger-soft)',
+  warning: 'var(--color-warning)',
+  warningSoft: 'var(--color-warning-soft)',
+  // Border radius
+  radiusSm: 'var(--radius-sm)',
+  radiusMd: 'var(--radius-md)',
+  radiusLg: 'var(--radius-lg)',
+  // Shadows
+  shadowMd: 'var(--shadow-md)',
+} as const
+
 // ─── Sidebar ──────────────────────────────────────────────────────────────────
 
 export default function Sidebar({
@@ -200,16 +232,25 @@ export default function Sidebar({
 
                       {/* Tooltip — collapsed mode only */}
                       {collapsed && (
-                        <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 opacity-0 group-hover/nav:opacity-100 transition-opacity duration-100">
-                          <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]">
+                        <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 opacity-0 group-hover/nav:opacity-100 transition-opacity duration-150">
+                          <div
+                            className="text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]"
+                            style={{ backgroundColor: V.text }}
+                          >
                             {label}
                             {badge > 0 && (
-                              <span className="ml-1.5 bg-[var(--color-accent)] text-white text-[9px] font-semibold px-1 py-0.5 rounded-full tabular-nums">
-                                {badge}
+                              <span
+                                className="ml-1.5 text-white text-[9px] font-semibold px-1 py-0.5 rounded-full tabular-nums"
+                                style={{ backgroundColor: V.accent }}
+                              >
+                                {badge > 9 ? '9+' : badge}
                               </span>
                             )}
                           </div>
-                          <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[var(--color-text)]" />
+                          <div
+                            className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent"
+                            style={{ borderRightColor: V.text }}
+                          />
                         </div>
                       )}
                     </div>
@@ -258,11 +299,17 @@ export default function Sidebar({
               >
                 {initials}
               </Link>
-              <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 opacity-0 group-hover/profile-tip:opacity-100 transition-opacity duration-100">
-                <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]">
+              <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 opacity-0 group-hover/profile-tip:opacity-100 transition-opacity duration-150">
+                <div
+                  className="text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]"
+                  style={{ backgroundColor: V.text }}
+                >
                   {profile?.name || 'โปรไฟล์ของฉัน'}
                 </div>
-                <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[var(--color-text)]" />
+                <div
+                  className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent"
+                  style={{ borderRightColor: V.text }}
+                />
               </div>
             </div>
           )}
@@ -277,11 +324,17 @@ export default function Sidebar({
               >
                 <IconLogOut size={15} />
               </button>
-              <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 opacity-0 group-hover/logout:opacity-100 transition-opacity duration-100">
-                <div className="bg-[var(--color-text)] text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]">
+              <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 opacity-0 group-hover/logout:opacity-100 transition-opacity duration-150">
+                <div
+                  className="text-white text-xs font-medium px-2.5 py-1.5 rounded-[var(--radius-sm)] whitespace-nowrap shadow-[var(--shadow-md)]"
+                  style={{ backgroundColor: V.text }}
+                >
                   ออกจากระบบ
                 </div>
-                <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[var(--color-text)]" />
+                <div
+                  className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent"
+                  style={{ borderRightColor: V.text }}
+                />
               </div>
             </div>
           ) : confirmLogout ? (
