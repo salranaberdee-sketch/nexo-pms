@@ -10,7 +10,7 @@ import { showToast } from './Toast'
 import { ConfirmModal } from './Modal'
 import { btnDanger, pagePadCls, dateInputCls } from '@/lib/cx'
 import { IconTrash } from '@/lib/icons'
-import { roleStyle, approvalStatusStyle, approvalStatusStyleThai } from '@/lib/status-styles'
+import { roleStyle, approvalStatusStyle } from '@/lib/status-styles'
 import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
 
@@ -26,6 +26,11 @@ const approvalLabel: Record<string, string> = {
 
 
 const APPROVAL_DISPLAY_OPTIONS = ['รออนุมัติ', 'อนุมัติแล้ว', 'ปฏิเสธ']
+const approvalStatusStyleThai: Record<string, string> = {
+  'รออนุมัติ':   approvalStatusStyle.pending,
+  'อนุมัติแล้ว': approvalStatusStyle.approved,
+  'ปฏิเสธ':     approvalStatusStyle.rejected,
+}
 const thaiToApproval: Record<string, string> = {
   'รออนุมัติ':   'pending',
   'อนุมัติแล้ว': 'approved',
