@@ -306,7 +306,7 @@ export default function UserProfile() {
         supabase
           .from('products')
           .select('product_id, name, brand, status')
-          .eq('owner_id', me.id)
+          .or(`owner_id.eq.${me.id},extra_owner_ids.cs.{${me.id}}`)
           .order('created_at', { ascending: false }),
         supabase
           .from('ads')

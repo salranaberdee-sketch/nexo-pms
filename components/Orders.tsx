@@ -22,6 +22,7 @@ import { IconPlus, IconPencil, IconTrash } from '@/lib/icons'
 import { orderPaymentStatusStyle, orderPaymentMethodLabel } from '@/lib/status-styles'
 import type { Tables } from '@/src/types/database'
 import OrdersSettingsPanel from './OrdersSettingsPanel'
+import PageHeader from './PageHeader'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const PAYMENT_METHODS  = ['transfer', 'cash', 'credit', 'qr', 'other'] as const
@@ -578,23 +579,19 @@ export default function Orders() {
     <div className={pagePadCls}>
 
       {/* ── Header ── */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">ยอดขาย</p>
-          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Orders</h1>
-          <p className="text-xs text-[var(--color-text-faint)] mt-1">{orders.length} รายการ</p>
-        </div>
-        {activeTab === 'list' && canInsert && (
-          <div className="shrink-0 mt-0.5">
-            <button
-              onClick={() => { setAddForm({ ...EMPTY_FORM, order_date: TODAY }); setAddError(''); setShowAdd(true) }}
-              className={btnPrimary}
-            >
-              <IconPlus />เพิ่ม Order
-            </button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="ยอดขาย"
+        title="Orders"
+        sub={`${orders.length} รายการ`}
+        action={activeTab === 'list' && canInsert ? (
+          <button
+            onClick={() => { setAddForm({ ...EMPTY_FORM, order_date: TODAY }); setAddError(''); setShowAdd(true) }}
+            className={btnPrimary}
+          >
+            <IconPlus />เพิ่ม Order
+          </button>
+        ) : undefined}
+      />
 
       {/* ── Tabs ── */}
       <div className="flex gap-1 border-b border-[var(--color-border-soft)]">
@@ -619,9 +616,9 @@ export default function Orders() {
       {activeTab === 'list' && (<>
 
         {loadError && (
-          <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger-soft)] rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
+          <div className="bg-[var(--color-danger-soft)] border border-[var(--color-danger)]/20 rounded-[var(--radius-lg)] px-4 py-3 text-sm text-[var(--color-danger)] flex items-center gap-3">
             <span className="flex-1">โหลดข้อมูลไม่สำเร็จ: {loadError}</span>
-            <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0">ลองใหม่</button>
+            <button onClick={load} className="text-[var(--color-danger)] underline underline-offset-2 hover:no-underline shrink-0 active:scale-[0.96] transition-transform">ลองใหม่</button>
           </div>
         )}
 

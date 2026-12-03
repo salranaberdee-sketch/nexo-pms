@@ -217,7 +217,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         <div className="flex h-dvh overflow-hidden bg-[var(--color-canvas)]">
-          <Sidebar user={user} profile={profile} onCollapse={setSidebarCollapsed} />
+          <Sidebar user={user} profile={profile} onCollapse={setSidebarCollapsed} myTaskCount={myTaskCount} pendingCount={pendingCount} />
           {/* page-enter stagger — content fades up on route change */}
           <main className="flex-1 overflow-y-auto min-w-0 pt-13 pb-16 md:pt-0 md:pb-0 page-enter">
             {children}

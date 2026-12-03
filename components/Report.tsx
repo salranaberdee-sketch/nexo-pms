@@ -9,6 +9,7 @@ import Modal, { Field, ConfirmModal } from './Modal'
 import { btnPrimary, btnSecondary, btnDanger, tableWrapCls, sectionLabelCls, inputCls, selectCls, pagePadCls } from '@/lib/cx'
 import { todayStr } from '@/lib/utils'
 import { IconPlus, IconTrash, IconPencil, IconDownload, IconMail, IconSend, IconClock, IconToggle, IconBarChart2 } from '@/lib/icons'
+import PageHeader from './PageHeader'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface ReportSchedule {
@@ -386,11 +387,11 @@ function ScheduleForm({
                   ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
                   : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:bg-[var(--color-canvas)]'
               }`}>
-              {fmt === 'pdf' ? 'Email HTML' : fmt === 'csv' ? 'CSV' : 'ทั้งคู่'}
+              {fmt === 'pdf' ? 'Rich Email' : fmt === 'csv' ? 'CSV' : 'ทั้งคู่'}
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-[var(--color-text-faint)] mt-1">Email HTML = rich report ในอีเมล · CSV = ไฟล์แนบสำหรับ Excel</p>
+        <p className="text-[11px] text-[var(--color-text-faint)] mt-1">Rich Email = rich report ในอีเมล · CSV = ไฟล์แนบสำหรับ Excel</p>
       </Field>
 
       {/* Sections */}
@@ -746,13 +747,11 @@ export default function Report() {
   return (
     <div className={pagePadCls}>
       {/* ── Page Header ── */}
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)] font-ibm mb-1">รายงาน</p>
-          <h1 className="text-xl font-semibold text-[var(--color-text)] font-ibm leading-tight">Report</h1>
-        </div>
-        {activeTab === 'report' && (
-          <div className="flex gap-2 shrink-0 flex-wrap mt-0.5">
+      <PageHeader
+        eyebrow="รายงาน"
+        title="Report"
+        action={activeTab === 'report' ? (
+          <div className="flex gap-2 flex-wrap">
             <button onClick={() => setShowExportPanel(v => !v)} className={btnSecondary}>
               <IconDownload />
               Export / ส่ง Email
@@ -764,8 +763,8 @@ export default function Report() {
               </button>
             )}
           </div>
-        )}
-      </div>
+        ) : undefined}
+      />
 
       {/* ── Tab bar ── */}
       <div className="flex gap-1 border-b border-[var(--color-border)] overflow-x-auto">
@@ -821,7 +820,7 @@ export default function Report() {
                       className={`flex-1 py-1.5 text-xs font-medium rounded-[var(--radius-md)] border transition-colors ${
                         exportFormat === f ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]' : 'bg-[var(--color-surface-raised)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:bg-[var(--color-canvas)]'
                       }`}>
-                      {f === 'pdf' ? 'Email HTML' : f === 'csv' ? 'CSV' : 'ทั้งคู่'}
+                      {f === 'pdf' ? 'Rich Email' : f === 'csv' ? 'CSV' : 'ทั้งคู่'}
                     </button>
                   ))}
                 </div>
@@ -921,7 +920,7 @@ export default function Report() {
                         s.format === 'csv' ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]' :
                         s.format === 'pdf' ? 'bg-[var(--color-info-soft)] text-[var(--color-info)]' : 'bg-[var(--color-purple-soft)] text-[var(--color-purple)]'
                       }`}>
-                        {s.format === 'pdf' ? 'Email HTML' : s.format.toUpperCase()}
+                        {s.format === 'pdf' ? 'Rich Email' : s.format.toUpperCase()}
                       </span>
                     </div>
                     {/* Meta row */}

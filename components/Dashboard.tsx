@@ -972,8 +972,7 @@ export default function Dashboard() {
                     const rowPct = target > 0 ? Math.round((actual / target) * 100) : 0
                     const barColor = rowPct >= 80 ? 'bg-[var(--color-success)]' : rowPct >= 40 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-info)]'
                     const adsSpent = adsForProduct.reduce((sum: number, a: any) => sum + Number(a.budget_spent || 0), 0)
-                    const TODAY_STR = todayStr()
-                    const overdueContents = c.filter((x: any) => x.status !== 'โพสต์แล้ว' && x.deadline && x.deadline < TODAY_STR)
+                    const overdueContents = c.filter((x: any) => x.status !== 'โพสต์แล้ว' && x.deadline && x.deadline < TODAY)
                     const daysLeft = s?.period_end ? Math.max(0, Math.round((new Date(s.period_end).getTime() - TODAY_MS) / 86400000)) : null
                     const isActive = activePanel === 'product' && activePanelProduct === p.product_id
                     return (

@@ -39,10 +39,12 @@ const BACKUP_TABLES = [
   { name: 'content_types', label: 'Content Types', pk: 'id' },
   { name: 'products',      label: 'Products',      pk: 'id' },
   { name: 'product_briefs',label: 'Product Briefs', pk: 'id' },
+  { name: 'customers',     label: 'Customers',     pk: 'id' },
   { name: 'contents',      label: 'Contents',      pk: 'id' },
   { name: 'ads',           label: 'Ads',           pk: 'id' },
   { name: 'sales',         label: 'Sales',         pk: 'id' },
   { name: 'leads',         label: 'Leads',         pk: 'id' },
+  { name: 'orders',        label: 'Orders',        pk: 'id' },
 ]
 
 // Generated columns — ห้าม insert/update โดยตรง (DB คำนวณเอง)

@@ -14,6 +14,7 @@ import { inputCls, selectCls, btnPrimary, btnSecondary, btnDanger, sectionLabelC
 import { useSettings } from '@/lib/app-settings'
 import AdsSettingsPanel from './AdsSettingsPanel'
 import { IconPlus, IconPencil, IconTrash } from '@/lib/icons'
+import { formatMonthTH } from '@/lib/utils'
 import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
 
@@ -355,7 +356,7 @@ export default function Ads() {
             <select value={filterMonth} onChange={e => setFilterMonth(e.target.value)}
               className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)] text-[var(--color-text)] shrink-0">
               <option value="all">ทุกเดือน</option>
-              {months.map(m => <option key={m} value={m}>{m}</option>)}
+              {months.map(m => <option key={m} value={m}>{formatMonthTH(m)} ({m})</option>)}
             </select>
           )}
           <div className="flex items-center gap-1.5 shrink-0 flex-wrap">

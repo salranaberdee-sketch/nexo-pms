@@ -380,7 +380,7 @@ export default function Team() {
                       <svg className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 opacity-60" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><polyline points="6 9 12 15 18 9"/></svg>
                     )}
                   </div>
-                  <StatusSelect value={displayApproval} options={APPROVAL_DISPLAY_OPTIONS}
+                  <StatusSelect value={displayApproval || 'รออนุมัติ'} options={APPROVAL_DISPLAY_OPTIONS}
                     styleMap={approvalStatusStyleThai} disabled={isSelf}
                     onChange={v => {
                       const rawValue = thaiToApproval[v]

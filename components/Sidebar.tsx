@@ -18,11 +18,13 @@ import { roleStyle } from '@/lib/status-styles'
 // ─── Sidebar ──────────────────────────────────────────────────────────────────
 
 export default function Sidebar({
-  user, profile, onCollapse,
+  user, profile, onCollapse, myTaskCount = 0, pendingCount = 0,
 }: {
   user: User | null
   profile: Profile | null
   onCollapse?: (collapsed: boolean) => void
+  myTaskCount?: number
+  pendingCount?: number
 }) {
   const pathname  = usePathname()
   const supabase  = createClient()
@@ -33,8 +35,6 @@ export default function Sidebar({
     if (typeof window === 'undefined') return false
     return localStorage.getItem('sidebar-collapsed') === '1'
   })
-  const [pendingCount, setPendingCount] = useState(0)
-  const [myTaskCount, setMyTaskCount]   = useState(0)
   const [confirmLogout, setConfirmLogout] = useState(false)
 
   useEffect(() => {
@@ -43,31 +43,6 @@ export default function Sidebar({
       localStorage.setItem('sidebar-collapsed', collapsed ? '1' : '0')
     }
   }, [collapsed]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!isAdmin) return
-    supabase
-      .from('profiles')
-      .select('id', { count: 'exact', head: true })
-      .eq('approval_status', 'pending')
-      .then(({ count, error }: { count: number | null; error: { message: string } | null }) => {
-        if (!error) setPendingCount(count ?? 0)
-      })
-  }, [isAdmin]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!profile?.id) return
-    supabase
-      .from('contents')
-      .select('id', { count: 'exact', head: true })
-      .or(`producer_id.eq.${profile.id},approver_id.eq.${profile.id},assigned_to_id.eq.${profile.id},poster_id.eq.${profile.id}`)
-      .is('acknowledged_at', null)
-      .neq('status', 'โพสต์แล้ว')
-      .then(({ count, error }: { count: number | null; error: { message: string } | null }) => {
-        if (!error) setMyTaskCount(count ?? 0)
-      })
-  }, [profile?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-
   type NavItem = { path: string; label: string; Icon: React.FC<{ size?: number }> }
   type NavGroup = { label: string | null; adminOnly?: boolean; items: NavItem[] }
 
