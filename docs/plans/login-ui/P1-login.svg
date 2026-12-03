@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" role="img" aria-labelledby="t d">
+  <title id="t">Login Page — Colored UI Design</title>
+  <desc id="d">Two-column login page: left brand hero panel with accent gradient and feature list, right white form card with tabs, test account chips, and email/password fields.</desc>
+  <defs>
+    <style>
+      text { font-family: "IBM Plex Sans Thai","Sarabun","Noto Sans Thai",system-ui,sans-serif; fill: #1a1a2e; }
+      .faint  { fill: #9098b0; }
+      .muted  { fill: #5a6072; }
+      .white  { fill: #ffffff; }
+      .accent { fill: #d94f3d; }
+      .label  { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; fill: #9098b0; }
+      .caption{ font-size: 11px; fill: #9098b0; }
+      .body   { font-size: 13px; }
+      .h1     { font-size: 22px; font-weight: 700; }
+      .h2     { font-size: 15px; font-weight: 600; }
+      .small  { font-size: 11px; }
+    </style>
+    <!-- Accent gradient left panel -->
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#c0392b"/>
+      <stop offset="60%"  stop-color="#922b21"/>
+      <stop offset="100%" stop-color="#6e1f17"/>
+    </linearGradient>
+    <!-- Subtle dot pattern mask -->
+    <pattern id="dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="rgba(255,255,255,0.08)"/>
+    </pattern>
+    <!-- Card shadow filter -->
+    <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="4" stdDeviation="12" flood-color="rgba(0,0,0,0.10)"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="3"  flood-color="rgba(0,0,0,0.06)"/>
+    </filter>
+    <clipPath id="left-clip"><rect x="0" y="0" width="520" height="820" rx="0"/></clipPath>
+    <clipPath id="card-clip"><rect x="568" y="80" width="654" height="680" rx="18"/></clipPath>
+  </defs>
+
+  <!-- ═══════════════════════════════════════════════════════
+       BACKGROUND
+  ═══════════════════════════════════════════════════════ -->
+  <rect x="0" y="0" width="1280" height="820" fill="#f4f1ef"/>
+
+  <!-- ═══════════════════════════════════════════════════════
+       LEFT PANEL — Brand Hero  (P1-left)
+  ═══════════════════════════════════════════════════════ -->
+  <g id="P1-left">
+    <!-- Gradient bg -->
+    <rect x="0" y="0" width="520" height="820" fill="url(#bg-grad)"/>
+    <!-- Dot pattern overlay -->
+    <rect x="0" y="0" width="520" height="820" fill="url(#dots)"/>
+    <!-- Large decorative circle top-right -->
+    <circle cx="460" cy="80" r="180" fill="rgba(255,255,255,0.05)"/>
+    <!-- Medium circle bottom-left -->
+    <circle cx="60" cy="740" r="120" fill="rgba(255,255,255,0.04)"/>
+    <!-- Small accent ring -->
+    <circle cx="400" cy="600" r="60" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+
+    <!-- Logo mark -->
+    <rect x="52" y="64" width="44" height="44" rx="12" fill="rgba(255,255,255,0.18)"/>
+    <text x="74" y="93" text-anchor="middle" font-size="20" font-weight="700" fill="white" font-family="IBM Plex Sans Thai,sans-serif">N</text>
+
+    <!-- Brand name -->
+    <text x="52" y="162" font-size="30" font-weight="700" fill="white" font-family="IBM Plex Sans Thai,sans-serif">Nexo PMS</text>
+    <text x="52" y="188" font-size="14" fill="rgba(255,255,255,0.65)" font-family="Sarabun,sans-serif">Product Management System</text>
+
+    <!-- Divider line -->
+    <line x1="52" y1="210" x2="180" y2="210" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+
+    <!-- Hero tagline -->
+    <text x="52" y="252" font-size="18" font-weight="600" fill="white" font-family="IBM Plex Sans Thai,sans-serif">จัดการทุกอย่างในที่เดียว</text>
+    <text x="52" y="276" font-size="13" fill="rgba(255,255,255,0.65)" font-family="Sarabun,sans-serif">สินค้า · Content · Ads · ยอดขาย</text>
+
+    <!-- Feature list -->
+    <g id="P1-left-features" transform="translate(52, 320)">
+      <!-- Feature 1 -->
+      <rect x="0" y="0" width="416" height="68" rx="12" fill="rgba(255,255,255,0.10)"/>
+      <rect x="14" y="18" width="32" height="32" rx="8" fill="rgba(255,255,255,0.15)"/>
+      <text x="58" y="30" font-size="13" font-weight="600" fill="white" font-family="IBM Plex Sans Thai,sans-serif">Products &amp; Briefs</text>
+      <text x="58" y="47" font-size="11" fill="rgba(255,255,255,0.60)" font-family="Sarabun,sans-serif">ติดตามสถานะสินค้าและ Brief ครบวงจร</text>
+
+      <!-- Feature 2 -->
+      <rect x="0" y="80" width="416" height="68" rx="12" fill="rgba(255,255,255,0.10)"/>
+      <rect x="14" y="98" width="32" height="32" rx="8" fill="rgba(255,255,255,0.15)"/>
+      <text x="58" y="110" font-size="13" font-weight="600" fill="white" font-family="IBM Plex Sans Thai,sans-serif">Content Workflow</text>
+      <text x="58" y="127" font-size="11" fill="rgba(255,255,255,0.60)" font-family="Sarabun,sans-serif">จัดการ Content ตั้งแต่ผลิตจนโพสต์</text>
+
+      <!-- Feature 3 -->
+      <rect x="0" y="160" width="416" height="68" rx="12" fill="rgba(255,255,255,0.10)"/>
+      <rect x="14" y="178" width="32" height="32" rx="8" fill="rgba(255,255,255,0.15)"/>
+      <text x="58" y="190" font-size="13" font-weight="600" fill="white" font-family="IBM Plex Sans Thai,sans-serif">Ads &amp; Sales Tracking</text>
+      <text x="58" y="207" font-size="11" fill="rgba(255,255,255,0.60)" font-family="Sarabun,sans-serif">ติดตามงบโฆษณาและยอดขายแบบ real-time</text>
+    </g>
+
+    <!-- Bottom version note -->
+    <text x="52" y="790" font-size="11" fill="rgba(255,255,255,0.35)" font-family="Sarabun,sans-serif">Nexo PMS · v2.0 · Internal tool</text>
+  </g>
+
+  <!-- ═══════════════════════════════════════════════════════
+       RIGHT PANEL — Form Card  (P1-right)
+  ═══════════════════════════════════════════════════════ -->
+  <g id="P1-right">
+    <!-- Card -->
+    <rect x="568" y="80" width="654" height="680" rx="18" fill="white" filter="url(#card-shadow)"/>
+
+    <!-- Card inner padding = 48px -->
+    <g transform="translate(616, 128)">
+
+      <!-- P1-R-01 · Wordmark (small) -->
+      <g id="P1-R-01">
+        <rect x="0" y="0" width="36" height="36" rx="10" fill="#d94f3d"/>
+        <text x="18" y="25" text-anchor="middle" font-size="16" font-weight="700" fill="white" font-family="IBM Plex Sans Thai,sans-serif">N</text>
+        <text x="46" y="17" font-size="13" font-weight="600" fill="#1a1a2e" font-family="IBM Plex Sans Thai,sans-serif">Nexo PMS</text>
+        <text x="46" y="32" font-size="10" fill="#9098b0" font-family="Sarabun,sans-serif">Product Management System</text>
+      </g>
+
+      <!-- P1-R-02 · Heading -->
+      <g id="P1-R-02" transform="translate(0, 60)">
+        <text x="0" y="22" font-size="22" font-weight="700" fill="#1a1a2e" font-family="IBM Plex Sans Thai,sans-serif">ยินดีต้อนรับกลับ</text>
+        <text x="0" y="44" font-size="13" fill="#9098b0" font-family="Sarabun,sans-serif">เข้าสู่ระบบเพื่อจัดการธุรกิจของคุณ</text>
+      </g>
+
+      <!-- P1-R-03 · Tab toggle -->
+      <g id="P1-R-03" transform="translate(0, 122)">
+        <rect x="0" y="0" width="558" height="42" rx="10" fill="#f4f1ef" stroke="#e8e3e0" stroke-width="1"/>
+        <!-- Active tab: เข้าสู่ระบบ -->
+        <rect x="3" y="3" width="276" height="36" rx="8" fill="white"/>
+        <text x="141" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a2e" font-family="IBM Plex Sans Thai,sans-serif">เข้าสู่ระบบ</text>
+        <!-- Inactive tab: สมัครสมาชิก -->
+        <text x="420" y="26" text-anchor="middle" font-size="13" fill="#9098b0" font-family="Sarabun,sans-serif">สมัครสมาชิก</text>
+      </g>
+
+      <!-- P1-R-04 · Test accounts -->
+      <g id="P1-R-04" transform="translate(0, 184)">
+        <text x="0" y="12" font-size="10" font-weight="600" fill="#9098b0" letter-spacing="0.1em" font-family="IBM Plex Sans Thai,sans-serif">TEST ACCOUNTS</text>
+        <!-- Row of 4 chips -->
+        <!-- Admin chip (active) -->
+        <rect x="0" y="22" width="128" height="36" rx="10" fill="#fef2f1" stroke="#d94f3d" stroke-width="1.5"/>
+        <circle cx="16" cy="40" r="4" fill="#d94f3d" transform="translate(10,0)"/>
+        <text x="38" y="44" font-size="12" font-weight="600" fill="#d94f3d" font-family="IBM Plex Sans Thai,sans-serif">Admin</text>
+        <text x="96" y="44" text-anchor="end" font-size="10" fill="#c0392b" font-family="Sarabun,sans-serif">admin</text>
+
+        <!-- Manager chip -->
+        <rect x="136" y="22" width="128" height="36" rx="10" fill="white" stroke="#e8e3e0" stroke-width="1"/>
+        <circle cx="150" cy="40" r="4" fill="#5b8def"/>
+        <text x="162" y="44" font-size="12" font-weight="600" fill="#5a6072" font-family="IBM Plex Sans Thai,sans-serif">Manager</text>
+        <text x="256" y="44" text-anchor="end" font-size="10" fill="#9098b0" font-family="Sarabun,sans-serif">mgr</text>
+
+        <!-- Editor chip -->
+        <rect x="272" y="22" width="128" height="36" rx="10" fill="white" stroke="#e8e3e0" stroke-width="1"/>
+        <circle cx="286" cy="40" r="4" fill="#31a583"/>
+        <text x="298" y="44" font-size="12" font-weight="600" fill="#5a6072" font-family="IBM Plex Sans Thai,sans-serif">Editor</text>
+        <text x="392" y="44" text-anchor="end" font-size="10" fill="#9098b0" font-family="Sarabun,sans-serif">editor</text>
+
+        <!-- Viewer chip -->
+        <rect x="408" y="22" width="150" height="36" rx="10" fill="white" stroke="#e8e3e0" stroke-width="1"/>
+        <circle cx="422" cy="40" r="4" fill="#94a3b8"/>
+        <text x="434" y="44" font-size="12" font-weight="600" fill="#5a6072" font-family="IBM Plex Sans Thai,sans-serif">Viewer</text>
+        <text x="550" y="44" text-anchor="end" font-size="10" fill="#9098b0" font-family="Sarabun,sans-serif">viewer</text>
+      </g>
+
+      <!-- P1-R-05 · Email field -->
+      <g id="P1-R-05" transform="translate(0, 266)">
+        <text x="0" y="0" font-size="11" font-weight="700" fill="#9098b0" letter-spacing="0.06em" font-family="IBM Plex Sans Thai,sans-serif">อีเมล</text>
+        <rect x="0" y="10" width="558" height="46" rx="10" fill="white" stroke="#e8e3e0" stroke-width="1.5"/>
+        <text x="16" y="39" font-size="13" fill="#b0b8c8" font-family="Sarabun,sans-serif">admin@nexo.dev</text>
+      </g>
+
+      <!-- P1-R-06 · Password field -->
+      <g id="P1-R-06" transform="translate(0, 340)">
+        <text x="0" y="0" font-size="11" font-weight="700" fill="#9098b0" letter-spacing="0.06em" font-family="IBM Plex Sans Thai,sans-serif">รหัสผ่าน</text>
+        <rect x="0" y="10" width="558" height="46" rx="10" fill="white" stroke="#e8e3e0" stroke-width="1.5"/>
+        <text x="16" y="39" font-size="13" fill="#b0b8c8" font-family="Sarabun,sans-serif">••••••••</text>
+        <!-- Eye icon area -->
+        <rect x="520" y="22" width="22" height="22" rx="4" fill="#f4f1ef"/>
+        <text x="531" y="38" text-anchor="middle" font-size="12" fill="#9098b0" font-family="Sarabun,sans-serif">👁</text>
+      </g>
+
+      <!-- P1-R-07 · Forgot password link -->
+      <g id="P1-R-07" transform="translate(0, 400)">
+        <text x="558" y="14" text-anchor="end" font-size="11" fill="#d94f3d" font-family="Sarabun,sans-serif">ลืมรหัสผ่าน?</text>
+      </g>
+
+      <!-- P1-R-08 · Primary button -->
+      <g id="P1-R-08" transform="translate(0, 422)">
+        <rect x="0" y="0" width="558" height="50" rx="10" fill="#d94f3d"/>
+        <!-- Subtle glow effect hint (described via lighter rect) -->
+        <rect x="0" y="0" width="558" height="50" rx="10" fill="rgba(255,255,255,0.05)"/>
+        <text x="279" y="31" text-anchor="middle" font-size="14" font-weight="600" fill="white" font-family="IBM Plex Sans Thai,sans-serif">เข้าสู่ระบบ  →</text>
+      </g>
+
+      <!-- P1-R-09 · Footer note -->
+      <g id="P1-R-09" transform="translate(0, 492)">
+        <text x="279" y="0" text-anchor="middle" font-size="11" fill="#c0c8d8" font-family="Sarabun,sans-serif">ระบบนี้สำหรับทีมงานภายในเท่านั้น</text>
+        <text x="279" y="18" text-anchor="middle" font-size="11" fill="#c0c8d8" font-family="Sarabun,sans-serif">หากมีปัญหา ติดต่อ admin@nexo.dev</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ═══════════════════════════════════════════════════════
+       ANNOTATIONS
+  ═══════════════════════════════════════════════════════ -->
+  <g id="annotations" transform="translate(0, 785)">
+    <text x="568" y="22" font-size="11" fill="#9098b0" font-family="Sarabun,sans-serif">P1-Login · Desktop 1280px · Colored UI · Source reviewed manually</text>
+  </g>
+</svg>

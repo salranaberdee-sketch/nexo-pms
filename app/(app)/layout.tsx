@@ -162,23 +162,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading || !user || !profile) return (
-    <div className="min-h-dvh flex items-center justify-center bg-[var(--color-canvas)]">
-      <div className="flex flex-col items-center gap-4">
-        {/* Logo mark */}
-        <div
-          className="size-11 rounded-[var(--radius-lg)] flex items-center justify-center font-bold text-white text-lg font-ibm"
-          style={{
-            backgroundColor: 'var(--color-accent)',
-            boxShadow: '0 4px 16px var(--color-accent-ring)',
-          }}
-        >
-          N
-        </div>
-        {/* Spinner — accent color */}
-        <div
-          className="size-5 border-2 border-t-transparent rounded-full animate-spin"
-          style={{ borderColor: 'var(--color-accent)', borderTopColor: 'transparent' }}
-        />
+    <div className="min-h-dvh flex items-center justify-center" style={{ backgroundColor: 'var(--color-canvas)' }}>
+      <div className="flex items-center gap-1.5">
+        {[0, 1, 2].map(i => (
+          <span
+            key={i}
+            className="size-1.5 rounded-full animate-pulse"
+            style={{
+              backgroundColor: 'var(--color-text-faint)',
+              animationDelay: `${i * 150}ms`,
+              animationDuration: '900ms',
+            }}
+          />
+        ))}
       </div>
     </div>
   )
