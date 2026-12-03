@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
 
   // Optimize barrel-file imports — reduces bundle size for packages with many exports
   experimental: {
-    optimizePackageImports: ["@base-ui/react", "lucide-react"],
+    optimizePackageImports: ["@base-ui/react"],
   },
 
   turbopack: {
