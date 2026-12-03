@@ -251,10 +251,10 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: oklch(88% 0.008 15);
+  background: var(--color-border);
   border-radius: 99px;
 }
-::-webkit-scrollbar-thumb:hover { background: oklch(78% 0.012 15); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-faint); }
 
 /* ─── Table ───────────────────────────────────────────────────────────────────── */
 table { border-collapse: collapse; }
@@ -263,8 +263,34 @@ table { border-collapse: collapse; }
 main { transition: padding-left 0.2s var(--ease-out); }
 
 /* ─── Utility: font-ibm ──────────────────────────────────────────────────────── */
-/* Use this on headings / labels that benefit from tighter letterforms */
 .font-ibm { font-family: var(--font-ibm), var(--font-sarabun), sans-serif; }
+
+/* ─── Tabular numbers for data cells ────────────────────────────────────────── */
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ─── Selection colour follows theme accent ──────────────────────────────────── */
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* ─── Focus ring refined ──────────────────────────────────────────────────────── */
+/* Remove outline on click (pointer), keep only keyboard focus */
+:focus:not(:focus-visible) { outline: none; }
+
+/* ─── Link base ──────────────────────────────────────────────────────────────── */
+a:not([class]) {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+a:not([class]):hover { text-decoration: underline; }
+
+/* ─── Caret colour ───────────────────────────────────────────────────────────── */
+input, textarea { caret-color: var(--color-accent); }
+
+/* ─── Line-height for Thai body text ─────────────────────────────────────────── */
+/* Thai vowels and tone marks need generous leading; 1.75 is minimum safe */
+p, li, td, th, label, span { line-height: var(--leading-normal); }
 
 /* ─── Skeleton pulse animation ───────────────────────────────────────────────── */
 /* More refined than Tailwind's default animate-pulse */
