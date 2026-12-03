@@ -24,6 +24,44 @@ import type { Tables } from '@/src/types/database'
 import OrdersSettingsPanel from './OrdersSettingsPanel'
 import PageHeader from './PageHeader'
 
+// ─────────────────────────────────────────────────────────────
+//  CSS Variable Tokens (Design System v2.0)
+// ─────────────────────────────────────────────────────────────
+const V = {
+  // Text colors
+  text: 'var(--color-text)',
+  textMuted: 'var(--color-text-muted)',
+  textFaint: 'var(--color-text-faint)',
+  // Surface colors
+  canvas: 'var(--color-canvas)',
+  surface: 'var(--color-surface)',
+  surfaceRaised: 'var(--color-surface-raised)',
+  // Border colors
+  border: 'var(--color-border)',
+  borderSoft: 'var(--color-border-soft)',
+  // Accent colors
+  accent: 'var(--color-accent)',
+  accentSoft: 'var(--color-accent-soft)',
+  accentText: 'var(--color-accent-text)',
+  accentHover: 'var(--color-accent-hover)',
+  // Semantic colors
+  success: 'var(--color-success)',
+  successSoft: 'var(--color-success-soft)',
+  warning: 'var(--color-warning)',
+  warningSoft: 'var(--color-warning-soft)',
+  danger: 'var(--color-danger)',
+  dangerSoft: 'var(--color-danger-soft)',
+  info: 'var(--color-info)',
+  infoSoft: 'var(--color-info-soft)',
+  // Border radius
+  radiusSm: 'var(--radius-sm)',
+  radiusMd: 'var(--radius-md)',
+  radiusLg: 'var(--radius-lg)',
+  // Shadows
+  shadowSm: 'var(--shadow-sm)',
+  shadowMd: 'var(--shadow-md)',
+} as const
+
 // ── Constants ─────────────────────────────────────────────────────────────────
 const PAYMENT_METHODS  = ['transfer', 'cash', 'credit', 'qr', 'other'] as const
 const PAYMENT_STATUSES = ['pending', 'partial', 'paid', 'refunded'] as const

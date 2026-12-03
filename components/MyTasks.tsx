@@ -13,6 +13,49 @@ import { pagePadCls } from '@/lib/cx'
 import { contentStatusStyle as statusStyle } from '@/lib/status-styles'
 import PageHeader from './PageHeader'
 
+// ─────────────────────────────────────────────────────────────
+//  CSS Variable Tokens (Design System v2.0)
+// ─────────────────────────────────────────────────────────────
+const V = {
+  // Text colors
+  text: 'var(--color-text)',
+  textMuted: 'var(--color-text-muted)',
+  textFaint: 'var(--color-text-faint)',
+  // Surface colors
+  canvas: 'var(--color-canvas)',
+  surface: 'var(--color-surface)',
+  surfaceRaised: 'var(--color-surface-raised)',
+  // Border colors
+  border: 'var(--color-border)',
+  borderSoft: 'var(--color-border-soft)',
+  // Accent colors
+  accent: 'var(--color-accent)',
+  accentSoft: 'var(--color-accent-soft)',
+  accentText: 'var(--color-accent-text)',
+  accentHover: 'var(--color-accent-hover)',
+  accentRing: 'var(--color-accent-ring)',
+  // Semantic colors
+  success: 'var(--color-success)',
+  successSoft: 'var(--color-success-soft)',
+  warning: 'var(--color-warning)',
+  warningSoft: 'var(--color-warning-soft)',
+  danger: 'var(--color-danger)',
+  dangerSoft: 'var(--color-danger-soft)',
+  info: 'var(--color-info)',
+  infoSoft: 'var(--color-info-soft)',
+  purple: 'var(--color-purple)',
+  purpleSoft: 'var(--color-purple-soft)',
+  // Border radius
+  radiusSm: 'var(--radius-sm)',
+  radiusMd: 'var(--radius-md)',
+  radiusLg: 'var(--radius-lg)',
+  radiusXl: 'var(--radius-xl)',
+  // Shadows
+  shadowSm: 'var(--shadow-sm)',
+  shadowMd: 'var(--shadow-md)',
+  shadowLg: 'var(--shadow-lg)',
+} as const
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const DONE_STATUS    = 'โพสต์แล้ว'

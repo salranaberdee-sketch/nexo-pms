@@ -20,6 +20,44 @@ import PageHeader from './PageHeader'
 import type { Tables } from '@/src/types/database'
 import LeadsSettingsPanel from './LeadsSettingsPanel'
 
+// ─────────────────────────────────────────────────────────────
+//  CSS Variable Tokens (Design System v2.0)
+// ─────────────────────────────────────────────────────────────
+const V = {
+  // Text colors
+  text: 'var(--color-text)',
+  textMuted: 'var(--color-text-muted)',
+  textFaint: 'var(--color-text-faint)',
+  // Surface colors
+  canvas: 'var(--color-canvas)',
+  surface: 'var(--color-surface)',
+  surfaceRaised: 'var(--color-surface-raised)',
+  // Border colors
+  border: 'var(--color-border)',
+  borderSoft: 'var(--color-border-soft)',
+  // Accent colors
+  accent: 'var(--color-accent)',
+  accentSoft: 'var(--color-accent-soft)',
+  accentText: 'var(--color-accent-text)',
+  accentHover: 'var(--color-accent-hover)',
+  // Semantic colors
+  success: 'var(--color-success)',
+  successSoft: 'var(--color-success-soft)',
+  warning: 'var(--color-warning)',
+  warningSoft: 'var(--color-warning-soft)',
+  danger: 'var(--color-danger)',
+  dangerSoft: 'var(--color-danger-soft)',
+  info: 'var(--color-info)',
+  infoSoft: 'var(--color-info-soft)',
+  // Border radius
+  radiusSm: 'var(--radius-sm)',
+  radiusMd: 'var(--radius-md)',
+  radiusLg: 'var(--radius-lg)',
+  // Shadows
+  shadowSm: 'var(--shadow-sm)',
+  shadowMd: 'var(--shadow-md)',
+} as const
+
 const LEAD_STATUSES = ['ใหม่', 'ติดต่อแล้ว', 'ผ่านเกณฑ์', 'ปิดการขาย', 'ไม่สำเร็จ']
 
 type Lead = Tables<'leads'>
