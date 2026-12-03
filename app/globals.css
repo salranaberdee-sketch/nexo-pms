@@ -424,3 +424,60 @@ p, li, td, th, label, span { line-height: var(--leading-normal); }
     @apply font-sans;
   }
 }
+
+/* ─── PWA / Native-app feel ──────────────────────────────────────────────────
+   These rules make the installed PWA behave more like a native app:
+   – No blue flash on tap (iOS/Android)
+   – No text cursor on UI elements
+   – Prevent overscroll from triggering browser pull-to-refresh
+   – Allow overscroll within scroll containers
+   – Window Controls Overlay: extend into the title-bar area on desktop
+   These rules only affect interaction; they do not alter visual design.
+  ────────────────────────────────────────────────────────────────────────── */
+
+/* Remove blue tap highlight on iOS/Android without breaking accessibility */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Buttons, links, and nav items should not show a text cursor */
+button, [role="button"], a, nav, label {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+/* Links that are truly navigational still look like a pointer on desktop */
+a[href] {
+  cursor: pointer;
+}
+
+/* Prevent browser pull-to-refresh at root level (page already has own refresh) */
+html {
+  overscroll-behavior-y: none;
+}
+
+/* Re-allow overscroll within specific scroll containers */
+/* (the main content area scrolls freely inside the fixed chrome) */
+main, [data-overscroll="contain"] {
+  overscroll-behavior-y: contain;
+}
+
+/* Window Controls Overlay — desktop installed PWA extends into the title bar.
+   Only active when the browser reports standalone + WCO display mode.
+   Falls back gracefully (env() returns 0 on unsupported browsers). */
+@media (display-mode: window-controls-overlay) {
+  :root {
+    --wco-top: env(titlebar-area-height, 0px);
+  }
+  body {
+    /* Shift content below the title bar region */
+    padding-top: env(titlebar-area-height, 0px);
+  }
+}
+
+/* Safe-area coverage — the layout already uses env(safe-area-inset-*) in
+   the mobile header and bottom nav (see app/(app)/layout.tsx).
+   These rules cover any remaining full-bleed containers like login/offline pages. */
+.safe-area-pt { padding-top: env(safe-area-inset-top, 0px); }
+.safe-area-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }

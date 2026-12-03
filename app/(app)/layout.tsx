@@ -104,10 +104,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase  = createClient()
   const initializing = useRef(false)
 
+  // ── App Badging API: show pending task count on app icon ──────────────────
+  // Supported on Chrome/Edge installed PWA on Android & Windows.
+  // Silently ignored on unsupported platforms (Safari, Firefox).
+  useEffect(() => {
+    if (!('setAppBadge' in navigator)) return
+    if (myTaskCount > 0) {
+      navigator.setAppBadge(myTaskCount).catch(() => {})
+    } else {
+      navigator.clearAppBadge().catch(() => {})
+    }
+  }, [myTaskCount])
+
   async function init(sessionUser: User) {
     if (initializing.current) return
     initializing.current = true
     setUser(sessionUser)
+
 
     const { data, error } = await supabase
       .from('profiles')

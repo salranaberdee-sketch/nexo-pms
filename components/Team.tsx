@@ -413,16 +413,14 @@ export default function Team() {
 
                 {/* ── Role + status ── */}
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="relative inline-flex">
-                    <select value={p.role} onChange={e => changeRole(p.id, e.target.value)}
-                      disabled={isSelf}
-                      className={`appearance-none cursor-pointer text-xs font-medium pl-2.5 pr-6 py-1 rounded-[var(--radius-md)] border border-current/20 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] ${roleStyle[p.role] || 'bg-[var(--color-border-soft)] text-[var(--color-text-muted)]'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                      {ROLES.map(r => <option key={r} value={r} className="bg-[var(--color-surface-raised)] text-[var(--color-text)]">{r}</option>)}
-                    </select>
-                    {!isSelf && (
-                      <svg className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 opacity-60" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><polyline points="6 9 12 15 18 9"/></svg>
-                    )}
-                  </div>
+                  {/* Role dropdown — now custom instead of native <select> */}
+                  <StatusSelect
+                    value={p.role}
+                    options={ROLES}
+                    styleMap={roleStyle}
+                    disabled={isSelf}
+                    onChange={v => changeRole(p.id, v)}
+                  />
                   <StatusSelect value={displayApproval || 'รออนุมัติ'} options={APPROVAL_DISPLAY_OPTIONS}
                     styleMap={approvalStatusStyleThai} disabled={isSelf}
                     onChange={v => {

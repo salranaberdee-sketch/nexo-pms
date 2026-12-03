@@ -24,8 +24,9 @@ export default function manifest(): ManifestExtended {
       "Product Management System — จัดการสินค้า, Content, Ads และยอดขาย",
     start_url: "/dashboard",
     display: "standalone",
-    // Prefer standalone, fall back to minimal-ui on older browsers
-    display_override: ["standalone", "minimal-ui"],
+    // Prefer standalone, fall back to minimal-ui on older browsers;
+    // window-controls-overlay gives desktop Chrome the native title-bar look
+    display_override: ["window-controls-overlay", "standalone", "minimal-ui"],
     // "natural" allows both orientations — better for tablets
     orientation: "natural",
     background_color: "#0f172a",
@@ -92,6 +93,21 @@ export default function manifest(): ManifestExtended {
         type: "image/png",
       },
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "/screenshot-mobile.png",
+        sizes: "390x844",
+        type: "image/png",
+        form_factor: "narrow",
+        label: "Dashboard — ภาพรวม KPI และสถานะสินค้า",
+      },
+      {
+        src: "/screenshot-desktop.png",
+        sizes: "1280x800",
+        type: "image/png",
+        form_factor: "wide",
+        label: "Dashboard — เดสก์ท็อป",
+      },
+    ],
   };
 }

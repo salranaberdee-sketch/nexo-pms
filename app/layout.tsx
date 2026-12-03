@@ -37,6 +37,28 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "Nexo PMS",
+    startupImage: [
+      // iPhone SE (2020, 2022) — 375×667 CSS pixels × 2
+      {
+        url: "/apple-splash-iphone-se.png",
+        media: "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)",
+      },
+      // iPhone 12 Pro / 13 Pro / 14 Pro — 390×844 CSS pixels × 3
+      {
+        url: "/apple-splash-iphone-12-pro.png",
+        media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)",
+      },
+      // iPhone 14 Pro Max / 15 Pro Max — 430×932 CSS pixels × 3
+      {
+        url: "/apple-splash-iphone-14-pro-max.png",
+        media: "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)",
+      },
+      // iPad Pro 11" — 834×1194 CSS pixels × 2
+      {
+        url: "/apple-splash-ipad-pro-11.png",
+        media: "(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)",
+      },
+    ],
   },
   // Android Chrome (older) equivalent of apple-mobile-web-app-capable
   other: {
@@ -54,10 +76,15 @@ export const metadata: Metadata = {
 
 // viewport must be a separate export in Next.js 16+
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
   width: "device-width",
   initialScale: 1,
   minimumScale: 1,
+  maximumScale: 5,
+  userScalable: true,
   viewportFit: "cover",
 };
 

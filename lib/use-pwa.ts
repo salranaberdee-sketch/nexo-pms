@@ -179,9 +179,14 @@ export function usePwa(): PwaState & {
               }
             });
           });
-          // Poll for updates every 30 min
+      // ── Poll for updates every 30 min AND on window focus ─────────────────
           const timer = setInterval(() => reg.update(), 30 * 60_000);
-          return () => clearInterval(timer);
+          const onFocus = () => reg.update();
+          window.addEventListener("visibilitychange", onFocus);
+          return () => {
+            clearInterval(timer);
+            window.removeEventListener("visibilitychange", onFocus);
+          };
         })
         .catch((err) =>
           console.error("[PWA] SW registration failed:", err)
@@ -209,10 +214,20 @@ export function usePwa(): PwaState & {
     }
 
     // ── Android / Desktop Chrome/Edge: capture beforeinstallprompt ───────────
+    let desktopBannerTimerRef: ReturnType<typeof setTimeout> | undefined;
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      if (!isBannerSuppressed()) setShowInstallBanner(true);
+      // Desktop: delay banner by 15 s to let the user explore first.
+      // Android: show immediately (mobile users benefit from faster install path).
+      if (!isBannerSuppressed()) {
+        const delay = plat === "desktop" ? 15_000 : 0;
+        if (delay > 0) {
+          desktopBannerTimerRef = setTimeout(() => setShowInstallBanner(true), delay);
+        } else {
+          setShowInstallBanner(true);
+        }
+      }
     };
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
 
@@ -228,6 +243,7 @@ export function usePwa(): PwaState & {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       navigator.serviceWorker?.removeEventListener("message", handleSwMessage);
       if (iosTimer) clearTimeout(iosTimer);
+      if (desktopBannerTimerRef) clearTimeout(desktopBannerTimerRef);
     };
   }, [handleSwMessage]);
 
