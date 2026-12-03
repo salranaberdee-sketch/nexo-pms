@@ -4,20 +4,28 @@ import "./globals.css";
 import InstallPrompt from "@/components/InstallPrompt";
 import { cn } from "@/lib/utils";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+  preload: false,
+});
 
 const sarabun = Sarabun({
   subsets: ["thai", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   variable: "--font-sarabun",
+  display: "swap",
+  preload: true,
 });
 
 // UI heading / label font — designed for data-dense interfaces
 const ibmPlexSansThai = IBM_Plex_Sans_Thai({
   subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600"],
   variable: "--font-ibm",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -60,6 +68,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="th" className={cn("font-sans", geist.variable)}>
+      <head>
+        {/* Preconnect to Supabase early — reduces TTFB for first DB call */}
+        <link rel="preconnect" href="https://plbiokygjkohoaucdxpo.supabase.co" />
+        <link rel="dns-prefetch" href="https://plbiokygjkohoaucdxpo.supabase.co" />
+      </head>
       <body className={`${sarabun.variable} ${ibmPlexSansThai.variable} font-sans antialiased`}>
         {children}
         <InstallPrompt />

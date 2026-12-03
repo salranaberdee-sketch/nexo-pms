@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: false,
+
+  // Optimize barrel-file imports — reduces bundle size for packages with many exports
+  experimental: {
+    optimizePackageImports: ["@base-ui/react", "lucide-react"],
+  },
+
   turbopack: {
     rules: {
       "*.css": {
@@ -38,6 +44,26 @@ const nextConfig: NextConfig = {
           {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin",
+          },
+        ],
+      },
+      {
+        // Immutable cache for Next.js hashed static assets — 1 year
+        source: "/_next/static/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        // Long-lived cache for PNG/SVG icons in /public — versioned by filename
+        source: "/(icon-.*|apple-touch-icon)\\.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },
