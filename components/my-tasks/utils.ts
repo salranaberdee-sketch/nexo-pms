@@ -122,13 +122,15 @@ export function groupByTeam(
  * Updates local task state (both tasks and teamTasks).
  * Global fields apply to all rows of the same content_id.
  * Role-scoped fields apply only to the matching myRole row.
+ * Verbatim from MyTasks.tsx updateLocalTask() (line ~540).
  */
-export function updateLocalTask<T extends MyTask[]>(
-  tasks: T,
+export function updateLocalTask(
   id: number,
   role: MyRole,
   patch: Partial<MyTask>,
-): T {
+  setTasks: React.Dispatch<React.SetStateAction<MyTask[]>>,
+  setTeamTasks: React.Dispatch<React.SetStateAction<MyTask[]>>,
+): void {
   const globalFields: (keyof MyTask)[] = [
     'status', 'actual_post_date', 'actual_submit_date',
     'file_link', 'post_link', 'scheduled_post_date', 'issues',
@@ -144,10 +146,16 @@ export function updateLocalTask<T extends MyTask[]>(
     Object.entries(patch).filter(([k]) => roleScopedFields.includes(k as keyof MyTask))
   ) as Partial<MyTask>
 
-  return tasks.map(t => {
-    if (t.id !== id) return t
-    const updated = { ...t, ...globalPatch }
-    if (t.myRole === role) return { ...updated, ...scopedPatch }
-    return updated
-  }) as T
+  const patchFn = (prev: MyTask[]) =>
+    prev.map(t => {
+      if (t.id !== id) return t
+      // Apply global fields to ALL rows of this content
+      const updated = { ...t, ...globalPatch }
+      // Apply scoped fields only to the matching role row
+      if (t.myRole === role) return { ...updated, ...scopedPatch }
+      return updated
+    })
+
+  setTasks(patchFn)
+  setTeamTasks(patchFn)
 }
