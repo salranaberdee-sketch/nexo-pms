@@ -8,6 +8,7 @@ import { createClient, resetClient } from '@/lib/supabase'
 import { useIsAdmin, type Profile } from '@/lib/profile-context'
 import { useSettings } from '@/lib/app-settings'
 import { showToast } from './Toast'
+import { NotificationInbox, useUnreadCount } from './NotificationInbox'
 import {
   IconDashboard, IconBox, IconFileText, IconBarChart, IconBarChart2,
   IconTrendingUp, IconUserPlus, IconUsers, IconSettings, IconCheckSquare,
@@ -62,12 +63,14 @@ export default function Sidebar({
   const supabase  = createClient()
   const isAdmin   = useIsAdmin()
   const { companyName, companyTagline, companyLogo } = useSettings()
+  const unreadCount = useUnreadCount()
 
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window === 'undefined') return false
     return localStorage.getItem('sidebar-collapsed') === '1'
   })
   const [confirmLogout, setConfirmLogout] = useState(false)
+  const [inboxOpen, setInboxOpen] = useState(false)
 
   useEffect(() => {
     onCollapse?.(collapsed)
@@ -152,13 +155,31 @@ export default function Sidebar({
             )}
           </Link>
           {!collapsed && (
-            <button
-              onClick={() => setCollapsed(true)}
-              title="ย่อ sidebar"
-              className="shrink-0 ml-2 size-6 rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--color-border)] hover:text-[var(--color-text-faint)] hover:bg-[var(--color-canvas)] active:scale-[0.88] transition-[transform,background-color,color] duration-150"
-            >
-              <IconChevronLeft />
-            </button>
+            <div className="flex items-center gap-1">
+              {/* Bell icon */}
+              <button
+                onClick={() => setInboxOpen(true)}
+                title="การแจ้งเตือน"
+                className="relative shrink-0 size-7 rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--color-text-faint)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] active:scale-[0.88] transition-[transform,background-color,color] duration-150"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 size-4 rounded-full bg-[var(--color-danger)] text-white text-[9px] font-semibold flex items-center justify-center leading-none">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+              <button
+                onClick={() => setCollapsed(true)}
+                title="ย่อ sidebar"
+                className="shrink-0 size-6 rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--color-border)] hover:text-[var(--color-text-faint)] hover:bg-[var(--color-canvas)] active:scale-[0.88] transition-[transform,background-color,color] duration-150"
+              >
+                <IconChevronLeft />
+              </button>
+            </div>
           )}
         </div>
         <div className={`mx-4 border-b border-[var(--color-border-soft)] ${collapsed ? 'hidden' : ''}`} />
@@ -369,11 +390,14 @@ export default function Sidebar({
   }
 
   return (
-    <aside
-      className="relative hidden md:flex flex-col h-dvh shrink-0 bg-[var(--color-surface-raised)] border-r border-[var(--color-border)] transition-[width] duration-200 ease-[var(--ease-out)]"
-      style={{ width: collapsed ? '60px' : '212px' }}
-    >
-      <NavContent />
-    </aside>
+    <>
+      <aside
+        className="relative hidden md:flex flex-col h-dvh shrink-0 bg-[var(--color-surface-raised)] border-r border-[var(--color-border)] transition-[width] duration-200 ease-[var(--ease-out)]"
+        style={{ width: collapsed ? '60px' : '212px' }}
+      >
+        <NavContent />
+      </aside>
+      {inboxOpen && <NotificationInbox onClose={() => setInboxOpen(false)} />}
+    </>
   )
 }

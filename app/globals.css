@@ -481,3 +481,20 @@ main, [data-overscroll="contain"] {
    These rules cover any remaining full-bleed containers like login/offline pages. */
 .safe-area-pt { padding-top: env(safe-area-inset-top, 0px); }
 .safe-area-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* ─── Notification inbox animations ─────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
