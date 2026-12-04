@@ -9,6 +9,7 @@ import { usePwa } from '@/lib/use-pwa'
 import { THEMES, applyTheme, DEFAULT_THEME_KEY } from '@/lib/theme'
 import { useSettings } from '@/lib/app-settings'
 import PageHeader from './PageHeader'
+import { UserNotificationPreferences } from './UserNotificationPreferences'
 
 // ─────────────────────────────────────────────────────────────
 //  CSS Variable Tokens (Design System v2.0)
@@ -774,6 +775,10 @@ export default function Settings() {
           />
 
           {/* ── ติดตั้งแอป ───────────────────────────────────── */}
+          {/* ── Notification Preferences ─────────────────────────────────────── */}
+          <UserNotificationPreferences />
+
+          {/* ── Install Section ─────────────────────────────────────── */}
           <InstallSection />
 
         </div>
