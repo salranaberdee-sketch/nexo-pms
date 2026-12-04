@@ -97,12 +97,22 @@ export default function MyTasks() {
 
   const filtered = useMemo(
     () =>
-      displayTasks.filter(
-        (t) =>
-          (filterBrand === 'all' || t.brand === filterBrand) &&
-          (filterStatus === 'all' || t.status === filterStatus)
-      ),
-    [displayTasks, filterBrand, filterStatus]
+      displayTasks.filter((t) => {
+        // Brand filter
+        if (filterBrand !== 'all' && t.brand !== filterBrand) return false
+        // Status filter
+        if (filterStatus !== 'all' && t.status !== filterStatus) return false
+        // Search filter (title, product_id, brand)
+        if (search.trim()) {
+          const searchLower = search.toLowerCase()
+          const matchTitle = t.title.toLowerCase().includes(searchLower)
+          const matchProductId = t.product_id.toLowerCase().includes(searchLower)
+          const matchBrand = t.brand?.toLowerCase().includes(searchLower) || false
+          if (!matchTitle && !matchProductId && !matchBrand) return false
+        }
+        return true
+      }),
+    [displayTasks, filterBrand, filterStatus, search]
   )
 
   // Mine tab tasks (for SummaryChips)

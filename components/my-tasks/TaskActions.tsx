@@ -99,19 +99,26 @@ export function TaskActions({
         <>
           {/* Acknowledge */}
           {!isDone && !task.acknowledged_at && (
-            <div className="flex items-center gap-2 p-3 bg-[var(--color-accent-soft)] rounded-[var(--radius-md)] border border-[var(--color-accent-soft)]">
-              <span className="text-xs text-[var(--color-accent-text)] flex-1">
-                กด "รับงาน" เพื่อยืนยันว่าเห็นงานนี้แล้ว
-              </span>
+            <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-[var(--color-accent-soft)]/30 to-[var(--color-accent-soft)]/10 rounded-[var(--radius-lg)] border border-[var(--color-accent-soft)]">
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-[var(--color-accent)] mb-0.5">งานใหม่</p>
+                <p className="text-xs text-[var(--color-accent-text)]">กด "รับงาน" เพื่อยืนยันว่าเห็นงานนี้แล้ว</p>
+              </div>
               <button
                 onClick={(e) => {
                   e.stopPropagation()
                   onAcknowledge(task)
                 }}
                 disabled={!!isActioning}
-                className="text-xs font-semibold bg-[var(--color-accent)] text-white px-4 py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--color-accent-hover)] transition-colors disabled:opacity-40"
+                className="shrink-0 text-sm font-semibold bg-[var(--color-accent)] text-white px-6 py-2.5 rounded-[var(--radius-lg)] hover:bg-[var(--color-accent-hover)] transition-all disabled:opacity-40 shadow-md hover:shadow-lg active:scale-[0.98]"
               >
-                {isActioning ? '...' : 'รับงาน'}
+                {isActioning ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Spinner />
+                  </span>
+                ) : (
+                  '✓ รับงาน'
+                )}
               </button>
             </div>
           )}
@@ -169,9 +176,16 @@ export function TaskActions({
                     handleAdvance()
                   }}
                   disabled={!!isActioning}
-                  className="text-xs font-semibold bg-[var(--color-success)] text-white px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-success)] transition-colors disabled:opacity-40"
+                  className="flex-1 text-sm font-semibold bg-[var(--color-accent)] text-white px-5 py-2.5 rounded-[var(--radius-lg)] hover:bg-[var(--color-accent-hover)] transition-all disabled:opacity-40 shadow-sm hover:shadow-md active:scale-[0.98]"
                 >
-                  {isActioning ? '...' : advLabel}
+                  {isActioning ? (
+                    <span className="inline-flex items-center gap-2">
+                      <Spinner />
+                      กำลังดำเนินการ...
+                    </span>
+                  ) : (
+                    advLabel
+                  )}
                 </button>
                 {showAdvanceForm && (
                   <button
@@ -179,7 +193,7 @@ export function TaskActions({
                       e.stopPropagation()
                       setShowAdvanceForm(false)
                     }}
-                    className="text-xs text-[var(--color-text-faint)] hover:text-[var(--color-text-muted)] px-3 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-surface)]"
+                    className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-4 py-2.5 rounded-[var(--radius-lg)] hover:bg-[var(--color-surface)] transition-colors"
                   >
                     ยกเลิก
                   </button>
@@ -190,17 +204,24 @@ export function TaskActions({
 
           {/* Approve / Reject — approver */}
           {myRole === 'approver' && task.status === 'รออนุมัติ' && (
-            <div className="space-y-2">
-              <div className="flex gap-2">
+            <div className="space-y-3">
+              <div className="flex gap-3">
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
                     onAdvance(task)
                   }}
                   disabled={!!isActioning}
-                  className="text-xs font-semibold bg-[var(--color-success)] text-white px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-success)] transition-colors disabled:opacity-40"
+                  className="flex-1 text-sm font-semibold bg-[var(--color-success)] text-white px-5 py-3 rounded-[var(--radius-lg)] hover:bg-[var(--color-success)] hover:brightness-110 transition-all disabled:opacity-40 shadow-sm hover:shadow-md active:scale-[0.98]"
                 >
-                  {isActioning ? '...' : 'อนุมัติ'}
+                  {isActioning ? (
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <Spinner />
+                      กำลังอนุมัติ...
+                    </span>
+                  ) : (
+                    '✓ อนุมัติ'
+                  )}
                 </button>
                 <button
                   onClick={(e) => {
@@ -208,9 +229,9 @@ export function TaskActions({
                     setShowRejectForm(!showRejectForm)
                     setRejectIssues(task.issues || '')
                   }}
-                  className="text-xs font-semibold bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger-soft)] px-4 py-2 rounded-[var(--radius-md)] hover:bg-[var(--color-danger-soft)] transition-colors"
+                  className="flex-1 text-sm font-semibold bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-danger)]/20 px-5 py-3 rounded-[var(--radius-lg)] hover:bg-[var(--color-danger)]/10 transition-all"
                 >
-                  ส่งกลับแก้ไข
+                  ✕ ส่งกลับแก้ไข
                 </button>
               </div>
               {showRejectForm && (
@@ -298,6 +319,21 @@ export function TaskActions({
         </div>
       )}
     </div>
+  )
+}
+
+// ─── Spinner ───────────────────────────────────────────────────
+
+function Spinner() {
+  return (
+    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+      />
+    </svg>
   )
 }
 
