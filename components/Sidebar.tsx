@@ -108,9 +108,10 @@ export default function Sidebar({
       label: 'จัดการ',
       adminOnly: true,
       items: [
-        { path: '/team',     label: 'ทีม',          Icon: IconUsers },
-        { path: '/settings', label: 'ตั้งค่า',      Icon: IconSettings },
-        { path: '/backup',   label: 'สำรองข้อมูล', Icon: IconDatabase },
+        { path: '/team',                   label: 'ทีม',              Icon: IconUsers },
+        { path: '/notifications-settings', label: 'การแจ้งเตือน',    Icon: IconSettings },
+        { path: '/settings',               label: 'ตั้งค่า',          Icon: IconSettings },
+        { path: '/backup',                 label: 'สำรองข้อมูล',     Icon: IconDatabase },
       ],
     },
   ]
