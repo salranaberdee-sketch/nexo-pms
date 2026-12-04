@@ -10,26 +10,12 @@ import { createClient } from '@/lib/supabase'
 import { MyTask } from '../types'
 import { NEXT_STATUS } from '../constants'
 import { updateLocalTask } from '../utils'
+import type { ContentAsset } from '../../ContentAssets'
 
 const supabase = createClient()
 
 function todayStr() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Bangkok' }).format(new Date())
-}
-
-interface ContentAsset {
-  id: number
-  content_id: number
-  asset_type: string
-  category: string | null
-  label: string | null
-  url: string | null
-  storage_path: string | null
-  file_size: number | null
-  mime_type: string | null
-  sort_order: number
-  uploaded_by: string | null
-  created_at: string
 }
 
 interface UseTaskActionsProps {
