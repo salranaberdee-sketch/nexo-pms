@@ -11,7 +11,7 @@ import { showToast } from './Toast'
 import {
   IconDashboard, IconBox, IconFileText, IconBarChart, IconBarChart2,
   IconTrendingUp, IconUserPlus, IconUsers, IconSettings, IconCheckSquare,
-  IconLogOut, IconChevronLeft, IconChevronRight, IconUser, IconDatabase, IconShoppingCart, IconActivity,
+  IconLogOut, IconChevronLeft, IconChevronRight, IconUser, IconDatabase, IconShoppingCart,
 } from '@/lib/icons'
 import { roleStyle } from '@/lib/status-styles'
 
@@ -98,7 +98,7 @@ export default function Sidebar({
     {
       label: 'ยอดขาย',
       items: [
-        { path: '/customers', label: 'ลูกค้า', Icon: IconActivity },
+        { path: '/customers', label: 'ลูกค้า', Icon: IconUser },
         { path: '/orders',    label: 'Orders',  Icon: IconShoppingCart },
         { path: '/sales',     label: 'Sales',   Icon: IconTrendingUp },
       ],
@@ -145,7 +145,7 @@ export default function Sidebar({
             </div>
             {!collapsed && (
               <div className="min-w-0 overflow-hidden">
-                <p className="font-semibold text-[var(--color-text)] text-[13px] leading-tight whitespace-nowrap font-ibm truncate">{companyName}</p>
+                <p className="font-semibold text-[var(--color-text)] text-[13px] leading-tight whitespace-nowrap font-ibm truncate" title={companyName}>{companyName}</p>
                 <p className="text-[10px] text-[var(--color-text-faint)] mt-0.5 truncate leading-none tracking-wide">{companyTagline}</p>
               </div>
             )}
