@@ -23,6 +23,7 @@ export type Database = {
           id: number
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           ad_id: number
           attribution_pct?: number | null
@@ -92,18 +93,19 @@ export type Database = {
           start_date: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           budget_adjustment?: number | null
           budget_allocated?: number | null
           budget_approved?: number | null
-          budget_remaining?: number | null
+          budget_remaining?: never
           budget_spent?: number | null
-          budget_total?: number | null
+          budget_total?: never
           campaign_name: string
           channel?: string | null
           clicks?: number | null
           content_ref?: string | null
-          cpl?: number | null
+          cpl?: never
           created_at?: string | null
           end_date?: string | null
           id?: number
@@ -115,7 +117,7 @@ export type Database = {
           product_id: string
           reach?: number | null
           result_notes?: string | null
-          roas?: number | null
+          roas?: never
           sales_amount?: number | null
           start_date?: string | null
           updated_at?: string | null
@@ -124,14 +126,14 @@ export type Database = {
           budget_adjustment?: number | null
           budget_allocated?: number | null
           budget_approved?: number | null
-          budget_remaining?: number | null
+          budget_remaining?: never
           budget_spent?: number | null
-          budget_total?: number | null
+          budget_total?: never
           campaign_name?: string
           channel?: string | null
           clicks?: number | null
           content_ref?: string | null
-          cpl?: number | null
+          cpl?: never
           created_at?: string | null
           end_date?: string | null
           id?: number
@@ -143,7 +145,7 @@ export type Database = {
           product_id?: string
           reach?: number | null
           result_notes?: string | null
-          roas?: number | null
+          roas?: never
           sales_amount?: number | null
           start_date?: string | null
           updated_at?: string | null
@@ -173,6 +175,7 @@ export type Database = {
           updated_by: string | null
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           key: string
@@ -205,6 +208,7 @@ export type Database = {
           sort_order: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: number
@@ -236,6 +240,7 @@ export type Database = {
           uploaded_by: string | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           asset_type?: string
           category?: string
@@ -300,6 +305,7 @@ export type Database = {
           note: string | null
           role: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           assigned_by_id?: string | null
@@ -361,6 +367,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string | null
@@ -419,6 +426,7 @@ export type Database = {
           type: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           acknowledged_by?: string | null
@@ -571,6 +579,7 @@ export type Database = {
           tags: string[] | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           allergies?: string | null
@@ -652,6 +661,7 @@ export type Database = {
           utm_medium: string | null
           utm_source: string | null
         }
+        ComputedFields: never
         Insert: {
           ad_id?: number | null
           channel_in?: string
@@ -741,6 +751,352 @@ export type Database = {
           },
         ]
       }
+      notification_event_types: {
+        Row: {
+          available_variables: string[] | null
+          category: string
+          created_at: string | null
+          default_audience_config: Json | null
+          default_audience_type: string | null
+          default_channels: string[] | null
+          default_enabled: boolean | null
+          default_priority: string | null
+          default_visibility: string | null
+          description: string | null
+          display_name: string
+          event_key: string
+          template_english: string | null
+          template_thai: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          available_variables?: string[] | null
+          category: string
+          created_at?: string | null
+          default_audience_config?: Json | null
+          default_audience_type?: string | null
+          default_channels?: string[] | null
+          default_enabled?: boolean | null
+          default_priority?: string | null
+          default_visibility?: string | null
+          description?: string | null
+          display_name: string
+          event_key: string
+          template_english?: string | null
+          template_thai?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          available_variables?: string[] | null
+          category?: string
+          created_at?: string | null
+          default_audience_config?: Json | null
+          default_audience_type?: string | null
+          default_channels?: string[] | null
+          default_enabled?: boolean | null
+          default_priority?: string | null
+          default_visibility?: string | null
+          description?: string | null
+          display_name?: string
+          event_key?: string
+          template_english?: string | null
+          template_thai?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      notification_role_defaults: {
+        Row: {
+          channels: string[] | null
+          created_at: string | null
+          event_key: string
+          id: number
+          priority: string | null
+          role: string
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channels?: string[] | null
+          created_at?: string | null
+          event_key: string
+          id?: number
+          priority?: string | null
+          role: string
+          updated_at?: string | null
+        }
+        Update: {
+          channels?: string[] | null
+          created_at?: string | null
+          event_key?: string
+          id?: number
+          priority?: string | null
+          role?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_role_defaults_event_key_fkey"
+            columns: ["event_key"]
+            isOneToOne: false
+            referencedRelation: "notification_event_types"
+            referencedColumns: ["event_key"]
+          },
+        ]
+      }
+      notification_rules: {
+        Row: {
+          audience_config: Json | null
+          audience_type: string
+          channels: string[] | null
+          conditions: Json | null
+          cooldown_seconds: number | null
+          created_at: string | null
+          digest_mode: string | null
+          enabled: boolean | null
+          event_key: string
+          id: number
+          locked: boolean | null
+          priority: string | null
+          template_override: string | null
+          updated_at: string | null
+          visibility: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience_config?: Json | null
+          audience_type?: string
+          channels?: string[] | null
+          conditions?: Json | null
+          cooldown_seconds?: number | null
+          created_at?: string | null
+          digest_mode?: string | null
+          enabled?: boolean | null
+          event_key: string
+          id?: number
+          locked?: boolean | null
+          priority?: string | null
+          template_override?: string | null
+          updated_at?: string | null
+          visibility?: string | null
+        }
+        Update: {
+          audience_config?: Json | null
+          audience_type?: string
+          channels?: string[] | null
+          conditions?: Json | null
+          cooldown_seconds?: number | null
+          created_at?: string | null
+          digest_mode?: string | null
+          enabled?: boolean | null
+          event_key?: string
+          id?: number
+          locked?: boolean | null
+          priority?: string | null
+          template_override?: string | null
+          updated_at?: string | null
+          visibility?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_rules_event_key_fkey"
+            columns: ["event_key"]
+            isOneToOne: true
+            referencedRelation: "notification_event_types"
+            referencedColumns: ["event_key"]
+          },
+        ]
+      }
+      notification_settings_audit: {
+        Row: {
+          affected_user_id: string | null
+          after_value: Json | null
+          before_value: Json | null
+          change_reason: string | null
+          change_type: string
+          changed_by: string
+          created_at: string | null
+          event_key: string | null
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          affected_user_id?: string | null
+          after_value?: Json | null
+          before_value?: Json | null
+          change_reason?: string | null
+          change_type: string
+          changed_by: string
+          created_at?: string | null
+          event_key?: string | null
+          id?: number
+        }
+        Update: {
+          affected_user_id?: string | null
+          after_value?: Json | null
+          before_value?: Json | null
+          change_reason?: string | null
+          change_type?: string
+          changed_by?: string
+          created_at?: string | null
+          event_key?: string | null
+          id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_settings_audit_affected_user_id_fkey"
+            columns: ["affected_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_settings_audit_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_user_prefs: {
+        Row: {
+          channels: string[] | null
+          created_at: string | null
+          device_config: Json | null
+          enabled: boolean | null
+          event_key: string
+          id: number
+          muted_brands: string[] | null
+          muted_content_ids: number[] | null
+          muted_until: string | null
+          quiet_hours_end: string | null
+          quiet_hours_start: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          channels?: string[] | null
+          created_at?: string | null
+          device_config?: Json | null
+          enabled?: boolean | null
+          event_key: string
+          id?: number
+          muted_brands?: string[] | null
+          muted_content_ids?: number[] | null
+          muted_until?: string | null
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          channels?: string[] | null
+          created_at?: string | null
+          device_config?: Json | null
+          enabled?: boolean | null
+          event_key?: string
+          id?: number
+          muted_brands?: string[] | null
+          muted_content_ids?: number[] | null
+          muted_until?: string | null
+          quiet_hours_end?: string | null
+          quiet_hours_start?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_user_prefs_event_key_fkey"
+            columns: ["event_key"]
+            isOneToOne: false
+            referencedRelation: "notification_event_types"
+            referencedColumns: ["event_key"]
+          },
+          {
+            foreignKeyName: "notification_user_prefs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          action_label: string | null
+          action_url: string | null
+          audience_rule_snapshot: Json | null
+          channels_sent: string[] | null
+          created_at: string | null
+          dismissed_at: string | null
+          entity_id: number | null
+          entity_type: string | null
+          event_key: string
+          id: number
+          message: string
+          priority: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+          visibility: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action_label?: string | null
+          action_url?: string | null
+          audience_rule_snapshot?: Json | null
+          channels_sent?: string[] | null
+          created_at?: string | null
+          dismissed_at?: string | null
+          entity_id?: number | null
+          entity_type?: string | null
+          event_key: string
+          id?: number
+          message: string
+          priority?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+          visibility?: string | null
+        }
+        Update: {
+          action_label?: string | null
+          action_url?: string | null
+          audience_rule_snapshot?: Json | null
+          channels_sent?: string[] | null
+          created_at?: string | null
+          dismissed_at?: string | null
+          entity_id?: number | null
+          entity_type?: string | null
+          event_key?: string
+          id?: number
+          message?: string
+          priority?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+          visibility?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_event_key_fkey"
+            columns: ["event_key"]
+            isOneToOne: false
+            referencedRelation: "notification_event_types"
+            referencedColumns: ["event_key"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           amount_paid: number
@@ -765,6 +1121,7 @@ export type Database = {
           unit_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_paid?: number
           created_at?: string
@@ -784,7 +1141,7 @@ export type Database = {
           service_name: string
           staff_id?: string | null
           staff_name?: string | null
-          total_amount?: number | null
+          total_amount?: never
           unit_price?: number
           updated_at?: string
         }
@@ -807,7 +1164,7 @@ export type Database = {
           service_name?: string
           staff_id?: string | null
           staff_name?: string | null
-          total_amount?: number | null
+          total_amount?: never
           unit_price?: number
           updated_at?: string
         }
@@ -881,6 +1238,7 @@ export type Database = {
           warnings: string | null
           warranty: string | null
         }
+        ComputedFields: never
         Insert: {
           benefits?: string | null
           brief_type: string
@@ -963,6 +1321,7 @@ export type Database = {
           updated_at: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: number
@@ -1010,6 +1369,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           brand?: string | null
           business_type?: string | null
@@ -1077,6 +1437,7 @@ export type Database = {
           role: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           approval_status?: string
           approved_at?: string | null
@@ -1133,6 +1494,7 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1198,6 +1560,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_received?: number | null
           actual_sales?: number | null
@@ -1262,6 +1625,7 @@ export type Database = {
           total_leads: number | null
           type: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "contents_product_id_fkey"
@@ -1274,8 +1638,11 @@ export type Database = {
       }
     }
     Functions: {
-      get_my_approval_status: { Args: never; Returns: string }
-      get_my_role: { Args: never; Returns: string }
+      get_my_approval_status: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_my_role: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never
@@ -1408,3 +1775,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
