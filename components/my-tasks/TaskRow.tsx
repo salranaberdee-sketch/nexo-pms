@@ -10,6 +10,7 @@ import { DONE_STATUS } from './constants'
 import { fmtDate, roleLabel as roleLabelMap, roleColor as roleColorMap } from './utils'
 import { TaskDetail } from './TaskDetail'
 import { TaskActions } from './TaskActions'
+import { ProgressIndicator } from './ProgressIndicator'
 import { ContentAsset } from '../ContentAssets'
 
 function todayStr() {
@@ -118,16 +119,22 @@ export function TaskRow({
             )}
             <p className="font-medium text-[var(--color-text)] truncate text-sm leading-snug">{task.title}</p>
           </div>
-          <p className="text-xs text-[var(--color-text-faint)] mt-0.5 truncate">
-            <span className="font-mono">{task.product_id}</span>
-            {task.brand && <> · {task.brand}</>}
-            {task.assigned_by && (
-              <>
-                {' '}
-                · มอบโดย <span className="text-[var(--color-text-muted)]">{task.assigned_by}</span>
-              </>
-            )}
-          </p>
+          <div className="flex items-center gap-3 mt-1">
+            <p className="text-xs text-[var(--color-text-faint)] truncate flex-shrink min-w-0">
+              <span className="font-mono">{task.product_id}</span>
+              {task.brand && <> · {task.brand}</>}
+              {task.assigned_by && (
+                <>
+                  {' '}
+                  · มอบโดย <span className="text-[var(--color-text-muted)]">{task.assigned_by}</span>
+                </>
+              )}
+            </p>
+            {/* Compact progress indicator */}
+            <div className="hidden lg:block w-32 flex-shrink-0">
+              <ProgressIndicator task={task} myRole={myRole} compact />
+            </div>
+          </div>
         </div>
 
         {/* Deadline */}
@@ -177,7 +184,7 @@ export function TaskRow({
 
       {/* Expanded panel */}
       {expanded && (
-        <>
+        <div className="animate-in fade-in slide-in-from-top-2 duration-200">
           <TaskDetail
             task={task}
             myRole={myRole}
@@ -201,7 +208,7 @@ export function TaskRow({
               onReassign={onReassign}
             />
           </div>
-        </>
+        </div>
       )}
     </div>
   )

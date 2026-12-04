@@ -106,30 +106,35 @@ export function MineView({
 
             {/* Tasks */}
             <div className="divide-y divide-[var(--color-border-soft)]">
-              {grouped[key].map((task) => (
-                <TaskRow
+              {grouped[key].map((task, index) => (
+                <div
                   key={`${task.id}-${task.myRole}`}
-                  task={task}
-                  myRole={task.myRole}
-                  expandKey={`${task.id}-${task.myRole}`}
-                  expanded={expandedId === `${task.id}-${task.myRole}`}
-                  onToggleExpand={() => {
-                    const key = `${task.id}-${task.myRole}`
-                    setExpandedId(expandedId === key ? null : key)
-                    loadAssets(task.id)
-                  }}
-                  assets={assetsMap[task.id] || []}
-                  onAssetsChange={(updated) => onAssetsChange(task.id, updated)}
-                  actioning={actioning}
-                  onAcknowledge={onAcknowledge}
-                  onAdvance={onAdvance}
-                  onReject={onReject}
-                  onUpdateField={onUpdateField}
-                  onReassign={onReassign}
-                  profiles={profiles}
-                  canManage={canManage}
-                  showReassign={false}
-                />
+                  className="animate-in fade-in slide-in-from-left-1 duration-300"
+                  style={{ animationDelay: `${index * 30}ms`, animationFillMode: 'backwards' }}
+                >
+                  <TaskRow
+                    task={task}
+                    myRole={task.myRole}
+                    expandKey={`${task.id}-${task.myRole}`}
+                    expanded={expandedId === `${task.id}-${task.myRole}`}
+                    onToggleExpand={() => {
+                      const key = `${task.id}-${task.myRole}`
+                      setExpandedId(expandedId === key ? null : key)
+                      loadAssets(task.id)
+                    }}
+                    assets={assetsMap[task.id] || []}
+                    onAssetsChange={(updated) => onAssetsChange(task.id, updated)}
+                    actioning={actioning}
+                    onAcknowledge={onAcknowledge}
+                    onAdvance={onAdvance}
+                    onReject={onReject}
+                    onUpdateField={onUpdateField}
+                    onReassign={onReassign}
+                    profiles={profiles}
+                    canManage={canManage}
+                    showReassign={false}
+                  />
+                </div>
               ))}
             </div>
           </div>

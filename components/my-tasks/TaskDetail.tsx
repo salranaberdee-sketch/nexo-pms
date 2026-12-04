@@ -8,6 +8,7 @@
 import Link from 'next/link'
 import { MyTask, MyRole } from './types'
 import { fmtDate } from './utils'
+import { ProgressIndicator } from './ProgressIndicator'
 import ContentAssets, { type ContentAsset } from '../ContentAssets'
 
 interface TaskDetailProps {
@@ -27,6 +28,12 @@ export function TaskDetail({
 }: TaskDetailProps) {
   return (
     <div className="border-t border-[var(--color-border-soft)] bg-[var(--color-canvas)]/40 px-5 py-4 space-y-4">
+      {/* Progress indicator (full) */}
+      <div className="bg-[var(--color-surface-raised)] rounded-[var(--radius-lg)] p-4 border border-[var(--color-border-soft)]">
+        <p className="text-xs font-semibold text-[var(--color-text-muted)] mb-3">Pipeline Progress</p>
+        <ProgressIndicator task={task} myRole={myRole} />
+      </div>
+
       {/* Detail grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
         <InfoPair label="ประเภท" value={task.type} />
