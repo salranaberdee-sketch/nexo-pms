@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import { useCan } from '@/lib/profile-context'
+import { useProfile } from '@/lib/profile-context'
 import { showToast } from './Toast'
 import type { Tables } from '@/src/types/database'
 
@@ -25,13 +25,17 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 export default function NotificationSettings() {
-  const canManage = useCan('admin')
+  const { role } = useProfile()
+  const canManage = role === 'admin'
   const [events, setEvents] = useState<EventType[]>([])
   const [rules, setRules] = useState<Record<string, NotificationRule>>({})
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!canManage) return
+    if (!canManage) {
+      setLoading(false)
+      return
+    }
     
     async function load() {
       const supabase = createClient()
