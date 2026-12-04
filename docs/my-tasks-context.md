@@ -7,19 +7,46 @@
 
 ## 1. ไฟล์ที่เกี่ยวข้อง
 
+### Core Components (Phase 1 Refactored)
+
 | ไฟล์ | บทบาท |
 |---|---|
-| `components/MyTasks.tsx` | Main component — UI + data fetching + actions ทั้งหมด |
+| `components/MyTasks.tsx` | Orchestrator — ประกอบ hooks + sub-components ทั้งหมด |
 | `app/(app)/my-tasks/page.tsx` | Next.js page — wrapper บาง mount `<MyTasks />` เท่านั้น |
+
+### Extracted Modules (Phase 1)
+
+| Path | บทบาท |
+|---|---|
+| `components/my-tasks/types.ts` | TypeScript types (MyTask, MyRole, GroupKey, TeamItem) |
+| `components/my-tasks/constants.ts` | DONE_STATUS, ACTIVE_STATUSES, NEXT_STATUS, ADVANCE_LABEL |
+| `components/my-tasks/utils.ts` | Pure functions (fmtDate, roleLabel, roleColor, groupTasks, groupByTeam, updateLocalTask) |
+| `components/my-tasks/hooks/useMyTasksData.ts` | Data loading hook (fetch contents, products, profiles, assignment_log) |
+| `components/my-tasks/hooks/useTaskActions.ts` | Action handlers (acknowledge, advanceStatus, rejectContent, updateField, reassign, loadAssets) |
+| `components/my-tasks/EmptyState.tsx` | LoadingState, EmptyState, ErrorBanner |
+| `components/my-tasks/SummaryChips.tsx` | Summary chips (งานที่ยังทำอยู่, งานใหม่รอรับ, etc.) |
+| `components/my-tasks/TabNav.tsx` | Mine / Team tab navigation |
+| `components/my-tasks/Filters.tsx` | Brand, status, search filters |
+| `components/my-tasks/TaskDetail.tsx` | Detail grid + links + ContentAssets panel |
+| `components/my-tasks/TaskActions.tsx` | Acknowledge, advance, reject, reassign UI |
+| `components/my-tasks/TaskRow.tsx` | Collapsed row + expanded panel |
+| `components/my-tasks/MineView.tsx` | งานของฉัน tab (priority grouping) |
+| `components/my-tasks/TeamView.tsx` | ภาพรวมทีม tab (person grouping) |
+
+### Shared Dependencies
+
+| ไฟล์ | บทบาท |
+|---|---|
 | `components/ContentAssets.tsx` | Sub-component แสดงไฟล์แนบของ content (lazy loaded) |
-| `components/TableState.tsx` | Export `todayStr()` — วันที่วันนี้ในรูป `YYYY-MM-DD` |
 | `components/Toast.tsx` | Export `showToast(msg, type?)` — แสดง toast notification |
 | `lib/profile-context.tsx` | Export `useProfile()` — ดึง profile ของ user ที่ login อยู่ |
 | `lib/status-styles.ts` | Export `contentStatusStyle` — Tailwind class map ต่อ status |
 | `lib/supabase.ts` | Export `createClient()` — Supabase browser client |
 | `src/types/database.ts` | TypeScript types ที่ generate จาก Supabase schema |
 
-**กฎสำคัญ:** ห้ามสร้าง Supabase client ใหม่ — ใช้ `createClient()` จาก `lib/supabase.ts` เสมอ
+**กฎสำคัญ:**
+- ห้ามสร้าง Supabase client ใหม่ — ใช้ `createClient()` จาก `lib/supabase.ts` เสมอ
+- ห้ามแก้ business logic ใน Phase 1 — เป็นการ refactor แบบ verbatim เท่านั้น
 
 ---
 
@@ -366,14 +393,16 @@ priority: producer_id > assigned_to_id > approver_id > poster_id
 
 ## 13. Known Issues / Edge Cases
 
-| # | ปัญหา | ผลกระทบ | วิธีแก้ที่แนะนำ |
+| # | ปัญหา | สถานะ | หมายเหตุ |
 |---|---|---|---|
-| 1 | `content_assignment_log` ดึงมาทั้งหมดไม่มี filter หรือ limit | ถ้า log มีหลายพัน rows จะ slow ขึ้นเรื่อยๆ | เพิ่ม `.in('content_id', myContentIds)` filter |
-| 2 | `profiles` query อยู่นอก `Promise.all` (sequential) | ReassignPicker dropdown ว่างสักพักก่อน load ครบ | ย้ายเข้า `Promise.all` เป็น Q5 |
-| 3 | `load()` ไม่ wrap ด้วย `useCallback` | สร้างใหม่ทุก render, `useEffect([me.id])` อาจ race | wrap `useCallback([me.id])` |
-| 4 | งานใหม่ที่ overdue ไม่ถูกจัดกลุ่ม overdue | user อาจพลาดเห็น deadline สีแดงใน group | แสดง overdue badge พิเศษใน group "งานใหม่" |
-| 5 | `actioning` ใช้ `startsWith(task.id)` — disable ทุกปุ่มของ content นั้น | ถ้า content id prefix เหมือนกัน (เช่น id=1 กับ id=10) อาจ block ผิด | ใช้ exact match หรือ `Set<string>` |
-| 6 | `acknowledged_at` เก็บระดับ content ไม่ใช่ per-role | user ที่เป็นทั้ง producer และ approver: รับงานในฐานะ producer แล้ว approver badge "ใหม่" หาย | ถ้าต้องการ per-role ต้องเพิ่ม column ใหม่ใน DB |
+| ~~1~~ | ~~`content_assignment_log` ดึงมาทั้งหมดไม่มี filter หรือ limit~~ | ✅ แก้แล้ว | ใช้ `fetchLogBatched()` กับ `.in('content_id', ids)` |
+| ~~2~~ | ~~`profiles` query อยู่นอก `Promise.all` (sequential)~~ | ✅ แก้แล้ว | ย้ายเข้า `Promise.all` แล้ว (useMyTasksData) |
+| ~~3~~ | ~~`load()` ไม่ wrap ด้วย `useCallback`~~ | ✅ แก้แล้ว | Wrapped `useCallback([me.id, canManage])` พร้อม reqRef |
+| ~~4~~ | ~~งานใหม่ที่ overdue ไม่ถูกจัดกลุ่ม overdue~~ | ✅ แก้แล้ว | แสดง overdue badge ในกลุ่ม "งานใหม่" (Fix #5) |
+| ~~5~~ | ~~`actioning` ใช้ `startsWith(task.id)` — disable ทุกปุ่มของ content นั้น~~ | ✅ แก้แล้ว | ใช้ `Set<string>` กับ exact key `${id}-${action}` (Fix #4) |
+| 6 | `acknowledged_at` เก็บระดับ content ไม่ใช่ per-role | 🟡 ยังไม่แก้ | ถ้าต้องการ per-role ต้องเพิ่ม column ใหม่ใน DB |
+
+**Phase 1 Summary:** Issues #1-5 แก้เสร็จแล้วก่อน refactor — Phase 1 เป็นการ extract โค้ดเดิมออกเป็น modules โดยไม่เปลี่ยน behavior
 
 ---
 
@@ -387,20 +416,71 @@ ALL_STATUSES   = [...ACTIVE_STATUSES, DONE_STATUS]
 
 ---
 
-## 15. Sub-components ใน MyTasks.tsx
+## 15. Component Architecture (Phase 1 Refactored)
+
+### Hook Layer
+
+| Hook | บทบาท | Returns |
+|---|---|---|
+| `useMyTasksData()` | Fetch all data (contents, products, profiles, assignment_log) | `{ tasks, teamTasks, profiles, loading, loadError, load, setTasks, setTeamTasks }` |
+| `useTaskActions()` | All task mutations (acknowledge, advance, reject, update, reassign) | `{ acknowledge, advanceStatus, rejectContent, updateField, reassign, loadAssets, actioning, assetsMap }` |
+
+### View Layer
+
+| Component | บทบาท |
+|---|---|
+| `MyTasks.tsx` | Orchestrator — ประกอบ hooks + views, จัดการ filters, tab state |
+| `MineView.tsx` | งานของฉัน tab — priority grouping (new, approve, post_today, overdue, pending, done) |
+| `TeamView.tsx` | ภาพรวมทีม tab — person grouping (canManage only) |
+
+### UI Components
+
+| Component | บทบาท |
+|---|---|
+| `TaskRow` | Collapsed row + expand panel (ใช้ TaskDetail + TaskActions) |
+| `TaskDetail` | Detail grid + links + ContentAssets panel |
+| `TaskActions` | Acknowledge button, advance form, reject form, reassign pickers |
+| `SummaryChips` | งานที่ยังทำอยู่, งานใหม่รอรับ, รอฉันอนุมัติ, เกิน deadline, งานทั้งทีม |
+| `TabNav` | Mine / Team tab switch |
+| `Filters` | Brand, status, search dropdowns + clear button |
+| `EmptyState` | LoadingState (skeleton), EmptyState (no data), ErrorBanner |
+
+### Helper Components (ใน TaskActions.tsx)
 
 | Component | ทำอะไร |
 |---|---|
-| `TaskRow` | แสดง 1 แถวของ task พร้อม expand panel, action buttons |
 | `InlineFieldUpdate` | inline edit ลิงก์ไฟล์งาน — click to edit, Enter/Escape |
 | `ReassignPicker` | dropdown เลือก profile + ปุ่ม "บันทึก" (canManage) |
-| `Chip` | สรุปตัวเลขสถิติบนหน้า |
-| `TabBtn` | ปุ่มสลับ Mine / Team tab |
-| `InfoPair` | label + value pair ใน expand panel |
-| `EmptyState` | UI เมื่อไม่มี task |
-| `fmtDate()` | format `YYYY-MM-DD` → `DD MMM` ภาษาไทย |
 
-`ContentAssets` import จาก `components/ContentAssets.tsx` แยกไฟล์
+### Shared Utilities
+
+| Function | ใน | ทำอะไร |
+|---|---|---|
+| `groupTasks()` | utils.ts | จัดกลุ่ม tasks ตาม priority (new, approve, post_today, overdue, pending, done) |
+| `groupByTeam()` | utils.ts | จัดกลุ่ม tasks ตามผู้รับผิดชอบ (dedup by person+content) |
+| `updateLocalTask()` | utils.ts | Patch local state (global fields + role-scoped fields) |
+| `fmtDate()` | utils.ts | format `YYYY-MM-DD` → `DD MMM` ภาษาไทย |
+| `roleLabel`, `roleColor`, `typeIcon` | utils.ts | Display mappings |
+
+**Component Tree:**
+```
+MyTasks
+├─ PageHeader
+├─ ErrorBanner (if loadError)
+├─ SummaryChips
+├─ TabNav (if canManage)
+├─ Filters
+├─ MineView (if activeTab=mine)
+│  └─ [priority groups]
+│     └─ TaskRow[]
+│        ├─ TaskDetail (if expanded)
+│        └─ TaskActions (if expanded)
+└─ TeamView (if activeTab=team)
+   └─ [person groups]
+      └─ TaskRow[]
+         ├─ TaskDetail (if expanded)
+         └─ TaskActions (if expanded)
+```
 
 ---
 
@@ -415,3 +495,168 @@ ALL_STATUSES   = [...ACTIVE_STATUSES, DONE_STATUS]
 | `profiles` | ทุก role (approved) | — | ของตัวเอง / admin ทั้งหมด | — |
 
 **สิ่งที่ต้องระวัง:** editor มีสิทธิ์ UPDATE contents — ดังนั้น editor ที่เป็น producer/approver ของ content นั้นสามารถ advance status ได้ตาม RLS แต่ใน UI จะเห็น action ตาม `myRole` ที่กำหนดไว้ใน `NEXT_STATUS` map เท่านั้น
+
+---
+
+## 17. Development Roadmap
+
+### ✅ Phase 1: Refactor (COMPLETE — 10 commits on `refactor/my-tasks-phase1`)
+
+**Goal:** แยกโค้ดออกเป็น modules โดยไม่เปลี่ยน behavior
+
+**Completed:**
+1. Extract types, constants, utils (pure functions)
+2. Extract EmptyState, SummaryChips
+3. Extract Filters, TabNav
+4. Extract useMyTasksData hook (data loading)
+5. Extract useTaskActions hook (all mutations)
+6. Extract TaskDetail component
+7. Extract TaskActions component
+8. Extract TaskRow component
+9. Extract MineView + TeamView
+10. Refactor MyTasks.tsx to orchestrate all components
+
+**Result:**
+- ~1,000 lines → 14 focused modules
+- 100% behavior parity (all Known Issues #1-5 fixed before refactor)
+- TypeScript compiles clean
+- Production build passes
+
+### 🎯 Phase 2: UX Improvements (NEXT)
+
+**Goal:** ปรับปรุง UX ตามที่ user ระบุ โดยไม่เปลี่ยน business logic
+
+**Planned:**
+- [ ] Progress indicator แสดง pipeline step (รอผลิต → ผลิตอยู่ → รออนุมัติ → ... )
+- [ ] ปรับ action buttons ให้ชัดเจนกว่าเดิม (primary action highlight)
+- [ ] แก้ visual hierarchy (spacing, font size, color contrast)
+- [ ] Animation เบาๆ สำหรับ expand/collapse, status change
+- [ ] Mobile-responsive adjustments
+- [ ] Empty state illustrations
+- [ ] Loading skeleton improvements
+
+**Constraints:**
+- ห้ามเปลี่ยน status workflow (6 ขั้น)
+- ห้ามเปลี่ยน role system (4 roles)
+- ห้ามเปลี่ยน priority grouping logic (first-match-wins)
+
+### 🚀 Phase 3: Search + Timeline + Realtime (FUTURE)
+
+**Planned:**
+- [ ] Search bar ที่ทำงานจริง (filter by title, product_id, brand)
+- [ ] Timeline view สำหรับ team tab (Gantt-style หรือ Kanban)
+- [ ] Realtime updates ผ่าน Supabase Realtime subscriptions
+- [ ] ลดความซ้ำซ้อน role display (ปรับ dedup logic)
+- [ ] Export report (CSV / PDF)
+- [ ] Bulk actions (reassign multiple tasks)
+
+**New libs allowed:**
+- @dnd-kit/core (drag-and-drop for Kanban)
+- recharts (timeline visualization)
+- Realtime subscription (Supabase built-in)
+
+---
+
+## 18. การทำงานต่อ (Next Steps)
+
+### เมื่อต้องแก้ bug หรือเพิ่ม feature
+
+1. **อ่าน docs นี้ก่อนเสมอ** เพื่อเข้าใจ architecture + business logic
+2. **ระบุว่าอยู่ใน Phase ไหน:**
+   - Phase 1 = refactor only → ห้ามเปลี่ยน behavior
+   - Phase 2 = UX improvement → เปลี่ยน UI ได้แต่ห้ามเปลี่ยน business logic
+   - Phase 3 = new features → เพิ่มฟีเจอร์ใหม่ได้ (search, timeline, realtime)
+3. **เปลี่ยนอะไร → ต้องตรวจไฟล์ที่เกี่ยวข้อง:**
+   - เปลี่ยน data fetching → `hooks/useMyTasksData.ts`
+   - เปลี่ยน action logic → `hooks/useTaskActions.ts`
+   - เปลี่ยน grouping logic → `utils.ts` (`groupTasks` / `groupByTeam`)
+   - เปลี่ยน UI → component files (TaskRow, TaskDetail, TaskActions, etc.)
+4. **รัน TypeScript check:** `npx tsc --noEmit`
+5. **รัน build:** `npm run build`
+6. **ทดสอบ user flows:**
+   - Login → เข้าหน้า /my-tasks → เห็นงานของตัวเอง
+   - กด "รับงาน" → acknowledged_at ถูก set
+   - Advance status → status เปลี่ยน + DB sync
+   - Reassign (canManage) → producer_id เปลี่ยน + acknowledged_at reset
+   - Switch tab (Mine / Team) → URL sync ?tab=team
+   - Filter brand/status → แสดงเฉพาะที่ตรง filter
+
+### Git Workflow
+
+```bash
+# Phase 1 branch (refactor) — merge เข้า main เมื่อทดสอบจบ
+git checkout refactor/my-tasks-phase1
+git rebase main  # ถ้ามี conflicts จาก main
+npm run build && npx tsc --noEmit  # verify ก่อน merge
+git checkout main
+git merge refactor/my-tasks-phase1
+git push origin main
+
+# Phase 2 branch (UX) — เริ่มจาก main หลัง Phase 1 merge แล้ว
+git checkout -b feat/my-tasks-ux
+# ... implement UX improvements ...
+git push origin feat/my-tasks-ux
+# create PR → review → merge
+
+# Phase 3 branch (features)
+git checkout -b feat/my-tasks-search-timeline
+# ... implement new features ...
+```
+
+---
+
+## 19. Maintenance Checklist
+
+เมื่อเพิ่ม/เปลี่ยนฟีเจอร์ใน MyTasks ต้องตรวจสอบ:
+
+- [ ] TypeScript compiles clean (`npx tsc --noEmit`)
+- [ ] Production build passes (`npm run build`)
+- [ ] Dev server starts without errors (`npm run dev`)
+- [ ] RLS policies ยังใช้งานได้ (ไม่มี permission error)
+- [ ] Dedup logic ยังทำงาน (content ที่ user ถือหลาย role ไม่นับซ้ำใน summary chips)
+- [ ] URL sync (?tab=team) ยังทำงาน
+- [ ] Acknowledged_at logic ยังถูก (auto-acknowledge ตอน advance ครั้งแรก)
+- [ ] Reassign producer → acknowledged_at reset
+- [ ] UpdateLocalTask() patch ทั้ง tasks และ teamTasks
+- [ ] Actioning guard (Set<string>) ป้องกัน double-submit
+- [ ] LoadAssets lazy load (ไม่ fetch ซ้ำถ้ามี cache)
+- [ ] Assignment_log batching (`.in('content_id', ids)`)
+- [ ] Overdue badge แสดงใน "งานใหม่" group
+
+---
+
+## 20. Known Gotchas
+
+1. **`myRole` ต่าง `me.role`:**
+   - `me.role` = admin/manager/editor/viewer (profile role)
+   - `task.myRole` = producer/approver/assigned_to/poster (role บน content นั้น)
+
+2. **`DONE_STATUS` กับ `ACTIVE_STATUSES`:**
+   - `DONE_STATUS = 'โพสต์แล้ว'` (เสร็จแล้ว — เป็นภาษาไทย)
+   - `ACTIVE_STATUSES` = ทุก status ยกเว้น DONE_STATUS
+   - ห้ามใช้ `status !== DONE_STATUS` ใน filter เพราะอาจมี status ใหม่ในอนาคต — ใช้ `.in(ACTIVE_STATUSES)` แทน
+
+3. **`acknowledged_at` เป็น global field:**
+   - เก็บระดับ content ไม่ใช่ per-role
+   - producer ที่เป็น approver ด้วย: รับงานในฐานะ producer แล้ว ใน approver view ก็จะไม่มี badge "ใหม่"
+   - ถ้าต้องการ per-role ต้องเพิ่ม column ใหม่ใน DB
+
+4. **`updateLocalTask()` patch ทั้ง tasks และ teamTasks:**
+   - global fields แก้ทุกแถวของ content นั้น
+   - role-scoped fields แก้เฉพาะแถวที่ myRole ตรง
+   - ถ้าลืม patch teamTasks → team tab จะไม่อัปเดต
+
+5. **Team tab TaskRow ใช้ `myRole="producer"` hardcode:**
+   - เพราะ team tab เน้น reassign ไม่ใช่ advance status
+   - action buttons จะซ่อนใน team tab (showReassign=true)
+
+---
+
+## Changelog
+
+### 2026-11-XX: Phase 1 Refactor Complete
+- แยก MyTasks.tsx (~1,000 lines) ออกเป็น 14 modules
+- Fix Known Issues #1-5 (assignment_log batching, useCallback, Set actioning, reqRef, overdue badge)
+- 100% behavior parity — ไม่มีการเปลี่ยน business logic
+- Branch: `refactor/my-tasks-phase1` (10 commits)
+- TypeScript + build ผ่าน ✅
