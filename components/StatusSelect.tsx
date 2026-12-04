@@ -11,6 +11,7 @@ export default function StatusSelect({
   onChange,
   disabled = false,
   labelMap,
+  filterFn,
 }: {
   value: string
   options: string[]
@@ -18,12 +19,14 @@ export default function StatusSelect({
   onChange: (v: string) => void
   disabled?: boolean
   labelMap?: Record<string, string>
+  filterFn?: (option: string) => boolean
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
   const cls = styleMap[value] || 'bg-[var(--color-surface)] text-[var(--color-text-faint)]'
   const displayLabel = (v: string) => labelMap?.[v] ?? v
+  const filteredOptions = filterFn ? options.filter(filterFn) : options
 
   // Close on outside click
   useEffect(() => {
@@ -76,7 +79,7 @@ export default function StatusSelect({
             boxShadow: 'var(--shadow-md)',
           }}
         >
-          {options.map(opt => {
+          {filteredOptions.map(opt => {
             const optCls = styleMap[opt] || 'bg-transparent text-[var(--color-text-muted)]'
             const isSelected = opt === value
             return (

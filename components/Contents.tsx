@@ -153,6 +153,14 @@ export default function Contents() {
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
   const [deleting, setDeleting] = useState(false)
 
+  // Confirm action (for status change validation)
+  const [confirmAction, setConfirmAction] = useState<{
+    title: string
+    message: string
+    onConfirm: () => void
+    onCancel: () => void
+  } | null>(null)
+
   const canInsert = useCan('insert', 'contents')
   const canUpdate = useCan('update', 'contents')
   const canDelete = useCan('delete', 'contents')
@@ -479,9 +487,84 @@ export default function Contents() {
 
   // ── Status / assignee — quick inline updates ─────────────────
   async function updateStatus(id: number, status: string) {
-    const { error: updErr } = await supabase.from('contents').update({ status }).eq('id', id)
-    if (updErr) { showToast(updErr.message, 'error'); return }
+    const content = contents.find(c => c.id === id)
+    if (!content) return
+
+    // Soft validation — warn if required fields missing
+    let missingFields: string[] = []
+    if (status === 'รออนุมัติ' && !content.file_link) {
+      missingFields.push('ไฟล์งาน')
+    }
+    if (status === 'กำหนดโพสต์' && !content.scheduled_post_date) {
+      missingFields.push('วันที่กำหนดโพสต์')
+    }
+    if (status === 'โพสต์แล้ว' && !content.post_link) {
+      missingFields.push('ลิงก์โพสต์')
+    }
+
+    if (missingFields.length > 0) {
+      const confirmed = await new Promise<boolean>(resolve => {
+        setConfirmAction({
+          title: 'ข้อมูลยังไม่ครบ',
+          message: `Content "${content.title}" ยังไม่มี: ${missingFields.join(', ')}\n\nต้องการเปลี่ยนสถานะเป็น "${status}" ต่อหรือไม่?`,
+          onConfirm: () => { resolve(true); setConfirmAction(null) },
+          onCancel: () => { resolve(false); setConfirmAction(null) },
+        })
+      })
+      if (!confirmed) return
+    }
+
+    // If changing to "อนุมัติแล้ว", use approveContent logic
+    if (status === 'อนุมัติแล้ว') {
+      if (!isApproverOf(content)) {
+        showToast('คุณไม่มีสิทธิ์อนุมัติ Content นี้', 'error')
+        return
+      }
+      await approveContent(content)
+      return
+    }
+
+    // Store old values for undo
+    const oldStatus = content.status
+    const oldApprovedAt = content.approved_at
+
+    // Optimistic update
     setContents(prev => prev.map(c => c.id === id ? { ...c, status } : c))
+
+    // API call
+    const { error: updErr } = await supabase.from('contents').update({ status }).eq('id', id)
+    
+    if (updErr) {
+      // Rollback on error
+      setContents(prev => prev.map(c => c.id === id ? { ...c, status: oldStatus } : c))
+      showToast(updErr.message, 'error')
+      return
+    }
+
+    // Success toast with undo
+    const undoToastId = showToast(
+      `เปลี่ยนเป็น ${status} แล้ว`,
+      'success',
+      5000,
+      {
+        label: 'เลิกทำ',
+        onClick: async () => {
+          // Undo: revert status (and approved_at if was approved)
+          const updates: any = { status: oldStatus }
+          if (oldStatus === 'อนุมัติแล้ว') {
+            updates.approved_at = oldApprovedAt
+          }
+          
+          const { error } = await supabase.from('contents').update(updates).eq('id', id)
+          if (error) {
+            showToast(error.message, 'error')
+          } else {
+            setContents(prev => prev.map(c => c.id === id ? { ...c, ...updates } : c))
+            showToast('ย้อนกลับสถานะแล้ว')
+          }
+        }
+      }
+    )
   }
 
   async function updateAssignee(id: number, assigned_to_id: string, assigned_to: string) {
@@ -827,8 +910,14 @@ export default function Contents() {
                         ) : <span className="text-sm text-[var(--color-text-faint)]">—</span>}
                       </td>
                       <td className={tdCls}>
-                        <StatusSelect value={c.status ?? 'รอผลิต'} options={STATUSES} styleMap={statusStyle}
-                          disabled={!canUpdate} onChange={v => updateStatus(c.id, v)} />
+                        <StatusSelect 
+                          value={c.status ?? 'รอผลิต'} 
+                          options={STATUSES} 
+                          styleMap={statusStyle}
+                          disabled={!canUpdate} 
+                          onChange={v => updateStatus(c.id, v)}
+                          filterFn={(opt) => opt !== 'อนุมัติแล้ว' || isApproverOf(c)} 
+                        />
                       </td>
                       <td className={`${tdCls} whitespace-nowrap`}>
                         {c.actual_post_date ? (
@@ -928,8 +1017,14 @@ export default function Contents() {
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    <StatusSelect value={c.status ?? ''} options={STATUSES} styleMap={statusStyle}
-                      disabled={!canUpdate} onChange={v => updateStatus(c.id, v)} />
+                    <StatusSelect 
+                      value={c.status ?? ''} 
+                      options={STATUSES} 
+                      styleMap={statusStyle}
+                      disabled={!canUpdate} 
+                      onChange={v => updateStatus(c.id, v)}
+                      filterFn={(opt) => opt !== 'อนุมัติแล้ว' || isApproverOf(c)}
+                    />
                     {c.deadline && (
                       <span className={`text-xs font-medium whitespace-nowrap ${overdue ? 'text-[var(--color-danger)]' : soon ? 'text-[var(--color-warning)]' : 'text-[var(--color-text-faint)]'}`}>
                         {overdue ? `เลย ${daysLate} วัน` : soon ? `⚡ อีก ${daysUntil} วัน` : new Date(c.deadline!).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
@@ -980,6 +1075,18 @@ export default function Contents() {
           return <><strong>{target?.title}</strong> ({target?.product_id} #{target?.seq}) จะถูกลบถาวร</>
         })()}
       />
+
+      {/* ── STATUS CHANGE confirm (soft validation) ────────────── */}
+      {confirmAction && (
+        <ConfirmModal
+          open={true}
+          onClose={confirmAction.onCancel}
+          onConfirm={confirmAction.onConfirm}
+          loading={false}
+          title={confirmAction.title}
+          message={confirmAction.message}
+        />
+      )}
 
       {/* ── ADD modal ──────────────────────────────────────────── */}
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="เพิ่ม Content ใหม่" width="max-w-2xl">

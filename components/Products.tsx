@@ -295,7 +295,7 @@ export default function Products() {
       return
     }
     // Toast with undo
-    showToast(`เปลี่ยนเป็น "${newStatus}" แล้ว`, 'info', {
+    showToast(`เปลี่ยนเป็น "${newStatus}" แล้ว`, 'info', undefined, {
       label: 'เลิกทำ',
       onClick: async () => {
         setProducts(prev => prev.map(p => p.id === id ? { ...p, status: oldStatus } : p))

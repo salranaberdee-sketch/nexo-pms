@@ -24,11 +24,13 @@ let _nextId = 1
 export function showToast(
   message: string,
   type: ToastType = 'success',
+  duration?: number,
   action?: ToastAction,
-) {
-  const duration = action ? 5000 : 3200
-  const toast: ToastMessage = { id: _nextId++, message, type, action, duration }
+): number {
+  const finalDuration = duration ?? (action ? 5000 : 3200)
+  const toast: ToastMessage = { id: _nextId++, message, type, action, duration: finalDuration }
   _listeners.forEach(fn => fn(toast))
+  return toast.id
 }
 
 const TOAST_CONFIG: Record<ToastType, { bg: string; fg: string; border: string; icon: React.ReactNode }> = {
