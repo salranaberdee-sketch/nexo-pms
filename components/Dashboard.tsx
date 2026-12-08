@@ -9,6 +9,8 @@ import { showToast } from './Toast'
 import { productStatusStyle, contentStatusStyle, salesStatusStyle } from '@/lib/status-styles'
 import { todayStr, SOON_DAYS } from '@/lib/utils'
 import { useOfflineCache } from '@/lib/offline-cache'
+import { buildInsights } from '@/lib/insights'
+import { DashboardActionStrip } from './dashboard/DashboardActionStrip'
 
 type PanelType = 'sales' | 'ads' | 'leads' | 'contents' | 'product' | 'roi' | 'orders' | null
 
@@ -104,8 +106,8 @@ export default function Dashboard() {
     const [p, s, c, a, pr, roi, ld, ord] = await Promise.all([
       supabase.from('products').select('id, product_id, name, brand, status, owner_id, extra_owner_ids'),
       supabase.from('sales').select('product_id, sales_target_amount, actual_sales, actual_received, status, period_start, period_end, closed_leads_count, closed_leads_amount, lead_source'),
-      supabase.from('contents').select('id, product_id, seq, title, status, assigned_to_id, assigned_to, producer_id, approver_id, poster_id, deadline'),
-      supabase.from('ads').select('id, campaign_name, product_id, month, budget_total, budget_allocated, budget_spent, budget_remaining, leads, clicks, reach, cpl, roas, managed_by_id, managed_by'),
+      supabase.from('contents').select('id, product_id, seq, title, status, assigned_to_id, assigned_to, producer_id, approver_id, poster_id, extra_approver_ids, deadline, scheduled_post_date'),
+      supabase.from('ads').select('id, campaign_name, product_id, month, budget_total, budget_allocated, budget_spent, budget_remaining, leads, clicks, reach, cpl, roas, managed_by_id, managed_by, end_date'),
       supabase.from('profiles').select('id, name, role').eq('approval_status', 'approved').order('name'),
       supabase.from('v_content_roi').select('content_id, product_id, seq, title, type, production_cost, ad_cost_share, total_cost, total_leads, closed_leads, deal_revenue, roi, roi_pct, conversion_rate').order('deal_revenue', { ascending: false }).limit(20),
       supabase.from('leads').select('id, status, deal_amount, sales_id').eq('status', 'ปิดการขาย'),
@@ -263,6 +265,14 @@ export default function Dashboard() {
       totalTasks:   myContents.length + myAds.length + myProducts.length,
     }
   }, [contents, ads, products, profile.id])
+
+  const insights = useMemo(() => buildInsights({
+    me: { id: profile.id, role: profile.role },
+    today: TODAY,
+    contents, ads, sales, products,
+    unlinkedClosedLeads: closedLeadsInfo.unlinkedCount,
+    pendingPayments: { count: ordersInfo.pendingCount, amount: ordersInfo.pendingRevenue },
+  }), [profile.id, profile.role, TODAY, contents, ads, sales, products, closedLeadsInfo.unlinkedCount, ordersInfo.pendingCount, ordersInfo.pendingRevenue])
 
   const updatedLabel = lastUpdated ? lastUpdated.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''
 
@@ -791,6 +801,9 @@ export default function Dashboard() {
               <button onClick={() => load(false)} className="underline font-medium hover:opacity-80">ลองใหม่</button>
             </div>
           )}
+
+          {/* What needs attention — role-aware, most urgent first */}
+          <DashboardActionStrip insights={insights} />
 
           {/* KPI cards — row 1: revenue & marketing */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">

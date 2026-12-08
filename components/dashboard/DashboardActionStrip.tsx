@@ -1,125 +1,102 @@
 'use client'
 
-import React from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
+import type { Insight, InsightSeverity } from '@/lib/insights'
 
-interface ActionItem {
-  key:    string
-  icon:   React.ReactNode
-  text:   string
-  sub:    string
-  href:   string
-  urgent: boolean
+// "ต้องจัดการ" — prioritised, role-aware insights from lib/insights.ts.
+// Shows the most urgent items first, folds the rest, and says so plainly
+// when there is nothing to do.
+
+const VISIBLE = 4
+
+const SEVERITY: Record<InsightSeverity, { dot: string; text: string; label: string }> = {
+  critical: { dot: 'bg-[var(--color-danger)]',  text: 'text-[var(--color-danger)]',  label: 'ด่วน' },
+  warning:  { dot: 'bg-[var(--color-warning)]', text: 'text-[var(--color-warning)]', label: 'ควรดู' },
+  info:     { dot: 'bg-[var(--color-info)]',    text: 'text-[var(--color-info)]',    label: 'แจ้งให้ทราบ' },
 }
 
-interface DashboardActionStripProps {
-  contents:        any[]
-  myContents:      any[]
-  closedLeadsInfo: { unlinkedCount: number; totalClosed: number }
-  today:           string
-  todayMs:         number
-}
-
-export function DashboardActionStrip({
-  contents, myContents, closedLeadsInfo, today,
-}: DashboardActionStripProps) {
-  // Content เกิน deadline (ทั้งระบบ)
-  const overdueAll = contents.filter(
-    c => c.status !== 'โพสต์แล้ว' && c.deadline && c.deadline < today,
-  )
-  // งานของฉันที่เกินกำหนด
-  const overdueMyTasks = myContents.filter(
-    c => c.status !== 'โพสต์แล้ว' && c.deadline && c.deadline < today,
-  )
-  const unlinkedLeads = closedLeadsInfo.unlinkedCount
-
-  const items: ActionItem[] = []
-
-  if (overdueMyTasks.length > 0) {
-    items.push({
-      key: 'my-overdue',
-      icon: (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-      ),
-      text: `งานของฉัน ${overdueMyTasks.length} ชิ้นเกินกำหนดแล้ว`,
-      sub:  overdueMyTasks.slice(0, 2).map((c: any) => c.title).join(', ') + (overdueMyTasks.length > 2 ? ` +${overdueMyTasks.length - 2}` : ''),
-      href: '/my-tasks',
-      urgent: true,
-    })
-  }
-
-  if (overdueAll.length > overdueMyTasks.length) {
-    const other = overdueAll.length - overdueMyTasks.length
-    items.push({
-      key: 'team-overdue',
-      icon: (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-        </svg>
-      ),
-      text:   `Content ทีมอีก ${other} ชิ้นเกินกำหนด`,
-      sub:    'ตรวจสอบที่หน้า Content',
-      href:   '/contents',
-      urgent: false,
-    })
-  }
-
-  if (unlinkedLeads > 0) {
-    items.push({
-      key: 'unlinked-leads',
-      icon: (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
-        </svg>
-      ),
-      text:   `${unlinkedLeads} Leads ปิดการขายแต่ยังไม่บันทึกยอด`,
-      sub:    'กดปุ่ม "บันทึกยอดขาย" ที่หน้า Leads',
-      href:   '/leads',
-      urgent: false,
-    })
-  }
-
-  if (items.length === 0) return null
-
+function Chevron() {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] overflow-hidden">
-      {/* Header */}
-      <div className="px-4 py-2.5 bg-[var(--color-warning-soft)] border-b border-[var(--color-border-soft)] flex items-center gap-2">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-warning)] shrink-0">
-          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  )
+}
+
+export function DashboardActionStrip({ insights }: { insights: Insight[] }) {
+  const [expanded, setExpanded] = useState(false)
+
+  if (insights.length === 0) {
+    return (
+      <div className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] bg-[var(--color-success-soft)] px-4 py-3">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[var(--color-success)]" aria-hidden>
+          <polyline points="20 6 9 17 4 12" />
         </svg>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-warning)] font-ibm">
-          ต้องจัดการ — {items.length} รายการ
+        <p className="text-[13px] font-medium text-[var(--color-success)]">
+          ไม่มีงานค้างหรือเรื่องที่ต้องจัดการตอนนี้
         </p>
       </div>
+    )
+  }
 
-      {/* Items */}
-      <div className="divide-y divide-[var(--color-border-soft)] bg-[var(--color-surface-raised)]">
-        {items.map(item => (
-          <Link
-            key={item.key}
-            href={item.href}
-            className="flex items-start gap-3 px-4 py-3 hover:bg-[var(--color-canvas)] transition-colors group"
-          >
-            <span className={`mt-0.5 shrink-0 ${item.urgent ? 'text-[var(--color-danger)]' : 'text-[var(--color-warning)]'}`}>
-              {item.icon}
-            </span>
-            <div className="flex-1 min-w-0">
-              <p className={`text-[13px] font-medium leading-tight ${item.urgent ? 'text-[var(--color-danger)]' : 'text-[var(--color-text)]'}`}>
-                {item.text}
-              </p>
-              <p className="text-[12px] text-[var(--color-text-faint)] mt-0.5 truncate">{item.sub}</p>
-            </div>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-[var(--color-text-faint)] shrink-0 mt-1 group-hover:text-[var(--color-text-muted)] transition-colors">
-              <polyline points="9 18 15 12 9 6"/>
-            </svg>
-          </Link>
-        ))}
+  const critical = insights.filter(i => i.severity === 'critical').length
+  const shown = expanded ? insights : insights.slice(0, VISIBLE)
+  const hidden = insights.length - shown.length
+
+  return (
+    <section
+      aria-label="สิ่งที่ต้องจัดการ"
+      className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border-soft)] bg-[var(--color-surface-raised)] shadow-[var(--shadow-sm)]"
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border-soft)] px-4 py-2.5">
+        <p className="font-ibm text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+          ต้องจัดการ · {insights.length} เรื่อง
+        </p>
+        {critical > 0 && (
+          <span className="badge bg-[var(--color-danger-soft)] text-[var(--color-danger)]">
+            ด่วน {critical}
+          </span>
+        )}
       </div>
-    </div>
+
+      <ul className="divide-y divide-[var(--color-border-soft)]">
+        {shown.map(item => {
+          const s = SEVERITY[item.severity]
+          return (
+            <li key={item.key}>
+              <Link
+                href={item.href}
+                className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[var(--color-canvas)]"
+              >
+                <span className={`mt-1.5 size-2 shrink-0 rounded-full ${s.dot}`} aria-label={s.label} />
+                <div className="min-w-0 flex-1">
+                  <p className={`text-[13px] font-medium leading-snug ${item.severity === 'critical' ? s.text : 'text-[var(--color-text)]'}`}>
+                    {item.title}
+                  </p>
+                  {item.detail && (
+                    <p className="mt-0.5 truncate text-[12px] text-[var(--color-text-faint)]">{item.detail}</p>
+                  )}
+                </div>
+                <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[var(--color-accent-text)] opacity-80 transition-opacity group-hover:opacity-100">
+                  {item.action}
+                  <Chevron />
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+
+      {(hidden > 0 || expanded) && insights.length > VISIBLE && (
+        <button
+          type="button"
+          onClick={() => setExpanded(v => !v)}
+          className="w-full border-t border-[var(--color-border-soft)] px-4 py-2 text-[12px] font-medium text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-canvas)] hover:text-[var(--color-text)]"
+        >
+          {expanded ? 'ย่อ' : `ดูอีก ${hidden} เรื่อง`}
+        </button>
+      )}
+    </section>
   )
 }

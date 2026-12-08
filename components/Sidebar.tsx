@@ -1,5 +1,7 @@
 'use client'
 
+import { openCommandPalette } from '@/components/CommandPalette'
+import { Search } from 'lucide-react'
 import React, { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -156,6 +158,15 @@ export default function Sidebar({
           </Link>
           {!collapsed && (
             <div className="flex items-center gap-1">
+              {/* Search / command palette */}
+              <button
+                type="button"
+                onClick={openCommandPalette}
+                title="ค้นหา (⌘K)"
+                className="shrink-0 size-7 rounded-[var(--radius-sm)] flex items-center justify-center text-[var(--color-text-faint)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] active:scale-[0.88] transition-[transform,background-color,color] duration-150"
+              >
+                <Search size={15} />
+              </button>
               {/* Bell icon */}
               <button
                 onClick={() => setInboxOpen(true)}

@@ -9,6 +9,8 @@ import Sidebar from '@/components/Sidebar'
 import { ProfileProvider, useIsAdmin, type Profile } from '@/lib/profile-context'
 import { AppSettingsProvider } from '@/lib/app-settings'
 import { ToastContainer } from '@/components/Toast'
+import CommandPalette, { openCommandPalette } from '@/components/CommandPalette'
+import { Search } from 'lucide-react'
 import { openCache } from '@/lib/offline-cache'
 import {
   IconDashboard, IconBox, IconFileText, IconBarChart,
@@ -250,6 +252,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <p className="text-[13px] font-semibold text-[var(--color-text)] truncate leading-none font-ibm">{pageLabel}</p>
             </div>
           </div>
+          {/* Search / command palette */}
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="ค้นหา"
+            className="shrink-0 size-8 rounded-full flex items-center justify-center text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] active:scale-[0.92] transition-[transform,background-color] duration-150"
+          >
+            <Search size={17} />
+          </button>
           {/* Profile avatar — tap to go to /profile */}
           <Link href="/profile" className="shrink-0">
             <div className="size-7 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center font-semibold text-[11px] font-ibm border border-[var(--color-border-soft)]">
@@ -269,6 +280,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         <BottomNav profile={profile} myTaskCount={myTaskCount} pendingCount={pendingCount} />
         <ToastContainer />
+        <CommandPalette />
       </AppSettingsProvider>
     </ProfileProvider>
   )
