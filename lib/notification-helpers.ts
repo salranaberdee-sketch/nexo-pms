@@ -328,3 +328,113 @@ export async function notifyAppUpdated(params: {
     },
   })
 }
+
+/**
+ * Content Deadline Notifications (for cron)
+ */
+
+export async function notifyContentDeadlineSoon(params: {
+  contentId: number
+  title: string
+  deadline: string
+  recipientId: string
+}) {
+  await safeNotify({
+    eventKey: 'content.deadline_soon',
+    recipientIds: [params.recipientId],
+    variables: {
+      title: params.title,
+      deadline: new Date(params.deadline).toLocaleString('th-TH'),
+      hours_remaining: String(Math.round((new Date(params.deadline).getTime() - Date.now()) / (60 * 60 * 1000))),
+    },
+    entityType: 'content',
+    entityId: params.contentId,
+  })
+}
+
+export async function notifyContentDeadlineMissed(params: {
+  contentId: number
+  title: string
+  deadline: string
+  recipientId: string
+}) {
+  await safeNotify({
+    eventKey: 'content.deadline_missed',
+    recipientIds: [params.recipientId],
+    variables: {
+      title: params.title,
+      deadline: new Date(params.deadline).toLocaleString('th-TH'),
+      hours_overdue: String(Math.round((Date.now() - new Date(params.deadline).getTime()) / (60 * 60 * 1000))),
+    },
+    entityType: 'content',
+    entityId: params.contentId,
+  })
+}
+
+/**
+ * Ad Campaign Notifications (for cron)
+ */
+
+export async function notifyAdCampaignEnding(params: {
+  adId: number
+  campaignName: string
+  endDate: string
+  recipientId: string
+}) {
+  await safeNotify({
+    eventKey: 'ad.campaign_ending',
+    recipientIds: [params.recipientId],
+    variables: {
+      campaign_name: params.campaignName,
+      end_date: new Date(params.endDate).toLocaleString('th-TH'),
+      days_remaining: String(Math.round((new Date(params.endDate).getTime() - Date.now()) / (24 * 60 * 60 * 1000))),
+    },
+    entityType: 'ad',
+    entityId: params.adId,
+  })
+}
+
+export async function notifyAdBudgetLow(params: {
+  adId: number
+  campaignName: string
+  budgetRemaining: number
+  recipientId: string
+}) {
+  await safeNotify({
+    eventKey: 'ad.budget_low',
+    recipientIds: [params.recipientId],
+    variables: {
+      campaign_name: params.campaignName,
+      budget_remaining: params.budgetRemaining.toLocaleString('th-TH'),
+      percentage: String(Math.round(params.budgetRemaining * 100)),
+    },
+    entityType: 'ad',
+    entityId: params.adId,
+  })
+}
+
+/**
+ * Sales Target Notifications (for cron)
+ */
+
+export async function notifySalesTargetMissed(params: {
+  salesId: number
+  productId: string
+  target: number
+  actual: number
+  recipientId: string
+}) {
+  await safeNotify({
+    eventKey: 'sales.target_behind',
+    recipientIds: [params.recipientId],
+    variables: {
+      product_id: params.productId,
+      target_amount: params.target.toLocaleString('th-TH'),
+      actual_amount: params.actual.toLocaleString('th-TH'),
+      gap: (params.target - params.actual).toLocaleString('th-TH'),
+      percentage: String(Math.round((params.actual / params.target) * 100)),
+    },
+    entityType: 'sales',
+    entityId: params.salesId,
+  })
+}
