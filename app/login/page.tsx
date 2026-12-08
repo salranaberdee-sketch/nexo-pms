@@ -164,7 +164,7 @@ export default function LoginPage() {
     if (!email) { setError('กรุณากรอกอีเมล'); return }
     setLoading(true); setError(''); setSuccessMsg('')
     const { error: forgotError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/login`,
+      redirectTo: `${window.location.origin}/reset-password`,
     })
     setLoading(false)
     if (forgotError) setError(forgotError.message)

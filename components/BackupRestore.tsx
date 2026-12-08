@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useMemo } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useProfile } from '@/lib/profile-context'
 import { showToast } from './Toast'
@@ -33,39 +33,34 @@ interface TableProgress {
 }
 
 // ─── Tables config — ลำดับ dependency (parent ก่อน child) ──────────────────
+// Keep in sync with v_tables in public.admin_restore_backup()
+// (supabase/migrations/20261208120000_admin_restore_backup_rpc.sql)
 
 const BACKUP_TABLES = [
-  { name: 'categories',    label: 'Categories',    pk: 'id' },
-  { name: 'content_types', label: 'Content Types', pk: 'id' },
-  { name: 'products',      label: 'Products',      pk: 'id' },
-  { name: 'product_briefs',label: 'Product Briefs', pk: 'id' },
-  { name: 'customers',     label: 'Customers',     pk: 'id' },
-  { name: 'contents',      label: 'Contents',      pk: 'id' },
-  { name: 'ads',           label: 'Ads',           pk: 'id' },
-  { name: 'sales',         label: 'Sales',         pk: 'id' },
-  { name: 'leads',         label: 'Leads',         pk: 'id' },
-  { name: 'orders',        label: 'Orders',        pk: 'id' },
+  { name: 'categories',             label: 'Categories',        pk: 'id' },
+  { name: 'content_types',          label: 'Content Types',     pk: 'id' },
+  { name: 'app_settings',           label: 'App Settings',      pk: 'key' },
+  { name: 'customers',              label: 'Customers',         pk: 'id' },
+  { name: 'products',               label: 'Products',          pk: 'id' },
+  { name: 'product_briefs',         label: 'Product Briefs',    pk: 'id' },
+  { name: 'product_features',       label: 'Product Features',  pk: 'id' },
+  { name: 'contents',               label: 'Contents',          pk: 'id' },
+  { name: 'content_assets',         label: 'Content Assets',    pk: 'id' },
+  { name: 'content_assignment_log', label: 'Assignment Log',    pk: 'id' },
+  { name: 'ads',                    label: 'Ads',               pk: 'id' },
+  { name: 'ad_contents',            label: 'Ad ↔ Content',      pk: 'id' },
+  { name: 'sales',                  label: 'Sales',             pk: 'id' },
+  { name: 'leads',                  label: 'Leads',             pk: 'id' },
+  { name: 'orders',                 label: 'Orders',            pk: 'id' },
 ]
 
-// Generated columns — ห้าม insert/update โดยตรง (DB คำนวณเอง)
-const GENERATED_COLUMNS: Record<string, string[]> = {
-  ads: ['budget_total', 'budget_remaining', 'cpl', 'roas'],
-}
+// Secrets never leave the database in a backup file (and a restore never overwrites them)
+const SECRET_SETTING_KEYS = ['resend_api_key']
 
-const BACKUP_VERSION = '1.0'
-const CHUNK_SIZE = 100  // upsert ทีละ 100 rows เพื่อไม่ให้ request ใหญ่เกิน
+const BACKUP_VERSION = '2.0'
+const PAGE_SIZE = 1000  // PostgREST returns at most 1000 rows per request — page through
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function stripGeneratedColumns(table: string, rows: any[]): any[] {
-  const cols = GENERATED_COLUMNS[table]
-  if (!cols || cols.length === 0) return rows
-  return rows.map(row => {
-    const clean = { ...row }
-    cols.forEach(c => delete clean[c])
-    return clean
-  })
-}
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleString('th-TH', {
@@ -208,32 +203,52 @@ function ExportSection() {
     setProgress(init)
 
     try {
-      for (const { name } of BACKUP_TABLES) {
+      const failed: string[] = []
+
+      for (const { name, pk } of BACKUP_TABLES) {
         setProgress(prev => ({ ...prev, [name]: { ...prev[name], status: 'running' } }))
 
-        const { data: rows, error } = await supabase
-          .from(name)
-          .select('*')
-          .order('id', { ascending: true })
+        // Page through the table — a single select is capped at 1000 rows by PostgREST
+        let fetched: Record<string, unknown>[] = []
+        let fetchError: string | undefined
+        for (let from = 0; ; from += PAGE_SIZE) {
+          let query = supabase
+            .from(name)
+            .select('*')
+            .order(pk, { ascending: true })
+            .range(from, from + PAGE_SIZE - 1)
+          if (name === 'app_settings') {
+            query = query.not('key', 'in', `(${SECRET_SETTING_KEYS.join(',')})`)
+          }
+          const { data: page, error } = await query
+          if (error) { fetchError = error.message; break }
+          fetched = fetched.concat(page ?? [])
+          setProgress(prev => ({ ...prev, [name]: { status: 'running', processed: fetched.length, total: fetched.length } }))
+          if (!page || page.length < PAGE_SIZE) break
+        }
 
-        if (error) {
+        if (fetchError) {
           setProgress(prev => ({
             ...prev,
-            [name]: { status: 'error', processed: 0, total: 0, error: error.message },
+            [name]: { status: 'error', processed: 0, total: 0, error: fetchError },
           }))
-          // ไม่หยุด — export table อื่นต่อ
-          data[name] = []
-          rowCounts[name] = 0
+          failed.push(name)
           continue
         }
 
-        const fetched = rows ?? []
         data[name] = fetched
         rowCounts[name] = fetched.length
         setProgress(prev => ({
           ...prev,
           [name]: { status: 'done', processed: fetched.length, total: fetched.length },
         }))
+      }
+
+      // An incomplete backup must never be saved: restoring it in replace mode
+      // would be refused, and in upsert mode it would silently miss data.
+      if (failed.length > 0) {
+        showToast(`Export ไม่สำเร็จ — อ่านตารางไม่ได้: ${failed.join(', ')} (ไม่ได้สร้างไฟล์)`, 'error')
+        return
       }
 
       // Build backup file
@@ -372,6 +387,13 @@ function ImportSection() {
   const [confirmed, setConfirmed]   = useState(false)
   const [done, setDone]       = useState(false)
 
+  // Replace mode clears every table, so it is only allowed with a complete backup
+  // (older v1.0 files lack content_assets, ad_contents, assignment log, …).
+  const missingTables = useMemo(
+    () => backup ? BACKUP_TABLES.filter(t => !Array.isArray(backup.data[t.name])).map(t => t.label) : [],
+    [backup],
+  )
+
   function resetFile() {
     setFile(null)
     setBackup(null)
@@ -410,91 +432,63 @@ function ImportSection() {
 
   const handleImport = useCallback(async () => {
     if (!backup) return
+    if (mode === 'replace' && missingTables.length > 0) return
     setImporting(true)
     setDone(false)
 
+    // Only send the tables the restore function knows; it validates again server-side.
+    const payload: Record<string, unknown[]> = {}
     const init: Record<string, TableProgress> = {}
     BACKUP_TABLES.forEach(t => {
-      const rows = backup.data[t.name] ?? []
-      if (rows.length === 0) {
-        init[t.name] = { status: 'skipped', processed: 0, total: 0 }
-      } else {
-        init[t.name] = { status: 'pending', processed: 0, total: rows.length }
-      }
+      const rows = backup.data[t.name]
+      if (Array.isArray(rows)) payload[t.name] = rows
+      const total = rows?.length ?? 0
+      init[t.name] = total === 0 && mode !== 'replace'
+        ? { status: 'skipped', processed: 0, total: 0 }
+        : { status: 'running', processed: 0, total }
     })
     setProgress(init)
 
-    let totalDone = 0
-    let totalError = 0
-
     try {
-      for (const { name, pk } of BACKUP_TABLES) {
-        const rows = backup.data[name] ?? []
-        if (rows.length === 0) continue
+      // One RPC = one database transaction: either every table is restored or nothing changes.
+      const { data: result, error } = await supabase.rpc('admin_restore_backup', {
+        p_data: payload,
+        p_mode: mode,
+      })
 
-        setProgress(prev => ({ ...prev, [name]: { ...prev[name], status: 'running' } }))
-
-        // Clear table first in replace mode
-        if (mode === 'replace') {
-          // Use gt(pk, 0) since all pks are integer — neq(pk, '') would fail type check
-          const { error: delErr } = await supabase.from(name).delete().gt(pk, 0)
-          if (delErr) {
-            setProgress(prev => ({
-              ...prev, [name]: { status: 'error', processed: 0, total: rows.length, error: delErr.message },
-            }))
-            totalError++
-            continue
+      if (error) {
+        setProgress(prev => {
+          const next = { ...prev }
+          for (const k of Object.keys(next)) {
+            if (next[k].status === 'running') next[k] = { ...next[k], status: 'error', processed: 0, error: error.message }
           }
-        }
-
-        // Strip generated columns before upsert
-        const cleaned = stripGeneratedColumns(name, rows)
-
-        // Upsert in chunks
-        let processed = 0
-        let chunkError: string | undefined
-
-        for (let i = 0; i < cleaned.length; i += CHUNK_SIZE) {
-          const chunk = cleaned.slice(i, i + CHUNK_SIZE)
-          const { error } = await supabase
-            .from(name)
-            .upsert(chunk, { onConflict: pk, ignoreDuplicates: false })
-
-          if (error) {
-            chunkError = error.message
-            break
-          }
-          processed += chunk.length
-          setProgress(prev => ({
-            ...prev, [name]: { ...prev[name], processed, total: rows.length },
-          }))
-        }
-
-        if (chunkError) {
-          setProgress(prev => ({
-            ...prev, [name]: { status: 'error', processed, total: rows.length, error: chunkError },
-          }))
-          totalError++
-        } else {
-          setProgress(prev => ({
-            ...prev, [name]: { status: 'done', processed: rows.length, total: rows.length },
-          }))
-          totalDone++
-        }
+          return next
+        })
+        showToast(`Import ไม่สำเร็จ — ไม่มีข้อมูลใดถูกเปลี่ยน: ${error.message}`, 'error')
+        return
       }
 
+      const restored = (result as { rows?: Record<string, number> } | null)?.rows ?? {}
+      setProgress(prev => {
+        const next = { ...prev }
+        for (const k of Object.keys(next)) {
+          if (next[k].status === 'running') {
+            const n = restored[k] ?? 0
+            next[k] = { status: 'done', processed: n, total: next[k].total }
+          }
+        }
+        return next
+      })
       setDone(true)
-      if (totalError === 0) {
-        showToast(`Import สำเร็จ — ${totalDone} tables`)
-      } else {
-        showToast(`Import เสร็จ — ${totalDone} สำเร็จ, ${totalError} ผิดพลาด`, 'error')
-      }
+      const tableCount = Object.keys(restored).length
+      showToast(`Import สำเร็จ — ${tableCount} tables`)
     } catch (err: any) {
       showToast(err?.message ?? 'Import ล้มเหลว', 'error')
     } finally {
       setImporting(false)
+      setDone(true)
     }
-  }, [backup, mode, supabase])
+  }, [backup, mode, supabase, missingTables])
 
   const totalBackupRows = backup
     ? Object.values(backup.meta.row_counts).reduce((s, n) => s + n, 0)
@@ -645,8 +639,15 @@ function ImportSection() {
             </p>
             <p className="text-xs text-[var(--color-danger)] leading-relaxed">
               ข้อมูลใน {BACKUP_TABLES.length} tables จะถูกลบก่อน แล้วแทนที่ด้วยข้อมูลจากไฟล์ backup
-              การกระทำนี้ไม่สามารถ Undo ได้
+              ทั้งหมดทำใน transaction เดียว — ถ้ามีข้อผิดพลาด ข้อมูลเดิมจะไม่ถูกแตะเลย
+              แต่เมื่อสำเร็จแล้วไม่สามารถ Undo ได้ (ควร Export สำรองข้อมูลปัจจุบันก่อน)
             </p>
+            {missingTables.length > 0 && (
+              <p className="text-xs font-semibold text-[var(--color-danger)] leading-relaxed">
+                ใช้โหมดนี้กับไฟล์นี้ไม่ได้ — ไฟล์ backup ไม่มีตาราง: {missingTables.join(', ')}
+                (ไฟล์รุ่นเก่า) กรุณาใช้โหมด Upsert หรือ Export ไฟล์ใหม่
+              </p>
+            )}
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -664,11 +665,11 @@ function ImportSection() {
           <div className="flex items-center gap-2 pt-1">
             <button
               onClick={handleImport}
-              disabled={importing || (mode === 'replace' && !confirmed)}
+              disabled={importing || (mode === 'replace' && (!confirmed || missingTables.length > 0))}
               className={`${mode === 'replace'
                 ? 'flex items-center gap-2 bg-[var(--color-danger)] text-white px-4 py-2.5 rounded-[var(--radius-md)] text-sm font-medium hover:bg-[var(--color-danger)] active:bg-[var(--color-danger-hover,var(--color-danger))] transition-colors shadow-sm'
                 : btnPrimary
-              } ${(importing || (mode === 'replace' && !confirmed)) ? 'opacity-50 cursor-not-allowed' : ''}`}
+              } ${(importing || (mode === 'replace' && (!confirmed || missingTables.length > 0))) ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {importing ? <Spinner /> : <IconUpload />}
               {importing
