@@ -3,10 +3,12 @@
  * Core Notification Rule Engine - Phase 2
  * 
  * Resolves notification preferences and inserts notifications
- * Server-side only - never trust client-side resolution
+ * Server-side only - never trust client-side resolution.
+ * Uses the service-role client (bypasses RLS); never import from client components.
  */
 
-import { createClient } from '@/lib/supabase'
+import { createAdminClient } from '@/lib/supabase-server'
+import { sendPushToUser } from '@/lib/push-server'
 import type { Tables } from '@/src/types/database'
 
 type EventKey = string
@@ -30,6 +32,37 @@ export interface ResolvedPreference {
   reason: string  // For debugging: why was this preference chosen
 }
 
+const ENTITY_TABLE: Record<NonNullable<NotificationContext['entityType']>, string> = {
+  content: 'contents',
+  product: 'products',
+  ad: 'ads',
+  sales: 'sales',
+  profile: 'profiles',
+}
+
+// In-app pages for each entity type (there are no per-item detail routes).
+const ENTITY_PAGE: Record<NonNullable<NotificationContext['entityType']>, string> = {
+  content: '/my-tasks',
+  product: '/products',
+  ad: '/ads',
+  sales: '/sales',
+  profile: '/team',
+}
+
+// Events raised by the hourly cron: suppress repeats for the same user + entity
+// within this many hours, so a recipient gets at most one reminder per day.
+const DEDUPE_HOURS: Record<string, number> = {
+  'content.deadline_soon': 24,
+  'content.deadline_missed': 24,
+  'ad.campaign_ending': 24,
+  'ad.budget_low': 24,
+  'sales.target_behind': 24,
+}
+
+function actionUrlFor(context: NotificationContext): string {
+  return context.entityType ? ENTITY_PAGE[context.entityType] : '/dashboard'
+}
+
 /**
  * Resolve notification preference for a specific user and event
  * Priority order: Rule (locked) > Rule (unlocked) + User Pref > Role Default > Event Default
@@ -39,7 +72,7 @@ export async function resolveNotificationPreference(
   recipientId: UserId,
   context?: Partial<NotificationContext>
 ): Promise<ResolvedPreference> {
-  const supabase = createClient()
+  const supabase = createAdminClient()
 
   // 1. Load event catalog entry
   const { data: eventType, error: eventError } = await supabase
@@ -197,7 +230,7 @@ export async function resolveAudience(
   audienceConfig: Record<string, any>,
   context: NotificationContext
 ): Promise<UserId[]> {
-  const supabase = createClient()
+  const supabase = createAdminClient()
   const recipientIds: Set<UserId> = new Set()
 
   switch (audienceType) {
@@ -234,7 +267,7 @@ export async function resolveAudience(
       if (context.entityType && context.entityId) {
         // Load entity
         const { data: entity } = await supabase
-          .from(`${context.entityType}s` as any)
+          .from(ENTITY_TABLE[context.entityType])
           .select('*')
           .eq('id', context.entityId)
           .single()
@@ -302,7 +335,7 @@ export async function resolveAudience(
  * Also sends push notifications if channel includes 'push'
  */
 export async function insertNotification(context: NotificationContext): Promise<void> {
-  const supabase = createClient()
+  const supabase = createAdminClient()
 
   // Resolve audience (who should receive this notification?)
   let recipientIds: UserId[] = context.recipientIds || []
@@ -346,6 +379,21 @@ export async function insertNotification(context: NotificationContext): Promise<
 
         const message = renderTemplate(pref.template, context.variables)
         const title = context.variables.title || 'แจ้งเตือนจากระบบ'
+        const actionUrl = actionUrlFor(context)
+
+        const dedupeHours = DEDUPE_HOURS[context.eventKey]
+        if (dedupeHours && context.entityType && context.entityId) {
+          const since = new Date(Date.now() - dedupeHours * 60 * 60 * 1000).toISOString()
+          const { count } = await supabase
+            .from('notifications')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', recipientId)
+            .eq('event_key', context.eventKey)
+            .eq('entity_type', context.entityType)
+            .eq('entity_id', context.entityId)
+            .gte('created_at', since)
+          if ((count ?? 0) > 0) return
+        }
 
         // Insert into inbox
         const { error: insertError } = await supabase.from('notifications').insert({
@@ -355,9 +403,9 @@ export async function insertNotification(context: NotificationContext): Promise<
           title,
           priority: pref.priority,
           channels_sent: pref.channels,
-          action_url: context.entityType && context.entityId 
-            ? `/${context.entityType}s/${context.entityId}`
-            : null,
+          action_url: actionUrl,
+          entity_type: context.entityType ?? null,
+          entity_id: context.entityId ?? null,
         })
 
         if (insertError) {
@@ -365,21 +413,10 @@ export async function insertNotification(context: NotificationContext): Promise<
           return
         }
 
-        // Send push if channel includes 'push'
+        // Send push if channel includes 'push' (direct call — no HTTP hop)
         if (pref.channels.includes('push')) {
           try {
-            await fetch('/api/push/send', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                userId: recipientId,
-                title,
-                body: message,
-                url: context.entityType && context.entityId 
-                  ? `/${context.entityType}s/${context.entityId}`
-                  : '/dashboard',
-              }),
-            })
+            await sendPushToUser(recipientId, { title, body: message, url: actionUrl })
           } catch (err) {
             // Don't throw — push failure shouldn't block notification creation
             console.error('[notification] Push send failed:', err)
