@@ -299,11 +299,12 @@ export async function resolveAudience(
 /**
  * Insert notification for recipients
  * This is the main entry point called from application code
+ * Also sends push notifications if channel includes 'push'
  */
-export async function insertNotification(context: NotificationContext): Promise<number> {
+export async function insertNotification(context: NotificationContext): Promise<void> {
   const supabase = createClient()
 
-  // 1. Resolve recipients
+  // Resolve audience (who should receive this notification?)
   let recipientIds: UserId[] = context.recipientIds || []
   
   if (recipientIds.length === 0) {
@@ -329,54 +330,65 @@ export async function insertNotification(context: NotificationContext): Promise<
   }
 
   if (recipientIds.length === 0) {
-    console.warn(`[notification-engine] No recipients for event ${context.eventKey}`)
-    return 0
+    console.warn(`[notification] No recipients for event ${context.eventKey}`)
+    return
   }
 
-  // 2. For each recipient, resolve preference and insert
-  let inserted = 0
-  for (const recipientId of recipientIds) {
-    const pref = await resolveNotificationPreference(context.eventKey, recipientId, context)
+  // For each recipient, resolve preference and insert
+  await Promise.all(
+    recipientIds.map(async (recipientId) => {
+      try {
+        const pref = await resolveNotificationPreference(context.eventKey, recipientId, context)
 
-    if (!pref.enabled) {
-      continue // User opted out or admin disabled
-    }
+        if (!pref.enabled) {
+          return
+        }
 
-    // Render message
-    const message = renderTemplate(pref.template, context.variables)
-    const title = context.variables.title || message.substring(0, 50)
+        const message = renderTemplate(pref.template, context.variables)
+        const title = context.variables.title || 'แจ้งเตือนจากระบบ'
 
-    // Insert notification
-    const { error } = await supabase
-      .from('notifications')
-      .insert({
-        user_id: recipientId,
-        event_key: context.eventKey,
-        title,
-        message,
-        priority: pref.priority,
-        visibility: pref.visibility,
-        channels_sent: pref.channels,
-        entity_type: context.entityType,
-        entity_id: context.entityId,
-        audience_rule_snapshot: {
-          reason: pref.reason,
-          actor_id: context.actorId,
-          resolved_at: new Date().toISOString(),
-        },
-        action_label: null,  // TODO: derive from event type
-        action_url: null,     // TODO: derive from entity
-      })
+        // Insert into inbox
+        const { error: insertError } = await supabase.from('notifications').insert({
+          user_id: recipientId,
+          event_key: context.eventKey,
+          message,
+          title,
+          priority: pref.priority,
+          channels_sent: pref.channels,
+          action_url: context.entityType && context.entityId 
+            ? `/${context.entityType}s/${context.entityId}`
+            : null,
+        })
 
-    if (error) {
-      console.error(`[notification-engine] Failed to insert for ${recipientId}:`, error)
-    } else {
-      inserted++
-    }
+        if (insertError) {
+          console.error('[notification] Insert failed:', insertError)
+          return
+        }
 
-    // TODO: Send push notification if 'push' in channels
-  }
-
-  console.log(`[notification-engine] Inserted ${inserted}/${recipientIds.length} notifications for ${context.eventKey}`)
-  return inserted
+        // Send push if channel includes 'push'
+        if (pref.channels.includes('push')) {
+          try {
+            await fetch('/api/push/send', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                userId: recipientId,
+                title,
+                body: message,
+                url: context.entityType && context.entityId 
+                  ? `/${context.entityType}s/${context.entityId}`
+                  : '/dashboard',
+              }),
+            })
+          } catch (err) {
+            // Don't throw — push failure shouldn't block notification creation
+            console.error('[notification] Push send failed:', err)
+          }
+        }
+      } catch (err) {
+        console.error(`[notification] Failed for recipient ${recipientId}:`, err)
+        // Continue with other recipients
+      }
+    })
+  )
 }

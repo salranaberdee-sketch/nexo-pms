@@ -10,6 +10,7 @@ import { THEMES, applyTheme, DEFAULT_THEME_KEY } from '@/lib/theme'
 import { useSettings } from '@/lib/app-settings'
 import PageHeader from './PageHeader'
 import { UserNotificationPreferences } from './UserNotificationPreferences'
+import { PushNotificationSetup } from './PushNotificationSetup'
 
 // ─────────────────────────────────────────────────────────────
 //  CSS Variable Tokens (Design System v2.0)
@@ -776,7 +777,10 @@ export default function Settings() {
 
           {/* ── ติดตั้งแอป ───────────────────────────────────── */}
           {/* ── Notification Preferences ─────────────────────────────────────── */}
-          <UserNotificationPreferences />
+          <div className="space-y-4">
+            <UserNotificationPreferences />
+            <PushNotificationSetup />
+          </div>
 
           {/* ── Install Section ─────────────────────────────────────── */}
           <InstallSection />
