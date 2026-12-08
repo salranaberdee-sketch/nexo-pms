@@ -49,14 +49,14 @@ const ENTITY_PAGE: Record<NonNullable<NotificationContext['entityType']>, string
   profile: '/team',
 }
 
-// Events raised by the hourly cron: suppress repeats for the same user + entity
-// within this many hours, so a recipient gets at most one reminder per day.
+// Events raised by the daily cron: suppress repeats for the same user + entity
+// within this many hours (20h, not 24h, so cron timing jitter never skips a day).
 const DEDUPE_HOURS: Record<string, number> = {
-  'content.deadline_soon': 24,
-  'content.deadline_missed': 24,
-  'ad.campaign_ending': 24,
-  'ad.budget_low': 24,
-  'sales.target_behind': 24,
+  'content.deadline_soon': 20,
+  'content.deadline_missed': 20,
+  'ad.campaign_ending': 20,
+  'ad.budget_low': 20,
+  'sales.target_behind': 20,
 }
 
 function actionUrlFor(context: NotificationContext): string {
