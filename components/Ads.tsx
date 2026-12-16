@@ -251,7 +251,7 @@ export default function Ads() {
         showToast(`บันทึกแล้ว แต่อ่าน link Content เดิมไม่ได้: ${exErr.message}`, 'error')
       } else {
         const wanted = editVal.content_id ? Number(editVal.content_id) : null
-        const current = (existing || []).map(l => Number(l.content_id))
+        const current = (existing || []).map((l: { content_id: number | string }) => Number(l.content_id))
         const unchanged = wanted === null
           ? current.length === 0
           : current.length > 0 && current.includes(wanted)
