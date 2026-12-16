@@ -482,7 +482,7 @@ export default function Team() {
         title="ยืนยันลบสมาชิก"
         message={(() => {
           const target = profiles.find(p => p.id === confirmDelete)
-          return <>ลบ <strong>{target?.name}</strong> ({target?.email}) ออกจากระบบถาวร บัญชีและข้อมูลทั้งหมดจะหายไปไม่สามารถกู้คืนได้</>
+          return <>ลบ <strong>{target?.name}</strong> ({target?.email}) ออกจากระบบถาวร ไม่สามารถกู้คืนได้ — ลบได้เฉพาะบัญชีที่ยังไม่มีประวัติงาน หากเคยรับงาน/สร้างสินค้าแล้ว ระบบจะไม่ลบ ให้เปลี่ยนสถานะเป็น “ไม่อนุมัติ” แทนเพื่อปิดการใช้งาน</>
         })()}
       />
 

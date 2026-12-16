@@ -88,6 +88,10 @@ export default function Ads() {
 
   // Edit modal
   const [editingRow, setEditingRow] = useState<any | null>(null)
+  // Content links of the ad being edited (ad_contents rows). origLinks = what the DB had when the dialog opened.
+  const [editLinks, setEditLinks] = useState<{ content_id: number; pct: number }[]>([])
+  const [origLinks, setOrigLinks] = useState<{ content_id: number; pct: number }[]>([])
+  const [linksReady, setLinksReady] = useState(false)
   const [savingEdit, setSavingEdit] = useState(false)
   const [editError, setEditError]   = useState('')
   const [editVal, setEditVal] = useState({
@@ -206,6 +210,12 @@ export default function Ads() {
       result_notes:     a.result_notes || '',
     })
     setEditError('')
+    setEditLinks([]); setOrigLinks([]); setLinksReady(false)
+    supabase.from('ad_contents').select('content_id, attribution_pct').eq('ad_id', a.id).then(({ data, error }: { data: { content_id: number | string; attribution_pct: number | string | null }[] | null; error: unknown }) => {
+      if (error) return   // linksReady stays false → links are left untouched on save
+      const rows = (data || []).map(r => ({ content_id: Number(r.content_id), pct: Number(r.attribution_pct ?? 100) }))
+      setEditLinks(rows); setOrigLinks(rows); setLinksReady(true)
+    })
   }
 
   // Generated columns (budget_remaining, cpl, roas) recompute in DB → full reload
@@ -214,7 +224,8 @@ export default function Ads() {
     setSavingEdit(true); setEditError('')
 
     // Find the linked content from contents list (for content_ref display name)
-    const linkedContent = editVal.content_id ? contents.find(c => c.id === Number(editVal.content_id)) : null
+    const firstLinkId = linksReady ? editLinks[0]?.content_id : (editVal.content_id ? Number(editVal.content_id) : undefined)
+    const linkedContent = firstLinkId ? contents.find(c => c.id === firstLinkId) : null
     const contentRefDisplay = linkedContent ? `#${linkedContent.seq} ${linkedContent.title}` : editVal.content_ref
 
     const { error: updErr } = await supabase.from('ads').update({
@@ -241,42 +252,29 @@ export default function Ads() {
 
     if (updErr) { setEditError(updErr.message); setSavingEdit(false); return }
 
-    // Sync ad_contents: remove old links and add new one
-    // Only touch the links when the chosen content actually changed — re-saving an
-    // unrelated field must never wipe a multi-content attribution split.
-    if (editVal.content_id !== undefined) {
-      const { data: existing, error: exErr } = await supabase
-        .from('ad_contents').select('id, content_id').eq('ad_id', editingRow.id)
-      if (exErr) {
-        showToast(`บันทึกแล้ว แต่อ่าน link Content เดิมไม่ได้: ${exErr.message}`, 'error')
-      } else {
-        const wanted = editVal.content_id ? Number(editVal.content_id) : null
-        const current = (existing || []).map((l: { content_id: number | string }) => Number(l.content_id))
-        const unchanged = wanted === null
-          ? current.length === 0
-          : current.length > 0 && current.includes(wanted)
-        if (!unchanged) {
-          if (current.length > 0) {
-            const { data: removed, error: delErr } = await supabase
-              .from('ad_contents').delete().eq('ad_id', editingRow.id).select('id')
-            if (delErr || !removed || removed.length < current.length) {
-              showToast(`บันทึกแล้ว แต่เปลี่ยน link Content ไม่สำเร็จ: ${delErr?.message || 'ไม่มีสิทธิ์ลบ link เดิม'}`, 'error')
-              setSavingEdit(false)
-              setEditingRow(null)
-              await load()
-              return
-            }
-          }
-          if (wanted !== null) {
-            const { error: acErr } = await supabase.from('ad_contents').insert([{
-              ad_id: editingRow.id,
-              content_id: wanted,
-              attribution_pct: 100,
-            }])
-            if (acErr) showToast(`บันทึกแล้ว แต่ link Content ไม่สำเร็จ: ${acErr.message}`, 'error')
-          }
+    // Sync ad_contents by diff against what was loaded: only removed / added / re-weighted
+    // links are touched, so an unrelated edit can never wipe a multi-content attribution split.
+    if (linksReady) {
+      const failures: string[] = []
+      const keep = new Set(editLinks.map(l => l.content_id))
+      const removedIds = origLinks.filter(l => !keep.has(l.content_id)).map(l => l.content_id)
+      if (removedIds.length > 0) {
+        const { data: del, error: delErr } = await supabase
+          .from('ad_contents').delete().eq('ad_id', editingRow.id).in('content_id', removedIds).select('id')
+        if (delErr || !del || del.length < removedIds.length) failures.push(delErr?.message || 'ไม่มีสิทธิ์ลบ link เดิม')
+      }
+      for (const l of editLinks) {
+        const before = origLinks.find(o => o.content_id === l.content_id)
+        if (!before) {
+          const { error: insErr } = await supabase.from('ad_contents').insert([{ ad_id: editingRow.id, content_id: l.content_id, attribution_pct: l.pct }])
+          if (insErr) failures.push(insErr.message)
+        } else if (before.pct !== l.pct) {
+          const { data: upd, error: updLinkErr } = await supabase
+            .from('ad_contents').update({ attribution_pct: l.pct }).eq('ad_id', editingRow.id).eq('content_id', l.content_id).select('id')
+          if (updLinkErr || !upd || upd.length === 0) failures.push(updLinkErr?.message || 'ไม่มีสิทธิ์แก้ % ของ link')
         }
       }
+      if (failures.length > 0) showToast(`บันทึกแล้ว แต่ปรับ link Content ไม่สำเร็จ: ${failures[0]}`, 'error')
     }
 
     setSavingEdit(false)
@@ -650,7 +648,7 @@ export default function Ads() {
           {/* ── ข้อมูลแคมเปญ ── */}
           <Field label="Product" required>
             <select value={editVal.product_id}
-              onChange={e => setEditVal(v => ({ ...v, product_id: e.target.value, content_id: '' }))}
+              onChange={e => { setEditVal(v => ({ ...v, product_id: e.target.value, content_id: '' })); setEditLinks([]) }}
               className={selectCls}>
               <option value="">เลือก Product</option>
               {products.map(p => <option key={p.product_id} value={p.product_id}>{p.product_id} — {p.name}</option>)}
@@ -671,13 +669,32 @@ export default function Ads() {
               {settingChannels.map(ch => <option key={ch} value={ch}>{ch}</option>)}
             </select>
           </Field>
-          <Field label="Content ที่ใช้" hint="เลือก content เพื่อ track ROI">
-            <select value={editVal.content_id} onChange={e => setEditVal(v => ({ ...v, content_id: e.target.value }))} className={selectCls}>
-              <option value="">— ไม่ระบุ</option>
-              {editFilteredContents.map(c => (
-                <option key={c.id} value={c.id}>#{c.seq} {c.title}</option>
-              ))}
-            </select>
+          <Field label="Content ที่ใช้" hint="ผูกได้หลายชิ้น แต่ละชิ้นกำหนด % การนับผลได้">
+            <div className="space-y-1.5">
+              {!linksReady && <p className="text-xs text-[var(--color-text-faint)]">กำลังโหลด link…</p>}
+              {editLinks.map(l => {
+                const c = contents.find(x => x.id === l.content_id)
+                return (
+                  <div key={l.content_id} className="flex items-center gap-2">
+                    <span className="flex-1 text-sm truncate">{c ? `#${c.seq} ${c.title}` : `Content ${l.content_id}`}</span>
+                    <input type="number" min="0" max="100" value={l.pct}
+                      onChange={e => setEditLinks(ls => ls.map(x => x.content_id === l.content_id ? { ...x, pct: Math.min(100, Math.max(0, Number(e.target.value) || 0)) } : x))}
+                      className={`${inputCls} !w-20`} aria-label="เปอร์เซ็นต์การนับผล" />
+                    <span className="text-xs text-[var(--color-text-faint)]">%</span>
+                    <button type="button" onClick={() => setEditLinks(ls => ls.filter(x => x.content_id !== l.content_id))}
+                      className="text-xs text-[var(--color-danger)] px-1" aria-label="เอา content ออก">✕</button>
+                  </div>
+                )
+              })}
+              <select value="" disabled={!linksReady}
+                onChange={e => { const id = Number(e.target.value); if (id && !editLinks.some(x => x.content_id === id)) setEditLinks(ls => [...ls, { content_id: id, pct: 100 }]) }}
+                className={selectCls}>
+                <option value="">+ เพิ่ม content</option>
+                {editFilteredContents.filter(c => !editLinks.some(x => x.content_id === c.id)).map(c => (
+                  <option key={c.id} value={c.id}>#{c.seq} {c.title}</option>
+                ))}
+              </select>
+            </div>
           </Field>
           <Field label="งบที่อนุมัติ (฿)">
             <input type="number" placeholder="0" value={editVal.budget_approved} onChange={e => setEditVal(v => ({ ...v, budget_approved: e.target.value }))} className={inputCls} />
