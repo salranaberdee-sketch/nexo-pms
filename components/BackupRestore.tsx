@@ -34,7 +34,7 @@ interface TableProgress {
 
 // ─── Tables config — ลำดับ dependency (parent ก่อน child) ──────────────────
 // Keep in sync with v_tables in public.admin_restore_backup()
-// (supabase/migrations/20261208120000_admin_restore_backup_rpc.sql)
+// (older backups that still contain product_briefs are accepted and that table is ignored)
 
 const BACKUP_TABLES = [
   { name: 'categories',             label: 'Categories',        pk: 'id' },
@@ -42,7 +42,6 @@ const BACKUP_TABLES = [
   { name: 'app_settings',           label: 'App Settings',      pk: 'key' },
   { name: 'customers',              label: 'Customers',         pk: 'id' },
   { name: 'products',               label: 'Products',          pk: 'id' },
-  { name: 'product_briefs',         label: 'Product Briefs',    pk: 'id' },
   { name: 'product_features',       label: 'Product Features',  pk: 'id' },
   { name: 'contents',               label: 'Contents',          pk: 'id' },
   { name: 'content_assets',         label: 'Content Assets',    pk: 'id' },
