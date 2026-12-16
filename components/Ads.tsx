@@ -544,7 +544,7 @@ export default function Ads() {
                     <p className={`font-medium tabular-nums ${roasColor}`}>{roas > 0 ? `${roas.toFixed(2)}×` : '—'}</p>
                   </div>
                   <div>
-                    <p className="text-[var(--color-text-faint)]">ยอดขาย Ads{a.sales_source === 'orders' ? ' · จาก Orders' : ''}</p>
+                    <p className="text-[var(--color-text-faint)]">ยอดขาย Ads{(a as { sales_source?: string }).sales_source === 'orders' ? ' · จาก Orders' : ''}</p>
                     <p className="text-[var(--color-success)] font-medium tabular-nums">{Number(a.sales_amount) > 0 ? `฿${Number(a.sales_amount).toLocaleString()}` : '—'}</p>
                   </div>
                 </div>
