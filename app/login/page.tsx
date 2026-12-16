@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase'
 import { applyTheme, getCachedThemeKey } from '@/lib/theme'
 import {
   IconEye, IconEyeOff, IconAlertCircle, IconCheckCircle,
-  IconShield, IconUsers, IconTrendingUp, IconZap, IconChevronDown, IconChevronUp,
+  IconShield, IconUsers, IconTrendingUp, IconZap,
 } from '@/lib/icons'
 
 /* ─────────────────────────────────────────────────
@@ -49,13 +49,6 @@ const V = {
 type BrandState = { name: string; tagline: string; logo: string }
 type Mode = 'login' | 'register' | 'forgot' | 'registered'
 
-const TEST_ACCOUNTS = [
-  { label: 'Admin',   email: 'admin@nexo.dev',   desc: 'สิทธิ์สูงสุด' },
-  { label: 'Manager', email: 'manager@nexo.dev', desc: 'จัดการสินค้า' },
-  { label: 'Editor',  email: 'editor@nexo.dev',  desc: 'แก้ไขคอนเทนต์' },
-  { label: 'Viewer',  email: 'viewer@nexo.dev',  desc: 'ดูข้อมูล' },
-]
-
 const FEATURES = [
   { Icon: IconShield,     text: 'ระบบรักษาความปลอดภัยระดับ Enterprise' },
   { Icon: IconUsers,      text: 'จัดการทีมและสิทธิ์การเข้าถึง 4 ระดับ' },
@@ -72,8 +65,8 @@ export default function LoginPage() {
 
   const [mounted,    setMounted]    = useState(false)
   const [mode,       setMode]       = useState<Mode>('login')
-  const [email,      setEmail]      = useState('admin@nexo.dev')
-  const [password,   setPassword]   = useState('nexo1234')
+  const [email,      setEmail]      = useState('')
+  const [password,   setPassword]   = useState('')
   const [name,       setName]       = useState('')
   const [error,      setError]      = useState('')
   const [successMsg, setSuccessMsg] = useState('')
@@ -81,7 +74,6 @@ export default function LoginPage() {
   const [checking,   setChecking]   = useState(true)
   const [showPw,     setShowPw]     = useState(false)
   const [remember,   setRemember]   = useState(false)
-  const [devOpen,    setDevOpen]    = useState(false)
   const [brand,      setBrand]      = useState<BrandState>({
     name: 'PMS MBGThandland', tagline: 'Product Management System', logo: '',
   })
@@ -121,8 +113,7 @@ export default function LoginPage() {
 
   function reset(next: Mode) {
     setMode(next); setError(''); setSuccessMsg('')
-    if (next === 'login') setPassword('nexo1234')
-    else setPassword('')
+    setPassword('')
   }
 
   async function handleLogin(e: React.FormEvent) {
@@ -352,22 +343,6 @@ export default function LoginPage() {
         {/* ── RIGHT: Form Panel ── */}
         <div style={{ background: V.canvas, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 32px', position: 'relative' }}>
 
-          {/* Dev Tools toggle */}
-          <button type="button" onClick={() => setDevOpen(v => !v)}
-            style={{
-              position: 'absolute', top: 20, right: 24,
-              display: 'flex', alignItems: 'center', gap: 4,
-              fontFamily: V.fontBody, fontSize: 11.5, color: V.textFaint,
-              background: 'none', border: 'none', cursor: 'pointer',
-              padding: '4px 8px', borderRadius: V.rSm,
-              transition: 'color 150ms, background 150ms',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.color = V.textMuted; e.currentTarget.style.background = V.border }}
-            onMouseLeave={e => { e.currentTarget.style.color = V.textFaint; e.currentTarget.style.background = 'transparent' }}
-          >
-            Dev Tools {devOpen ? <IconChevronUp size={12} /> : <IconChevronDown size={12} />}
-          </button>
-
           <div style={{ width: '100%', maxWidth: 400, animation: 'fade-up 280ms ease both' }}>
             {/* Mobile-only logo */}
             <div className="mobile-logo" style={{ display: 'none', marginBottom: 32 }}>
@@ -467,39 +442,6 @@ export default function LoginPage() {
                 </div>
               </form>
             </div>
-
-            {/* Dev Tools panel — quick-fill for testing */}
-            {devOpen && (
-              <div style={{ marginTop: 12, background: V.surface, border: `1px solid ${V.border}`, borderRadius: V.rMd, padding: '16px 20px', animation: 'fade-up 180ms ease both' }}>
-                <p style={{ fontFamily: V.fontH, fontSize: 11, fontWeight: 600, color: V.textFaint, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 12 }}>
-                  🛠 Developer Quick-fill
-                </p>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  {TEST_ACCOUNTS.map(({ label, email: acc, desc }) => {
-                    const active = email === acc
-                    return (
-                      <button key={label} type="button"
-                        onClick={() => { setEmail(acc); setPassword('nexo1234'); if (mode === 'register') reset('login') }}
-                        style={{
-                          padding: '10px 12px', borderRadius: V.rMd, textAlign: 'left', cursor: 'pointer',
-                          border: `1.5px solid ${active ? V.accent : V.border}`,
-                          background: active ? V.accentSoft : 'transparent',
-                          transition: 'all 150ms',
-                        }}
-                        onMouseEnter={e => { if (!active) { e.currentTarget.style.borderColor = V.accent; e.currentTarget.style.background = V.accentSoft } }}
-                        onMouseLeave={e => { if (!active) { e.currentTarget.style.borderColor = V.border; e.currentTarget.style.background = 'transparent' } }}
-                      >
-                        <p style={{ fontFamily: V.fontH, fontSize: 13, fontWeight: 600, color: active ? V.accentText : V.text, marginBottom: 2 }}>{label}</p>
-                        <p style={{ fontFamily: V.fontBody, fontSize: 11, color: V.textFaint }}>{desc}</p>
-                      </button>
-                    )
-                  })}
-                </div>
-                <p style={{ fontFamily: V.fontBody, fontSize: 11, color: V.textFaint, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${V.borderSoft}` }}>
-                  รหัสผ่านทุก account: <code style={{ fontFamily: 'monospace', background: V.canvas, padding: '1px 5px', borderRadius: V.rSm }}>nexo1234</code>
-                </p>
-              </div>
-            )}
 
             {/* Footer links */}
             <div style={{ display: 'flex', justifyContent: 'center', gap: 20, marginTop: 24, alignItems: 'center' }}>
