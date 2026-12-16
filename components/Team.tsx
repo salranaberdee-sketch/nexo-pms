@@ -1,5 +1,6 @@
 'use client'
 
+import { sendNotify } from '@/lib/notify-client'
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useProfile, useCan } from '@/lib/profile-context'
@@ -157,18 +158,21 @@ export default function Team() {
     } else {
       setProfiles(prev => prev.map(p => p.id === id ? { ...p, approval_status: newStatus } : p))
       showToast(newStatus === 'approved' ? 'อนุมัติแล้ว' : newStatus === 'rejected' ? 'ปฏิเสธแล้ว' : 'อัปเดตสถานะแล้ว')
+      if (newStatus === 'approved' || newStatus === 'rejected') sendNotify({ kind: 'team', userId: id, event: 'approval' })
     }
     setConfirmSuspend(null)
   }
 
   async function changeRole(id: string, role: string) {
     setError('')
+    const oldRole = profiles.find(p => p.id === id)?.role
     const { error: updErr } = await supabase.from('profiles').update({ role }).eq('id', id)
     if (updErr) {
       setError(updErr.message)
     } else {
       setProfiles(prev => prev.map(p => p.id === id ? { ...p, role } : p))
       showToast('เปลี่ยน role แล้ว')
+      sendNotify({ kind: 'team', userId: id, event: 'role', oldRole })
     }
   }
 
@@ -198,9 +202,19 @@ export default function Team() {
   // ── Delete profile ────────────────────────────────────────────
   async function deleteProfile(id: string) {
     setDeleting(true)
-    const { error: delErr } = await supabase.from('profiles').delete().eq('id', id)
+    // Must go through the server: removes the sign-in account too (browser delete was a silent no-op)
+    const res = await fetch('/api/admin/delete-user', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    })
     setDeleting(false)
-    if (delErr) { showToast(delErr.message, 'error'); return }
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      showToast(body.error || 'ลบสมาชิกไม่สำเร็จ', 'error')
+      setConfirmDelete(null)
+      return
+    }
     setConfirmDelete(null)
     setProfiles(prev => prev.filter(p => p.id !== id))
     showToast('ลบสมาชิกแล้ว')
@@ -468,7 +482,7 @@ export default function Team() {
         title="ยืนยันลบสมาชิก"
         message={(() => {
           const target = profiles.find(p => p.id === confirmDelete)
-          return <>ลบ <strong>{target?.name}</strong> ({target?.email}) ออกจากระบบถาวร บัญชีและข้อมูลทั้งหมดจะหายไปไม่สามารถกู้คืนได้</>
+          return <>ลบ <strong>{target?.name}</strong> ({target?.email}) ออกจากระบบถาวร ไม่สามารถกู้คืนได้ — ลบได้เฉพาะบัญชีที่ยังไม่มีประวัติงาน หากเคยรับงาน/สร้างสินค้าแล้ว ระบบจะไม่ลบ ให้เปลี่ยนสถานะเป็น “ไม่อนุมัติ” แทนเพื่อปิดการใช้งาน</>
         })()}
       />
 

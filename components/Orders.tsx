@@ -463,12 +463,32 @@ export default function Orders() {
   }
   useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Payment status must agree with the amount actually received.
+  // Returns an error message, or the normalised status.
+  function checkPayment(status: string, paid: number, unit: string, qty: string, disc: string): { error?: string; status: string } {
+    const total = Math.max(0, (Number(unit) || 0) * (Number(qty) || 1) - (Number(disc) || 0))
+    if (status === 'partial') {
+      if (paid <= 0) return { error: 'สถานะ "ชำระบางส่วน" ต้องระบุยอดที่ชำระแล้วมากกว่า 0 (ถ้ายังไม่ได้รับเงิน ให้เลือก "รอชำระ")', status }
+      if (paid >= total && total > 0) return { status: 'paid' }
+    }
+    if (status === 'paid' && total > 0 && paid < total) {
+      return { error: `สถานะ "ชำระแล้ว" ต้องรับเงินครบ ฿${total.toLocaleString()} (ตอนนี้ ฿${paid.toLocaleString()}) — ถ้ารับบางส่วนให้เลือก "ชำระบางส่วน"`, status }
+    }
+    if (status === 'pending' && paid > 0) {
+      return { error: 'มียอดชำระแล้ว แต่สถานะเป็น "รอชำระ" — เลือก "ชำระบางส่วน" หรือ "ชำระแล้ว"', status }
+    }
+    return { status }
+  }
+
   // ── Add ───────────────────────────────────────────────────────────────────
   async function saveAdd() {
     setSaving(true); setAddError('')
     if (!addForm.product_id) { setAddError('กรุณาเลือกสินค้า'); setSaving(false); return }
     if (!addForm.service_name.trim()) { setAddError('กรุณาระบุบริการ/สินค้าที่ขาย'); setSaving(false); return }
     if (!addForm.unit_price || Number(addForm.unit_price) <= 0) { setAddError('กรุณาระบุราคา'); setSaving(false); return }
+
+    const payChk = checkPayment(addForm.payment_status, Number(addForm.amount_paid) || 0, addForm.unit_price, addForm.quantity, addForm.discount)
+    if (payChk.error) { setAddError(payChk.error); setSaving(false); return }
 
     const { error } = await supabase.from('orders').insert([{
       product_id:     addForm.product_id,
@@ -480,7 +500,7 @@ export default function Orders() {
       quantity:       Number(addForm.quantity) || 1,
       discount:       Number(addForm.discount) || 0,
       payment_method: addForm.payment_method,
-      payment_status: addForm.payment_status,
+      payment_status: payChk.status,
       amount_paid:    Number(addForm.amount_paid) || 0,
       paid_at:        addForm.paid_at || null,
       staff_id:       addForm.staff_id   || null,
@@ -525,6 +545,8 @@ export default function Orders() {
   async function saveEdit() {
     if (!editingRow) return
     setSavingEdit(true); setEditError('')
+    const payChk = checkPayment(editForm.payment_status, Number(editForm.amount_paid) || 0, editForm.unit_price, editForm.quantity, editForm.discount)
+    if (payChk.error) { setEditError(payChk.error); setSavingEdit(false); return }
     const { error } = await supabase.from('orders').update({
       product_id:     editForm.product_id,
       lead_id:        editForm.lead_id        ? Number(editForm.lead_id)        : null,
@@ -535,7 +557,7 @@ export default function Orders() {
       quantity:       Number(editForm.quantity) || 1,
       discount:       Number(editForm.discount) || 0,
       payment_method: editForm.payment_method,
-      payment_status: editForm.payment_status,
+      payment_status: payChk.status,
       amount_paid:    Number(editForm.amount_paid) || 0,
       paid_at:        editForm.paid_at || null,
       staff_id:       editForm.staff_id   || null,

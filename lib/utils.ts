@@ -12,15 +12,23 @@ export { cn } from "cn"
 // ─── Date helpers ─────────────────────────────────────────────────────────────
 
 /**
- * Returns today's date as a YYYY-MM-DD string using local timezone.
+ * Returns today's date (Asia/Bangkok) as a YYYY-MM-DD string.
  * Safe for date-string comparisons (deadline < todayStr()).
  * Previously lived in components/TableState.tsx — centralised here so
  * non-table components (Dashboard, etc.) can import without pulling in
  * React component code.
  */
 export function todayStr(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  // Always the Thai calendar date, whatever the runtime's timezone is (Vercel servers
+  // run in UTC, so `new Date().getDate()` is "yesterday" in Thailand until 07:00).
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Bangkok' }).format(new Date())
+}
+
+/** Adds whole days to a YYYY-MM-DD string and returns YYYY-MM-DD (calendar math, no timezone drift). */
+export function addDaysStr(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
 }
 
 /**

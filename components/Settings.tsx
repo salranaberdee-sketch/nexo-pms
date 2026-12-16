@@ -759,13 +759,8 @@ export default function Settings() {
                 <span className="text-sm text-[var(--color-text-muted)]">วัน</span>
               </div>
             </FieldRow>
-            <FieldRow label="Timezone" description="สำหรับแสดงเวลา (display only)">
-              <select value={val('timezone')} onChange={e => set('timezone', e.target.value)}
-                className="border border-[var(--color-border)] rounded-[var(--radius-md)] px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-ring)] bg-[var(--color-surface-raised)]">
-                <option value="Asia/Bangkok">Asia/Bangkok (UTC+7)</option>
-                <option value="Asia/Singapore">Asia/Singapore (UTC+8)</option>
-                <option value="UTC">UTC</option>
-              </select>
+            <FieldRow label="Timezone" description="ระบบใช้เวลาไทยทั้งหมด (วันที่ งานครบกำหนด แจ้งเตือน เวลาเงียบ) ไม่สามารถเปลี่ยนได้">
+              <span className="text-sm text-[var(--color-text-muted)]">Asia/Bangkok (UTC+7)</span>
             </FieldRow>
           </Section>
 

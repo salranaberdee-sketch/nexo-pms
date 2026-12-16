@@ -10,6 +10,7 @@ import { createClient } from '@/lib/supabase'
 import { MyTask } from '../types'
 import { NEXT_STATUS } from '../constants'
 import { updateLocalTask } from '../utils'
+import { sendNotify } from '@/lib/notify-client'
 import type { ContentAsset } from '../../ContentAssets'
 
 const supabase = createClient()
@@ -79,6 +80,7 @@ export function useTaskActions({
       const nextStatus = NEXT_STATUS[task.myRole]?.[task.status]
       if (!nextStatus) return
       const key = `${task.id}-advance`
+      if (actioning.has(key)) return // ignore double-clicks while a request is in flight
       setActioning((prev) => new Set(prev).add(key))
       const payload: Record<string, unknown> = { status: nextStatus }
       // ── Use todayStr() (Asia/Bangkok) consistently — not toISOString() (UTC) ──
@@ -98,9 +100,20 @@ export function useTaskActions({
         payload.acknowledged_by = me.id
       }
       try {
-        const { error } = await supabase.from('contents').update(payload).eq('id', task.id)
+        // Compare-and-set: only advance if nobody changed the status since we loaded it,
+        // and .select() so a row silently filtered out by RLS is not reported as success.
+        const { data, error } = await supabase
+          .from('contents')
+          .update(payload)
+          .eq('id', task.id)
+          .eq('status', task.status)
+          .select('id')
         if (error) {
           showToast(error.message, 'error')
+          return
+        }
+        if (!data || data.length === 0) {
+          showToast('สถานะงานนี้ถูกเปลี่ยนไปแล้ว กรุณารีเฟรชหน้า', 'error')
           return
         }
         updateLocalTask(
@@ -111,6 +124,7 @@ export function useTaskActions({
           setTeamTasks
         )
         showToast(`อัปเดตเป็น "${nextStatus}" แล้ว`)
+        sendNotify({ kind: 'content', contentId: task.id, event: 'status' })
       } finally {
         setActioning((prev) => {
           const s = new Set(prev)
@@ -141,6 +155,7 @@ export function useTaskActions({
         }
         updateLocalTask(task.id, task.myRole, { status: 'ผลิตอยู่', issues }, setTasks, setTeamTasks)
         showToast('ส่งกลับแก้ไขแล้ว')
+        sendNotify({ kind: 'content', contentId: task.id, event: 'rejected' })
       } finally {
         setActioning((prev) => {
           const s = new Set(prev)
@@ -224,6 +239,7 @@ export function useTaskActions({
           setTeamTasks
         )
         showToast('มอบหมายงานแล้ว')
+        if (logRole === 'assigned_to' && personId) sendNotify({ kind: 'content', contentId: task.id, event: 'assigned' })
       } finally {
         setActioning((prev) => {
           const s = new Set(prev)
