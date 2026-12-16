@@ -285,22 +285,33 @@ export default function Sales() {
   const allCategories = useMemo(() => categories.map(c => c.name), [categories])
 
   // Per-category aggregation for summary cards
+  // Summary cards describe the CURRENT sales period only. Adding up every period that
+  // ever existed makes "target", "gap" and "needed per day" meaningless. If no period
+  // covers today, fall back to the most recently finished one.
+  const currentSales = useMemo(() => {
+    const active = sales.filter(s =>
+      (!s.period_start || s.period_start <= TODAY) && (!s.period_end || s.period_end >= TODAY))
+    if (active.length > 0) return active
+    const lastEnd = sales.map(s => s.period_end).filter(Boolean).sort().pop()
+    return lastEnd ? sales.filter(s => s.period_end === lastEnd) : sales
+  }, [sales])
+
   const categoryStats = useMemo(() => {
     return allCategories.map(cat => {
       const catProductIds = products.filter(p => p.business_type === cat).map(p => p.product_id)
-      const catSales = sales.filter(s => catProductIds.includes(s.product_id))
+      const catSales = currentSales.filter(s => catProductIds.includes(s.product_id))
       const target = catSales.reduce((sum, r) => sum + Number(r.sales_target_amount), 0)
       const actual = catSales.reduce((sum, r) => sum + Number(r.actual_sales), 0)
       const pct = target > 0 ? Math.round((actual / target) * 100) : 0
       return { cat, target, actual, pct, count: catProductIds.length }
     })
-  }, [allCategories, products, sales])
+  }, [allCategories, products, currentSales])
 
   const { daysLeft, periodEnd } = useMemo(() => {
     // Use category-filtered sales so the header label matches the summary cards below
     const base = filterCategory === 'all'
-      ? sales
-      : sales.filter(s => {
+      ? currentSales
+      : currentSales.filter(s => {
           const p = productMap.get(s.product_id)
           return p?.business_type === filterCategory
         })
@@ -312,13 +323,13 @@ export default function Sales() {
       daysLeft: Math.max(0, Math.round((pe.getTime() - TODAY_MS) / 86400000)),
       periodEnd: pe,
     }
-  }, [sales, filterCategory, productMap])
+  }, [currentSales, filterCategory, productMap])
 
-  // Summary totals — scoped to the active category filter
+  // Summary totals — current period, scoped to the active category filter
   const summarySales = useMemo(() => {
-    if (filterCategory === 'all') return sales
-    return sales.filter(s => productMap.get(s.product_id)?.business_type === filterCategory)
-  }, [sales, filterCategory, productMap])
+    if (filterCategory === 'all') return currentSales
+    return currentSales.filter(s => productMap.get(s.product_id)?.business_type === filterCategory)
+  }, [currentSales, filterCategory, productMap])
 
   const totalTarget = useMemo(() => summarySales.reduce((s, r) => s + Number(r.sales_target_amount), 0), [summarySales])
   const totalActual = useMemo(() => summarySales.reduce((s, r) => s + Number(r.actual_sales), 0), [summarySales])

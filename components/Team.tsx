@@ -198,9 +198,19 @@ export default function Team() {
   // ── Delete profile ────────────────────────────────────────────
   async function deleteProfile(id: string) {
     setDeleting(true)
-    const { error: delErr } = await supabase.from('profiles').delete().eq('id', id)
+    // Must go through the server: removes the sign-in account too (browser delete was a silent no-op)
+    const res = await fetch('/api/admin/delete-user', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    })
     setDeleting(false)
-    if (delErr) { showToast(delErr.message, 'error'); return }
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      showToast(body.error || 'ลบสมาชิกไม่สำเร็จ', 'error')
+      setConfirmDelete(null)
+      return
+    }
     setConfirmDelete(null)
     setProfiles(prev => prev.filter(p => p.id !== id))
     showToast('ลบสมาชิกแล้ว')

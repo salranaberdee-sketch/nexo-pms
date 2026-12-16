@@ -242,15 +242,40 @@ export default function Ads() {
     if (updErr) { setEditError(updErr.message); setSavingEdit(false); return }
 
     // Sync ad_contents: remove old links and add new one
+    // Only touch the links when the chosen content actually changed — re-saving an
+    // unrelated field must never wipe a multi-content attribution split.
     if (editVal.content_id !== undefined) {
-      await supabase.from('ad_contents').delete().eq('ad_id', editingRow.id)
-      if (editVal.content_id) {
-        const { error: acErr } = await supabase.from('ad_contents').insert([{
-          ad_id: editingRow.id,
-          content_id: Number(editVal.content_id),
-          attribution_pct: 100,
-        }])
-        if (acErr) showToast(`บันทึกแล้ว แต่ link Content ไม่สำเร็จ: ${acErr.message}`, 'error')
+      const { data: existing, error: exErr } = await supabase
+        .from('ad_contents').select('id, content_id').eq('ad_id', editingRow.id)
+      if (exErr) {
+        showToast(`บันทึกแล้ว แต่อ่าน link Content เดิมไม่ได้: ${exErr.message}`, 'error')
+      } else {
+        const wanted = editVal.content_id ? Number(editVal.content_id) : null
+        const current = (existing || []).map(l => Number(l.content_id))
+        const unchanged = wanted === null
+          ? current.length === 0
+          : current.length > 0 && current.includes(wanted)
+        if (!unchanged) {
+          if (current.length > 0) {
+            const { data: removed, error: delErr } = await supabase
+              .from('ad_contents').delete().eq('ad_id', editingRow.id).select('id')
+            if (delErr || !removed || removed.length < current.length) {
+              showToast(`บันทึกแล้ว แต่เปลี่ยน link Content ไม่สำเร็จ: ${delErr?.message || 'ไม่มีสิทธิ์ลบ link เดิม'}`, 'error')
+              setSavingEdit(false)
+              setEditingRow(null)
+              await load()
+              return
+            }
+          }
+          if (wanted !== null) {
+            const { error: acErr } = await supabase.from('ad_contents').insert([{
+              ad_id: editingRow.id,
+              content_id: wanted,
+              attribution_pct: 100,
+            }])
+            if (acErr) showToast(`บันทึกแล้ว แต่ link Content ไม่สำเร็จ: ${acErr.message}`, 'error')
+          }
+        }
       }
     }
 
