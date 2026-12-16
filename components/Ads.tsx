@@ -118,7 +118,7 @@ export default function Ads() {
     const [a, p, c, ac, pr] = await Promise.all([
       supabase
         .from('ads')
-        .select('id, product_id, month, campaign_name, channel, content_ref, managed_by, managed_by_id, budget_approved, budget_adjustment, budget_allocated, budget_spent, budget_total, budget_remaining, reach, clicks, leads, cpl, roas, sales_amount, result_notes, next_action, start_date, end_date, created_at')
+        .select('id, product_id, month, campaign_name, channel, content_ref, managed_by, managed_by_id, budget_approved, budget_adjustment, budget_allocated, budget_spent, budget_total, budget_remaining, reach, clicks, leads, cpl, roas, sales_amount, sales_source, result_notes, next_action, start_date, end_date, created_at')
         .order('month', { ascending: false }).order('product_id'),
       supabase.from('products').select('product_id, name'),
       supabase.from('contents').select('id, product_id, seq, title, status').order('product_id').order('seq'),
@@ -246,7 +246,8 @@ export default function Ads() {
       clicks:            Number(editVal.clicks) || 0,
       leads:             Number(editVal.leads) || 0,
       budget_spent:      Number(editVal.budget_spent) || 0,
-      sales_amount:      Number(editVal.sales_amount) || 0,
+      // When revenue is computed from Orders the DB owns it — never overwrite from this form
+      ...(editingRow.sales_source === 'orders' ? {} : { sales_amount: Number(editVal.sales_amount) || 0 }),
       result_notes:      editVal.result_notes,
     }).eq('id', editingRow.id)
 
@@ -543,7 +544,7 @@ export default function Ads() {
                     <p className={`font-medium tabular-nums ${roasColor}`}>{roas > 0 ? `${roas.toFixed(2)}×` : '—'}</p>
                   </div>
                   <div>
-                    <p className="text-[var(--color-text-faint)]">ยอดขาย Ads</p>
+                    <p className="text-[var(--color-text-faint)]">ยอดขาย Ads{a.sales_source === 'orders' ? ' · จาก Orders' : ''}</p>
                     <p className="text-[var(--color-success)] font-medium tabular-nums">{Number(a.sales_amount) > 0 ? `฿${Number(a.sales_amount).toLocaleString()}` : '—'}</p>
                   </div>
                 </div>
@@ -732,8 +733,8 @@ export default function Ads() {
           <Field label="ใช้จ่ายจริง (฿)">
             <input type="number" value={editVal.budget_spent} onChange={e => setEditVal(v => ({ ...v, budget_spent: e.target.value }))} className={inputCls} />
           </Field>
-          <Field label="ยอดขายที่ได้จากแคมเปญ (฿)">
-            <input type="number" value={editVal.sales_amount} onChange={e => setEditVal(v => ({ ...v, sales_amount: e.target.value }))} className={inputCls} />
+          <Field label="ยอดขายที่ได้จากแคมเปญ (฿)" hint={editingRow?.sales_source === 'orders' ? 'คำนวณอัตโนมัติจาก Orders ของ Lead ที่มาจากแคมเปญนี้' : 'กรอกเองได้จนกว่าจะมี Order ที่ผูกกับ Lead ของแคมเปญนี้'}>
+            <input type="number" value={editVal.sales_amount} readOnly={editingRow?.sales_source === 'orders'} onChange={e => setEditVal(v => ({ ...v, sales_amount: e.target.value }))} className={`${inputCls} ${editingRow?.sales_source === 'orders' ? 'opacity-60 cursor-not-allowed' : ''}`} />
           </Field>
           <Field label="แผนถัดไป (Next Action)">
             <input placeholder="แผนการดำเนินงานถัดไป" value={editVal.next_action} onChange={e => setEditVal(v => ({ ...v, next_action: e.target.value }))} className={inputCls} />

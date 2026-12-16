@@ -68,7 +68,7 @@ type SaleFetched = Pick<
   | 'sales_target_amount' | 'sales_target_count'
   | 'actual_sales' | 'actual_received' | 'status'
   | 'created_at' | 'closed_leads_count' | 'lead_source'
->
+> & { actual_source?: string }   // 'orders' = computed by the DB from Orders (read-only here)
 type Product = Tables<'products'>
 
 const TODAY = todayStr()
@@ -125,7 +125,7 @@ export default function Sales() {
   async function load() {
     setLoadError('')
     const [s, p, ord] = await Promise.all([
-      supabase.from('sales').select('id, product_id, period_start, period_end, sales_target_amount, sales_target_count, actual_sales, actual_received, status, created_at, closed_leads_count, lead_source').order('product_id'),
+      supabase.from('sales').select('id, product_id, period_start, period_end, sales_target_amount, sales_target_count, actual_sales, actual_received, status, created_at, closed_leads_count, lead_source, actual_source').order('product_id'),
       supabase.from('products').select('product_id, name, status, business_type, product_type, brand, owner, extra_owners, extra_owner_ids'),
       // Only fetch orders that are linked to a sales period — avoids pulling the full table
       supabase.from('orders').select('id, sale_period_id, total_amount, payment_status').not('sale_period_id', 'is', null),
@@ -176,7 +176,7 @@ export default function Sales() {
       sales_target_amount: Number(addForm.sales_target_amount) || 0,
       sales_target_count:  Number(addForm.sales_target_count) || 0,
       status:              addForm.status,
-    }]).select('id, product_id, period_start, period_end, sales_target_amount, sales_target_count, actual_sales, actual_received, status, created_at, closed_leads_count, lead_source').single()
+    }]).select('id, product_id, period_start, period_end, sales_target_amount, sales_target_count, actual_sales, actual_received, status, created_at, closed_leads_count, lead_source, actual_source').single()
     setSaving(false)
     if (insErr) {
       setAddError(insErr.code === '23505'
@@ -219,8 +219,11 @@ export default function Sales() {
       period_end:          editVal.period_end,
       sales_target_amount: Number(editVal.sales_target_amount),
       sales_target_count:  Number(editVal.sales_target_count),
-      actual_sales:        Number(editVal.actual_sales),
-      actual_received:     Number(editVal.actual_received),
+      // When the figures come from Orders the DB owns them — never overwrite from this form
+      ...(editingRow.actual_source === 'orders' ? {} : {
+        actual_sales:        Number(editVal.actual_sales),
+        actual_received:     Number(editVal.actual_received),
+      }),
       status:              editVal.status,
     }).eq('id', editingRow.id)
     setSavingEdit(false)
@@ -232,8 +235,10 @@ export default function Sales() {
       period_end:          editVal.period_end,
       sales_target_amount: Number(editVal.sales_target_amount),
       sales_target_count:  Number(editVal.sales_target_count),
-      actual_sales:        Number(editVal.actual_sales),
-      actual_received:     Number(editVal.actual_received),
+      ...(editingRow.actual_source === 'orders' ? {} : {
+        actual_sales:        Number(editVal.actual_sales),
+        actual_received:     Number(editVal.actual_received),
+      }),
       status:              editVal.status,
     } : s))
     setEditingRow(null)
@@ -767,11 +772,11 @@ export default function Sales() {
           <Field label="เป้าจำนวนชิ้น">
             <input type="number" value={editVal.sales_target_count} onChange={e => setEditVal(v => ({ ...v, sales_target_count: e.target.value }))} className={inputCls} />
           </Field>
-          <Field label="ยอดขายจริง (฿)">
-            <input type="number" value={editVal.actual_sales} onChange={e => setEditVal(v => ({ ...v, actual_sales: e.target.value }))} className={inputCls} />
+          <Field label="ยอดขายจริง (฿)" hint={editingRow?.actual_source === 'orders' ? 'คำนวณอัตโนมัติจาก Orders ของช่วงนี้ — แก้ที่หน้า Orders' : undefined}>
+            <input type="number" value={editVal.actual_sales} readOnly={editingRow?.actual_source === 'orders'} onChange={e => setEditVal(v => ({ ...v, actual_sales: e.target.value }))} className={`${inputCls} ${editingRow?.actual_source === 'orders' ? 'opacity-60 cursor-not-allowed' : ''}`} />
           </Field>
           <Field label="รับเงินจริง (฿)">
-            <input type="number" value={editVal.actual_received} onChange={e => setEditVal(v => ({ ...v, actual_received: e.target.value }))} className={inputCls} />
+            <input type="number" value={editVal.actual_received} readOnly={editingRow?.actual_source === 'orders'} onChange={e => setEditVal(v => ({ ...v, actual_received: e.target.value }))} className={`${inputCls} ${editingRow?.actual_source === 'orders' ? 'opacity-60 cursor-not-allowed' : ''}`} />
           </Field>
           <div className="col-span-2">
             <Field label="สถานะ">

@@ -53,7 +53,7 @@ export default function AdsSettingsPanel() {
         <div className="space-y-2">
           {[
             { metric: 'CPL',             formula: 'budget_spent ÷ leads',         note: 'Cost per Lead' },
-            { metric: 'ROAS',            formula: 'sales_amount ÷ budget_spent',  note: 'Return on Ad Spend' },
+            { metric: 'ROAS',            formula: 'sales_amount ÷ budget_spent',  note: 'sales_amount = ยอด Order ของ Lead ที่มาจากแคมเปญ (อัตโนมัติ) หรือกรอกเองถ้ายังไม่มี Order' },
             { metric: 'budget_total',    formula: 'budget_approved + adjustment',  note: 'งบรวม (generated column)' },
             { metric: 'budget_remaining',formula: 'budget_allocated − spent',      note: 'งบคงเหลือ (generated column)' },
           ].map(r => (
