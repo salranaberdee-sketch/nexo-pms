@@ -317,6 +317,7 @@ export default function Contents() {
   }, [addForm.product_id, contents])
 
   async function saveAdd() {
+    if (!addForm.deadline) { setAddError('กรุณาระบุกำหนดส่ง — ใช้แจ้งเตือนงานใกล้/เลยกำหนด'); return }
     setSaving(true); setAddError('')
     const { data: inserted, error: insErr } = await supabase.from('contents').insert([{
       product_id:      addForm.product_id,
@@ -404,6 +405,7 @@ export default function Contents() {
 
   async function saveEdit() {
     if (!editingRow) return
+    if (!editForm.deadline) { setEditError('กรุณาระบุกำหนดส่ง — ใช้แจ้งเตือนงานใกล้/เลยกำหนด'); return }
     setSavingEdit(true); setEditError('')
 
     const prevProducerId  = editingRow.producer_id
@@ -490,6 +492,12 @@ export default function Contents() {
   async function updateStatus(id: number, status: string) {
     const content = contents.find(c => c.id === id)
     if (!content) return
+
+    // Hard rule: nobody can approve work that has no approver (DB enforces the same)
+    if (status === 'รออนุมัติ' && !content.approver_id && !(content.extra_approver_ids || []).length) {
+      showToast('ต้องเลือกผู้อนุมัติก่อนส่งงานรออนุมัติ — กดแก้ไขแล้วเลือกผู้อนุมัติ', 'error')
+      return
+    }
 
     // Soft validation — warn if required fields missing
     let missingFields: string[] = []
@@ -1170,7 +1178,7 @@ export default function Contents() {
               onChange={(id, name) => setAddForm({ ...addForm, assigned_to_id: id, assigned_to: name })}
               placeholder="เลือกผู้รับผิดชอบ" />
           </Field>
-          <Field label="กำหนดส่ง">
+          <Field label="กำหนดส่ง" required>
             <input type="date" value={addForm.deadline}
               onChange={e => setAddForm({ ...addForm, deadline: e.target.value })} className={inputCls} />
           </Field>
@@ -1303,7 +1311,7 @@ export default function Contents() {
           <Field label="Format / ขนาด">
             <input value={editForm.format_size} onChange={e => setEditForm(f => ({ ...f, format_size: e.target.value }))} className={inputCls} />
           </Field>
-          <Field label="กำหนดส่ง">
+          <Field label="กำหนดส่ง" required>
             <input type="date" value={editForm.deadline} onChange={e => setEditForm(f => ({ ...f, deadline: e.target.value }))} className={inputCls} />
           </Field>
 
