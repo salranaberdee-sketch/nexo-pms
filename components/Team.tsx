@@ -1,5 +1,6 @@
 'use client'
 
+import { sendNotify } from '@/lib/notify-client'
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useProfile, useCan } from '@/lib/profile-context'
@@ -157,18 +158,21 @@ export default function Team() {
     } else {
       setProfiles(prev => prev.map(p => p.id === id ? { ...p, approval_status: newStatus } : p))
       showToast(newStatus === 'approved' ? 'อนุมัติแล้ว' : newStatus === 'rejected' ? 'ปฏิเสธแล้ว' : 'อัปเดตสถานะแล้ว')
+      if (newStatus === 'approved' || newStatus === 'rejected') sendNotify({ kind: 'team', userId: id, event: 'approval' })
     }
     setConfirmSuspend(null)
   }
 
   async function changeRole(id: string, role: string) {
     setError('')
+    const oldRole = profiles.find(p => p.id === id)?.role
     const { error: updErr } = await supabase.from('profiles').update({ role }).eq('id', id)
     if (updErr) {
       setError(updErr.message)
     } else {
       setProfiles(prev => prev.map(p => p.id === id ? { ...p, role } : p))
       showToast('เปลี่ยน role แล้ว')
+      sendNotify({ kind: 'team', userId: id, event: 'role', oldRole })
     }
   }
 

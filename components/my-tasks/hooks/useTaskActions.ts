@@ -10,6 +10,7 @@ import { createClient } from '@/lib/supabase'
 import { MyTask } from '../types'
 import { NEXT_STATUS } from '../constants'
 import { updateLocalTask } from '../utils'
+import { sendNotify } from '@/lib/notify-client'
 import type { ContentAsset } from '../../ContentAssets'
 
 const supabase = createClient()
@@ -123,6 +124,7 @@ export function useTaskActions({
           setTeamTasks
         )
         showToast(`อัปเดตเป็น "${nextStatus}" แล้ว`)
+        sendNotify({ kind: 'content', contentId: task.id, event: 'status' })
       } finally {
         setActioning((prev) => {
           const s = new Set(prev)
@@ -153,6 +155,7 @@ export function useTaskActions({
         }
         updateLocalTask(task.id, task.myRole, { status: 'ผลิตอยู่', issues }, setTasks, setTeamTasks)
         showToast('ส่งกลับแก้ไขแล้ว')
+        sendNotify({ kind: 'content', contentId: task.id, event: 'rejected' })
       } finally {
         setActioning((prev) => {
           const s = new Set(prev)
@@ -236,6 +239,7 @@ export function useTaskActions({
           setTeamTasks
         )
         showToast('มอบหมายงานแล้ว')
+        if (logRole === 'assigned_to' && personId) sendNotify({ kind: 'content', contentId: task.id, event: 'assigned' })
       } finally {
         setActioning((prev) => {
           const s = new Set(prev)

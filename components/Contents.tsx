@@ -1,5 +1,6 @@
 'use client'
 
+import { sendNotify } from '@/lib/notify-client'
 import React, { useEffect, useState, useMemo } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
@@ -541,6 +542,8 @@ export default function Contents() {
       return
     }
 
+    sendNotify({ kind: 'content', contentId: id, event: 'status' })
+
     // Success toast with undo
     const undoToastId = showToast(
       `เปลี่ยนเป็น ${status} แล้ว`,
@@ -581,6 +584,7 @@ export default function Contents() {
       setContents(prev => prev.map(c => c.id === id ? { ...c, assigned_to_id, assigned_to } : c))
       if (assigned_to_id && assigned_to_id !== prevId) {
         await logAssignment(id, 'assigned_to', assigned_to_id, assigned_to)
+        sendNotify({ kind: 'content', contentId: id, event: 'assigned' })
       }
     }
   }
@@ -607,6 +611,7 @@ export default function Contents() {
     if (error) { showToast(error.message, 'error'); return }
     setContents(prev => prev.map(x => x.id === c.id ? { ...x, status: 'อนุมัติแล้ว', approved_at: today } : x))
     showToast('อนุมัติ Content แล้ว ✓')
+    sendNotify({ kind: 'content', contentId: c.id, event: 'status' })
   }
 
   // Helper: is current user one of the approvers for this content?

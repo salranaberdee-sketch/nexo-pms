@@ -15,6 +15,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { todayStr, addDaysStr } from '@/lib/utils'
 import { createAdminClient, hasCronSecret } from '@/lib/supabase-server'
 import {
   notifyContentDeadlineSoon,
@@ -32,8 +33,12 @@ export async function GET(request: NextRequest) {
   try {
     const supabase = createAdminClient()
     const now = new Date()
-    const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
-    const threeDaysLater = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000)
+    // deadline / end_date / period_* are DATE columns, so compare against the
+    // Bangkok calendar date as plain strings. Comparing with a UTC timestamp made
+    // "due today" count as overdue from 08:00 Thai time.
+    const today = todayStr()
+    const tomorrow = addDaysStr(today, 1)
+    const threeDaysLater = addDaysStr(today, 3)
 
     const results = {
       contentDeadlineSoon: 0,
@@ -47,8 +52,8 @@ export async function GET(request: NextRequest) {
     const { data: contentsDueSoon } = await supabase
       .from('contents')
       .select('id, title, deadline, assigned_to_id')
-      .lte('deadline', tomorrow.toISOString())
-      .gte('deadline', now.toISOString())
+      .lte('deadline', tomorrow)
+      .gte('deadline', today)
       .not('status', 'in', '(โพสต์แล้ว)')
 
     for (const content of contentsDueSoon ?? []) {
@@ -66,7 +71,7 @@ export async function GET(request: NextRequest) {
     const { data: contentsOverdue } = await supabase
       .from('contents')
       .select('id, title, deadline, assigned_to_id')
-      .lt('deadline', now.toISOString())
+      .lt('deadline', today)
       .not('status', 'in', '(โพสต์แล้ว)')
 
     for (const content of contentsOverdue ?? []) {
@@ -84,8 +89,8 @@ export async function GET(request: NextRequest) {
     const { data: adsEndingSoon } = await supabase
       .from('ads')
       .select('id, campaign_name, end_date, managed_by_id')
-      .lte('end_date', threeDaysLater.toISOString())
-      .gte('end_date', now.toISOString())
+      .lte('end_date', threeDaysLater)
+      .gte('end_date', today)
 
     for (const ad of adsEndingSoon ?? []) {
       if (!ad.managed_by_id) continue
@@ -124,8 +129,8 @@ export async function GET(request: NextRequest) {
     const { data: salesPeriods } = await supabase
       .from('sales')
       .select('id, product_id, period_start, period_end, sales_target_amount, actual_sales')
-      .lte('period_start', now.toISOString())
-      .gte('period_end', now.toISOString())
+      .lte('period_start', today)
+      .gte('period_end', today)
 
     const productIds = [...new Set((salesPeriods ?? []).map((s: { product_id: string }) => s.product_id))]
     const ownerByProduct = new Map<string, string>()
@@ -143,11 +148,12 @@ export async function GET(request: NextRequest) {
       const ownerId = ownerByProduct.get(sale.product_id)
       if (!ownerId || !sale.sales_target_amount) continue
 
-      const periodStart = new Date(sale.period_start).getTime()
-      const periodEnd = new Date(sale.period_end).getTime()
-      const total = periodEnd - periodStart
+      // Day-based progress (period_end is inclusive, so a one-day period has 1 day)
+      const DAY = 86400000
+      const periodStart = Date.parse(sale.period_start)
+      const total = Date.parse(sale.period_end) - periodStart + DAY
       if (total <= 0) continue
-      const ratio = (now.getTime() - periodStart) / total
+      const ratio = Math.min(1, (Date.parse(today) - periodStart + DAY) / total)
 
       const expectedActual = sale.sales_target_amount * ratio
       if ((sale.actual_sales ?? 0) < expectedActual * 0.8) {

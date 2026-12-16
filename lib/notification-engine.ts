@@ -183,11 +183,17 @@ export async function resolveNotificationPreference(
   const visibility = (rule?.visibility ?? eventType.default_visibility) as 'private' | 'shared'
   const template = rule?.template_override ?? (eventType.template_thai || '')
 
-  // Check quiet hours
+  // Check quiet hours — evaluated in Thai time, and the window may cross midnight (e.g. 22:00–07:00)
   if (userPref && userPref.quiet_hours_start && userPref.quiet_hours_end) {
-    const now = new Date()
-    const currentTime = now.toTimeString().slice(0, 5) // HH:MM
-    if (currentTime >= userPref.quiet_hours_start && currentTime <= userPref.quiet_hours_end) {
+    const current = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false,
+    }).format(new Date()) // HH:MM
+    const start = String(userPref.quiet_hours_start).slice(0, 5)
+    const end = String(userPref.quiet_hours_end).slice(0, 5)
+    const inQuiet = start <= end
+      ? current >= start && current < end
+      : current >= start || current < end
+    if (inQuiet) {
       // Remove push channel during quiet hours
       return {
         enabled,
